@@ -59,7 +59,7 @@ data/<集名>/manifest.json 是该集页目和图像信息的唯一权威来源�
 | source | 本集统一来源、出处和权利状态，不包含本机绝对路径。 |
 | pages | 按整数 page 严格递增，包含本集所有页目的数组。 |
 
-source 至少包含 title、edition、provider、rights_status 和 rights_note。rights_status 只能是 unverified、cleared 或 restricted。cleared 必须在 rights_note 中说明许可依据和条件；restricted 不得进入公开数据包。若同一分集包含不同来源或授权条件，使用 sources 数组，条目结构与 source 一致，并在每条 page 上以 source_id 指向对应来源。扫描图、标注和字体的授权条件不同时分别记录。权利未核验不能写成可公开再分发；公开仓库不等于取得图像、转写或字体的授权。
+source 至少包含 title、edition、provider、rights_status 和 rights_note。rights_status 只能是 unverified、cleared 或 restricted。cleared 必须在 rights_note 中说明许可依据和条件；restricted 内容不得公开分发。若同一分集包含不同来源或授权条件，使用 sources 数组，条目结构与 source 一致，并在每条有图像的 page 上以 source_id 指向对应来源。扫描图、标注和字体的授权条件不同时分别记录。状态为 unverified 时如实记录，不得写成已获公开再分发许可；公开仓库不等于取得图像、转写或字体的授权。
 
 pages[] 每项至少包含正整数 page、全局稳定的 page_id、image_status 和 image。page_id 必须等于 kwyd- 加 page 左侧补零至五位。image_status 只能是 available 或 not_available。available 时 image 必须是对象，不得有 image_note。not_available 时 image 必须为 null，并提供非空 image_note 解释原因。
 
