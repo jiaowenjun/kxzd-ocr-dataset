@@ -66,7 +66,13 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         f"共 {len(counts)} 个分集，{pages:,} 个页目，{scans:,} 张原扫描图，{labels:,} 份单页标注。",
         *notes,
         "每个分集可以单独加载。每行对应一张扫描图，包含原书页码、转写文字、标注状态和标注路径。",
-        "点开文件目录中的 JPG 可查看原图。", "",
+        "数据适合古籍 OCR、版面分析、异体字研究、全文检索和数字化阅读。",
+        "查看器支持原图、排版正文、OCR 文本和标注图层联动。",
+        "",
+        "![原始扫描图与标注层示意](https://raw.githubusercontent.com/jiaowenjun/kxzd-ocr-dataset/main/docs/images/viewer-annotation-example.png)",
+        "",
+        "左侧是原始扫描图，右侧是根据单页 JSON 绘制的标注层示意。实际使用请以仓库中的 JPG 和 JSON 为准。",
+        "",
         "| 分集 | 配置名 | 页目 | 原图 | 标注 |",
         "| --- | --- | ---: | ---: | ---: |",
     ])
@@ -86,7 +92,13 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
             row += " |"
         lines.append(row)
     lines.extend([
-        "", "## 如何读取", "",
+        "", "## 标注内容", "",
+        "`transcription` 保存按古籍阅读顺序整理的正文，保留异体字、扩展字符、空格和换行。",
+        "`glyphs` 和 `cells` 描述大字、小字、带圈字、合字、字格和页面位置。",
+        "`frame_annotation`、`columns`、`regions`、`marks` 和 `reading_order` 描述版框、竖排列、大小字区域、书名标记和阅读顺序。",
+        "`first` 表示初次转写，`machine_proposal` 表示机器版面候选，`human_verified` 表示相应人工核验已经完成。",
+        "`pending` 和 `unannotated` 不表示扫描页为空白。", "",
+        "## 如何读取", "",
         "选择上表中的配置名，读取该分集的 `train`。这是平台加载用的单一划分，尚未划分独立的训练集和测试集。",
         "同一原书页始终以 `page_id` 标识。分集清单 `data/<集名>/manifest.json` 保留缺图页，不为它们生成预览行。",
         "图像目录中的 `metadata.jsonl` 以 `file_name` 关联同目录原图。"
@@ -95,6 +107,10 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "", "无标注的图片保留在预览中，`has_annotation` 为 false，`text` 和 `annotation_path` 为空。"
         "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，不能据此推断纸面空白。"
         "`first` 表示初次转写，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
+        "", "## 下载", "",
+        'Hugging Face 可以使用 `hf download jiaowenjun/kxzd-ocr --repo-type dataset --include "data/子集/**" "fonts/**" --local-dir ./kxzd-ocr`。',
+        'ModelScope 可以使用 `modelscope download --dataset jiaowenjun/kxzd-ocr --include "data/子集/**" "fonts/**" --local_dir ./kxzd-ocr`。',
+        'Python 用户可以使用 `datasets.load_dataset("jiaowenjun/kxzd-ocr", "zi", split="train")` 读取 Hugging Face 分集。',
         "", "## 来源与使用条件", "",
         "[数据源、格式规范与问题反馈](https://github.com/jiaowenjun/kxzd-ocr-dataset) · "
         "[标注查看器](https://github.com/jiaowenjun/kxzd-dataset-viewer)",
@@ -227,7 +243,12 @@ def changed(paths: dict[str, Path], remote: dict[str, tuple[int, str]]) -> list[
 
 def export(paths: dict[str, Path], output: Path, remote: dict[str, tuple[int, str]]):
     for name, path in paths.items():
-        if not path.is_file() or path.resolve() != path:
+        # ``TemporaryDirectory`` on macOS may be exposed through the /var
+        # symlink while ``resolve()`` returns /private/var.  Check that the
+        # source is an absolute regular file and reject a symlinked file
+        # itself, without rejecting a valid absolute path with a symlinked
+        # parent directory.
+        if not path.is_absolute() or path.is_symlink() or not path.is_file():
             raise ValueError(f"无效源文件 {name}")
     for name in changed(paths, remote):
         target = output / checked_path(name)

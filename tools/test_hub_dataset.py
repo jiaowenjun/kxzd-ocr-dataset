@@ -77,6 +77,12 @@ class HubDatasetTests(unittest.TestCase):
             paths = hub.prepare(self.root, self.root / platform, [self.entry], platform)
             card = paths["README.md"].read_text()
             self.assertIn("[v1.2.3](https://github.com/jiaowenjun/kxzd-ocr-dataset/tree/v1.2.3)", card)
+            self.assertIn("## 标注内容", card)
+            self.assertIn("`transcription`", card)
+            self.assertIn("`glyphs` 和 `cells`", card)
+            self.assertIn("## 下载", card)
+            self.assertIn("viewer-annotation-example.png", card)
+            self.assertIn("古籍 OCR", card)
             self.assertNotIn("/releases", card)
             self.assertNotIn("ZIP", card)
 
