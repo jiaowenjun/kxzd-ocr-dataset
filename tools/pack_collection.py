@@ -88,7 +88,7 @@ def main() -> int:
                         path.relative_to(package_root.parent).as_posix(),
                         compress_type=compression,
                     )
-        archive_sum = output_root.with_suffix(".zip.sha256")
+        archive_sum = archive.with_name(archive.name + ".sha256")
         archive_sum.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="utf-8")
         print(archive)
         print(archive_sum)
