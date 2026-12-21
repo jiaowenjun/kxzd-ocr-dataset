@@ -49,7 +49,9 @@ python3 tools/hub_dataset.py --compare hf --output "$stage/hf"
 python3 tools/hub_dataset.py --compare ms --output "$stage/ms"
 ~~~
 
-每条命令先校验数据并生成卡片和分集索引，再比较远端文件大小和摘要。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。省略 `--compare` 可导出完整副本，需预留足够的外置空间。请使用新的输出目录，检查输出清单，只有确有变更时才上传。
+每条命令先校验数据并生成卡片和分集索引，再比较远端文件大小和摘要。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。请使用新的输出目录，检查输出清单，只有确有变更时才上传。
+
+全量导出时把 `--compare hf` 或 `--compare ms` 分别替换为 `--platform hf` 或 `--platform ms`，并预留足够的外置空间。不同平台可能存在[可用性差异](../standards/distribution.md#平台可用性差异)，不可将一个平台的导出目录直接上传到另一个平台。
 
 ~~~sh
 hf upload jiaowenjun/kxzd-ocr "$stage/hf" . --repo-type dataset

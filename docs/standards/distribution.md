@@ -57,6 +57,12 @@ docs/specs/
 
 `first` 表示初次转写，`machine_proposal` 表示机器候选。标注文件存在与人工核验完成是两个不同的状态。`unannotated`、`pending` 都不能作为纸面空白的依据。完整框线、文字位置、阅读顺序及人工核验状态以单页 JSON 为准，叠加显示交由查看器。
 
+## 平台可用性差异
+
+如果平台明确撤回原图，在发布工具的 `UNAVAILABLE_IMAGES` 中按平台和稳定页 ID 登记原因。仅在对应平台的导出副本中将该页设为 `image_status=not_available`、`image=null`，填写 `image_note` 并跳过图片和预览行。保留页目与允许托管的标注，卡片列出差异和实际数量。校验时先验证未经改写的源清单，再与该平台的导出清单比对。其他未登记的缺失或摘要差异必须查明后再发布。
+
+ModelScope 在[平台提交 e26c239](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/e26c2390d35a06f110df2e2b7a06ad59164ba8dc)中撤回酉集 `kwyd-05781` 的原图。对应 `v0.0.1` 的在线数据中，ModelScope 有 7,657 张图，酉集 773 张。GitHub 和 Hugging Face 有 7,658 张图，酉集 774 张。两份在线数据均有 6,824 份单页标注。平台复核允许恢复后，再移除例外、重新导出并验收。
+
 ## 更新与验收
 
 1. 使用同一个来源提交构建各平台数据。执行[分集校验与发布](../guides/release-process.md)，先核对全书页 ID、原图、标注、覆盖状态、字体及权利记录。

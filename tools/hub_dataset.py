@@ -15,11 +15,14 @@ from check_collections import check_collection, checked_path, read_json, sha256
 
 
 REPO_ID = "jiaowenjun/kxzd-ocr"
+# ModelScope reverted this scan in e26c239. Remove the exception only after review.
+UNAVAILABLE_IMAGES = {"ms": {"kwyd-05781": "ModelScope 已撤回酉集第 5781 页原图。该页保留单页标注，不生成图片预览行。"}}
 
 
-def metadata(folder: Path):
+def metadata(folder: Path, manifest: dict | None = None):
     """Yield one ImageFolder example per scan. Coverage is not a transcription."""
-    manifest = read_json(folder / "manifest.json")
+    if manifest is None:
+        manifest = read_json(folder / "manifest.json")
     coverage = {r["page"]: r["status"] for r in read_json(folder / "labels/coverage.json")["pages"]}
     for row in manifest["pages"]:
         image = row["image"]
@@ -46,7 +49,7 @@ def metadata(folder: Path):
         }
 
 
-def card(counts: list[tuple[str, str, int, int, int]]) -> str:
+def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = ()) -> str:
     lines = ["---", "language:", "- zh", "tags:", "- ocr", "- chinese-classics", "configs:"]
     for index, (identifier, name, *_) in enumerate(counts):
         lines.append(f"- config_name: {identifier}")
@@ -57,6 +60,7 @@ def card(counts: list[tuple[str, str, int, int, int]]) -> str:
     lines.extend([
         "---", "", "# 《康熙字典》武英殿本 OCR 数据集", "",
         f"共 {len(counts)} 个分集，{pages:,} 个页目，{scans:,} 张原扫描图，{labels:,} 份单页标注。",
+        *notes,
         "每个分集可以单独加载。每行对应一张扫描图，包含原书页码、转写文字、标注状态和标注路径。",
         "点开文件目录中的 JPG 可查看原图。", "",
         "| 分集 | 配置名 | 页目 | 原图 | 标注 |",
@@ -83,13 +87,15 @@ def card(counts: list[tuple[str, str, int, int, int]]) -> str:
     return "\n".join(lines)
 
 
-def prepare(root: Path, output: Path, entries: list[dict]) -> dict[str, Path]:
-    """Select explicit files. Only derived metadata and the card are written."""
+def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf") -> dict[str, Path]:
+    """Validate source files first. Generate platform metadata outside the source tree."""
     if not entries or len({e["id"] for e in entries}) != len(entries):
         raise ValueError("catalog 分集为空或重复")
     paths = {"data/catalog.json": root / "data/catalog.json"}
     counts = []
     seen = set()
+    unavailable = UNAVAILABLE_IMAGES.get(platform, {})
+    notes = []
     for entry in entries:
         name = entry["name"]
         if not re.fullmatch(r"[a-z][a-z0-9_-]*", entry["id"]):
@@ -101,9 +107,6 @@ def prepare(root: Path, output: Path, entries: list[dict]) -> dict[str, Path]:
         if any(s["rights_status"] == "restricted" for s in manifest["sources"]):
             raise ValueError(f"{name} restricted")
         pages, scans, labels = check_collection(root, entry, True)
-        if not scans:
-            raise ValueError(f"{name} 没有可供预览的扫描图")
-        counts.append((entry["id"], name, pages, scans, labels))
         for rel in ("manifest.json", "README.md", "labels/coverage.json"):
             paths[f"data/{name}/{rel}"] = folder / rel
         for row in manifest["pages"]:
@@ -111,21 +114,35 @@ def prepare(root: Path, output: Path, entries: list[dict]) -> dict[str, Path]:
             if key in seen:
                 raise ValueError(f"重复 page_id {key}")
             seen.add(key)
+            if row["image"] and key in unavailable:
+                note = unavailable[key]
+                row.update(image=None, image_status="not_available", image_note=note)
+                notes.append(note)
+                continue
             if row["image"]:
                 rel = row["image"]["path"]
                 if checked_path(rel).parent.as_posix() != "images":
                     raise ValueError(f"图片必须直接位于 images/ 下 {rel}")
                 paths[f"data/{name}/{rel}"] = folder / rel
+        available = sum(row["image"] is not None for row in manifest["pages"])
+        if not available:
+            raise ValueError(f"{name} 没有可供预览的扫描图")
+        counts.append((entry["id"], name, pages, available, labels))
+        if available != scans:
+            rel = f"data/{name}/manifest.json"
+            paths[rel] = output / rel
+            paths[rel].parent.mkdir(parents=True, exist_ok=True)
+            paths[rel].write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
         for path in sorted((folder / "labels/annotations").glob("kwyd-*.json")):
             paths[path.relative_to(root).as_posix()] = path
         meta = f"data/{name}/images/metadata.jsonl"
         paths[meta] = output / meta
         paths[meta].parent.mkdir(parents=True, exist_ok=True)
         with paths[meta].open("x", encoding="utf8") as f:
-            for record in metadata(folder):
+            for record in metadata(folder, manifest):
                 print(json.dumps(record, ensure_ascii=False, separators=(",", ":")), file=f)
     paths["README.md"] = output / "README.md"
-    paths["README.md"].write_text(card(counts), encoding="utf8")
+    paths["README.md"].write_text(card(counts, tuple(notes)), encoding="utf8")
     return paths
 
 
@@ -182,7 +199,9 @@ def export(paths: dict[str, Path], output: Path, remote: dict[str, tuple[int, st
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="新的外置暂存目录")
-    parser.add_argument("--compare", choices=("hf", "ms"), help="只导出与指定平台不同的文件")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare", choices=("hf", "ms"), help="只导出与指定平台不同的文件")
+    mode.add_argument("--platform", choices=("hf", "ms"), help="按指定平台规则导出完整副本，默认 hf")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
@@ -191,7 +210,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     entries = read_json(root / "data/catalog.json")["collections"]
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
-        paths = prepare(root, Path(work), entries)
+        paths = prepare(root, Path(work), entries, args.compare or args.platform or "hf")
         paths.update(support_files(root))
         remote = remote_files(args.compare) if args.compare else {}
         for name in sorted(remote.keys() - paths.keys() - {".gitattributes"}):

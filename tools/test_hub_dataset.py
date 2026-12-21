@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import hub_dataset as hub
 
@@ -69,6 +70,25 @@ class HubDatasetTests(unittest.TestCase):
         self.write("data/補遺/manifest.json", self.manifest)
         with self.assertRaisesRegex(ValueError, "restricted"):
             hub.prepare(self.root, self.root / "build", [self.entry])
+
+    def test_platform_removal_only_affects_that_platforms_image_and_index(self):
+        original = (self.folder / "manifest.json").read_bytes()
+        with patch.dict(hub.UNAVAILABLE_IMAGES, {"ms": {"kwyd-00003": "平台已撤回此图"}}):
+            ms = hub.prepare(self.root, self.root / "ms", [self.entry], "ms")
+            hf = hub.prepare(self.root, self.root / "hf", [self.entry], "hf")
+        image = "data/補遺/images/13_002_R.jpg"
+        self.assertIn(image, hf)
+        self.assertNotIn(image, ms)
+        self.assertIn("data/補遺/labels/annotations/kwyd-00003.json", ms)
+        self.assertEqual((self.folder / "manifest.json").read_bytes(), original)
+        page = hub.read_json(ms["data/補遺/manifest.json"])["pages"][-1]
+        self.assertEqual(page["image_status"], "not_available")
+        self.assertIsNone(page["image"])
+        self.assertEqual(page["image_note"], "平台已撤回此图")
+        self.assertIn("平台已撤回此图", ms["README.md"].read_text())
+        self.assertNotIn("平台已撤回此图", hf["README.md"].read_text())
+        self.assertIn("1 张原扫描图，1 份单页标注", ms["README.md"].read_text())
+        self.assertEqual(len(ms["data/補遺/images/metadata.jsonl"].read_text().splitlines()), 1)
 
     def test_incremental_diff_detects_same_size_change_and_ignores_unmanaged_files(self):
         p = self.folder / "images/13_002_L.jpg"
