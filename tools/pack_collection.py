@@ -67,10 +67,18 @@ def main() -> int:
         for path in collection_root.rglob("*")
         if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
     )
-    sums = "\n".join(
-        f"{sha256(path)}  {path.relative_to(collection_root).as_posix()}"
-        for path in files
-    ) + "\n"
+    manifest = json.loads((collection_root / "manifest.json").read_bytes())
+    image_hashes = {
+        page["image"]["path"]: page["image"]["sha256"]
+        for page in manifest["pages"]
+        if page.get("image_status") == "available"
+    }
+    checksum_rows = []
+    for path in files:
+        relative = path.relative_to(collection_root).as_posix()
+        digest = image_hashes.get(relative) if relative.startswith("images/") else None
+        checksum_rows.append(f"{digest or sha256(path)}  {relative}")
+    sums = "\n".join(checksum_rows) + "\n"
     temporary_archive = archive.with_name(archive.name + ".partial")
     try:
         with ZipFile(temporary_archive, "w", ZIP_DEFLATED, compresslevel=6) as stream:
