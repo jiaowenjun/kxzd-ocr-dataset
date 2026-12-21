@@ -30,4 +30,11 @@ python3 tools/pack_collection.py \
 
 ## 权利
 
-构建成功和 SHA-256 校验通过不能代替来源和再分发权利核验。manifest.json 与字体记录中的 rights_status 为 unverified 或 restricted 时，发布者必须先补充依据，不能在发布说明中宣称内容可自由再分发。
+构建成功和 SHA-256 校验通过不能代替来源和再分发权利核验。发布说明必须逐项如实列出扫描图、标注和字体的 rights_status。当前状态为 unverified 时，发布说明要明确指出尚未核验，不得宣称内容可自由再分发。restricted 内容不得放入公开发布附件。
+
+字体包单独生成：
+
+~~~sh
+python3 tools/pack_fonts.py \
+  --output "$KXZD_WORK/var/releases/kxzd-ocr-dataset-fonts-v0.0.1"
+~~~
