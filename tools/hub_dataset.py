@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Build the raw dataset for Hugging Face and ModelScope on the work volume."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+from check_collections import check_collection, checked_path, read_json, sha256
+
+
+REPO_ID = "jiaowenjun/kxzd-ocr"
+
+
+def metadata(folder: Path):
+    """Yield one ImageFolder example per scan. Coverage is not a transcription."""
+    manifest = read_json(folder / "manifest.json")
+    coverage = {r["page"]: r["status"] for r in read_json(folder / "labels/coverage.json")["pages"]}
+    for row in manifest["pages"]:
+        image = row["image"]
+        if image is None:
+            continue
+        relative = checked_path(image["path"]).relative_to("images")
+        page_id = row["page_id"]
+        annotation = f"labels/annotations/{page_id}.json"
+        missing = coverage.get(row["page"])
+        doc = {} if missing else read_json(folder / annotation)
+        status = doc.get("annotation_status", {})
+        yield {
+            "file_name": relative.as_posix(),
+            "page_id": page_id,
+            "page": row["page"],
+            "collection": folder.name,
+            "text": doc.get("transcription"),
+            "has_annotation": not missing,
+            "transcription_status": missing or status.get("transcription", "unknown"),
+            "layout_status": status.get("layout_geometry"),
+            "annotation_path": None if missing else "../" + annotation,
+            "width": image["width"],
+            "height": image["height"],
+        }
+
+
+def card(counts: list[tuple[str, str, int, int, int]]) -> str:
+    lines = ["---", "language:", "- zh", "tags:", "- ocr", "- chinese-classics", "configs:"]
+    for index, (identifier, name, *_) in enumerate(counts):
+        lines.append(f"- config_name: {identifier}")
+        if index == 0:
+            lines.append("  default: true")
+        lines.extend(["  data_files:", "  - split: train", f'    path: "data/{name}/images/*"'])
+    pages, scans, labels = (sum(row[i] for row in counts) for i in range(2, 5))
+    lines.extend([
+        "---", "", "# 《康熙字典》武英殿本 OCR 数据集", "",
+        f"共 {len(counts)} 个分集，{pages:,} 个页目，{scans:,} 张原扫描图，{labels:,} 份单页标注。",
+        "每个分集可以单独加载。每行对应一张扫描图，包含原书页码、转写文字、标注状态和标注路径。",
+        "点开文件目录中的 JPG 可查看原图。", "",
+        "| 分集 | 配置名 | 页目 | 原图 | 标注 |",
+        "| --- | --- | ---: | ---: | ---: |",
+    ])
+    lines.extend(f"| {name} | `{key}` | {n} | {i} | {a} |" for key, name, n, i, a in counts)
+    lines.extend([
+        "", "## 如何读取", "",
+        "选择上表中的配置名，读取该分集的 `train`。这是平台加载用的单一划分，尚未划分独立的训练集和测试集。",
+        "同一原书页始终以 `page_id` 标识。分集清单 `data/<集名>/manifest.json` 保留缺图页，不为它们生成预览行。",
+        "图像目录中的 `metadata.jsonl` 以 `file_name` 关联同目录原图。"
+        "`annotation_path` 相对于该图像目录，指向 `../labels/annotations/<page_id>.json`。",
+        "标注 JSON 内部的 `image.path` 相对于分集根目录。完整几何、阅读顺序和核验状态以单页 JSON 为准。",
+        "", "无标注的图片保留在预览中，`has_annotation` 为 false，`text` 和 `annotation_path` 为空。"
+        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，不能据此推断纸面空白。"
+        "`first` 表示初次转写，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
+        "", "## 来源与使用条件", "",
+        "[数据源、格式规范与问题反馈](https://github.com/jiaowenjun/kxzd-ocr-dataset) · "
+        "[分集 ZIP 与独立字体包](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases) · "
+        "[标注查看器](https://github.com/jiaowenjun/kxzd-dataset-viewer)",
+        "", "离线数据包和字体请从 GitHub Releases 下载。本批扫描图、转写标注及配套字体的再分发条件尚未核实（`unverified`）。"
+        "请在进一步使用和分发前核对来源与许可。", "",
+    ])
+    return "\n".join(lines)
+
+
+def prepare(root: Path, output: Path, entries: list[dict]) -> dict[str, Path]:
+    """Select explicit files. Only derived metadata and the card are written."""
+    if not entries or len({e["id"] for e in entries}) != len(entries):
+        raise ValueError("catalog 分集为空或重复")
+    paths = {"data/catalog.json": root / "data/catalog.json"}
+    counts = []
+    seen = set()
+    for entry in entries:
+        name = entry["name"]
+        if not re.fullmatch(r"[a-z][a-z0-9_-]*", entry["id"]):
+            raise ValueError(f"分集 ID 无效 {entry['id']}")
+        if checked_path(name).name != name or entry["manifest"] != f"{name}/manifest.json":
+            raise ValueError(f"分集目录无效 {name}")
+        folder = root / "data" / name
+        manifest = read_json(folder / "manifest.json")
+        if any(s["rights_status"] == "restricted" for s in manifest["sources"]):
+            raise ValueError(f"{name} restricted")
+        pages, scans, labels = check_collection(root, entry, True)
+        if not scans:
+            raise ValueError(f"{name} 没有可供预览的扫描图")
+        counts.append((entry["id"], name, pages, scans, labels))
+        for rel in ("manifest.json", "README.md", "labels/coverage.json"):
+            paths[f"data/{name}/{rel}"] = folder / rel
+        for row in manifest["pages"]:
+            key = row["page_id"]
+            if key in seen:
+                raise ValueError(f"重复 page_id {key}")
+            seen.add(key)
+            if row["image"]:
+                rel = row["image"]["path"]
+                if checked_path(rel).parent.as_posix() != "images":
+                    raise ValueError(f"图片必须直接位于 images/ 下 {rel}")
+                paths[f"data/{name}/{rel}"] = folder / rel
+        for path in sorted((folder / "labels/annotations").glob("kwyd-*.json")):
+            paths[path.relative_to(root).as_posix()] = path
+        meta = f"data/{name}/images/metadata.jsonl"
+        paths[meta] = output / meta
+        paths[meta].parent.mkdir(parents=True, exist_ok=True)
+        with paths[meta].open("x", encoding="utf8") as f:
+            for record in metadata(folder):
+                print(json.dumps(record, ensure_ascii=False, separators=(",", ":")), file=f)
+    paths["README.md"] = output / "README.md"
+    paths["README.md"].write_text(card(counts), encoding="utf8")
+    return paths
+
+
+def support_files(root: Path) -> dict[str, Path]:
+    """Include the index and schemas referenced by the online dataset."""
+    items = ("data/README.md", "docs/specs/collection-manifest.md",
+             "docs/specs/page-identity.md", "docs/specs/kangxi-ocr-dataset-format.md")
+    return {item: root / item for item in items}
+
+
+def remote_files(platform: str) -> dict[str, tuple[int, str]]:
+    """Return byte lengths and content digests, excluding directory entries."""
+    if platform == "hf":
+        from huggingface_hub import HfApi
+        files = HfApi().list_repo_tree(REPO_ID, repo_type="dataset", recursive=True)
+        return {f.path: (f.size, f.lfs.sha256 if f.lfs else f.blob_id)
+                for f in files if hasattr(f, "blob_id")}
+    if platform == "ms":
+        from modelscope_hub.api import HubApi
+        files = HubApi().list_repo_files(REPO_ID, "dataset", revision="master", recursive=True)
+        return {f.path: (f.size, f.sha256) for f in files if f.type == "blob"}
+    raise ValueError(platform)
+
+
+def changed(paths: dict[str, Path], remote: dict[str, tuple[int, str]]) -> list[str]:
+    result = []
+    for name, path in paths.items():
+        size, digest = remote.get(name, (-1, ""))
+        if size != path.stat().st_size or not digest:
+            result.append(name)
+            continue
+        if len(digest) == 40:
+            # Hugging Face returns a Git blob ID for ordinary Git files.
+            content = path.read_bytes()
+            local = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+        else:
+            local = sha256(path)
+        if local != digest:
+            result.append(name)
+    return result
+
+
+def export(paths: dict[str, Path], output: Path, remote: dict[str, tuple[int, str]]):
+    for name, path in paths.items():
+        if not path.is_file() or path.resolve() != path:
+            raise ValueError(f"无效源文件 {name}")
+    for name in changed(paths, remote):
+        target = output / checked_path(name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(paths[name], target)
+        print(name)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path, help="新的外置暂存目录")
+    parser.add_argument("--compare", choices=("hf", "ms"), help="只导出与指定平台不同的文件")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    output = args.output.resolve()
+    if root == output or root in output.parents or output.exists():
+        parser.error("请使用仓库外尚不存在的输出目录")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    entries = read_json(root / "data/catalog.json")["collections"]
+    with tempfile.TemporaryDirectory(dir=output.parent) as work:
+        paths = prepare(root, Path(work), entries)
+        paths.update(support_files(root))
+        remote = remote_files(args.compare) if args.compare else {}
+        for name in sorted(remote.keys() - paths.keys() - {".gitattributes"}):
+            print(f"仅远端存在，未删除 {name}", file=sys.stderr)
+        # Do not leave a partially populated publication directory on failure.
+        stage = Path(work) / "stage"
+        stage.mkdir()
+        export(paths, stage, remote)
+        stage.rename(output)
+
+
+if __name__ == "__main__":
+    main()

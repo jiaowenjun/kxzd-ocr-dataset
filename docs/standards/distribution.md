@@ -1,0 +1,68 @@
+# 数据集托管与多平台分工规范
+
+## 发布分工
+
+| 平台 | 数据形式 | 主要职责 |
+|---|---|---|
+| GitHub 仓库 | 原始 JPG、JSON、字体、脚本 | 数据源维护、版本管理 |
+| GitHub Releases | 分集 ZIP、字体 ZIP | 正式版本、离线下载 |
+| Hugging Face | 原始 JPG、JSON、元数据 | 国际访问、在线预览、AI 训练 |
+| ModelScope | 原始 JPG、JSON、元数据 | 国内访问、在线预览、AI 训练 |
+| 腾讯云服务器 | 原始 JPG、JSON、字体 | Web 查看器在线访问、按页加载 |
+
+[GitHub 数据仓库](https://github.com/jiaowenjun/kxzd-ocr-dataset) 是唯一维护源。图片、标注、清单、覆盖状态和字体的修订先在这里完成校验与审阅。其他平台只接收指定来源提交的内容。平台上的纠错意见回到源仓库处理，避免多处分别修改同一页。
+
+[查看器仓库](https://github.com/jiaowenjun/kxzd-dataset-viewer) 维护 Web 与桌面程序、应用发布及部署配置。腾讯云的数据目录按页提供原图、标注和字体。更新时先核对目标文件，再切换清单，避免查看器读取到尚未上传的页面。应用版本与数据版本分别记录。
+
+查看器仓库的 GitHub Releases 和未来启用的 Gitee Releases 用于发布 Web 与桌面应用产物。它们与数据仓库的分集 ZIP、字体 ZIP 分开管理。
+
+## 在线数据集
+
+[Hugging Face](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr) 的默认分支为 `main`，[ModelScope](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr) 的默认分支为 `master`。两边都从仓库根目录提供以下文件，目录名沿用源仓库。
+
+~~~text
+README.md
+data/
+├── README.md
+├── catalog.json
+└── <集名>/
+    ├── README.md
+    ├── manifest.json
+    ├── images/
+    │   ├── <原始文件名>.jpg
+    │   └── metadata.jsonl
+    └── labels/
+        ├── coverage.json
+        └── annotations/kwyd-NNNNN.json
+docs/specs/
+~~~
+
+- 直接使用稳定路径。正式版本通过平台标签或提交号固定。默认分支不按版本号重复复制目录，不混入 ZIP、旧压缩包摘要、工作缓存、开发脚本或查看器。
+- 两个在线数据平台只接收原图、标注、元数据及配套格式说明。字体原件由 GitHub 数据仓库维护，字体包随数据版本在 GitHub Releases 提供，腾讯云按查看器需要部署字体。在线数据集的根目录卡片和每集的 `metadata.jsonl` 由发布工具生成，不写回源仓库。
+- 每集使用 `catalog.json` 的稳定 ID 作为配置名，如 `zi`、`chou`、`buyi`。根目录 README 的 YAML `configs` 只选中对应的 `data/<集名>/images/*`，其中只放原图和 `metadata.jsonl`。首个分集为默认配置。单一 `train` 划分供平台加载，未划定训练、验证或测试样本。不得将标注文件、清单、说明、字体当作训练行。
+- [GitHub Releases](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases) 单独提供离线分集包与字体包。在线数据和离线数据按原始文件路径与摘要比对。ZIP 文件摘要只用于校验对应附件。
+
+## 按页预览
+
+每张有图的扫描页生成一行 JSON，顺序与该集清单一致。缺图页仍保留在 `manifest.json`，不生成空图片或预览行。没有来源的分集不发布空配置。
+
+| 字段 | 生成与解释 |
+|---|---|
+| `file_name` | 图片相对于 `metadata.jsonl` 的路径，平台加载后成为 `image` 列。 |
+| `page_id`、`page`、`collection` | 全书稳定页 ID、原书页码、所属分集名。平台行号不作为页码。 |
+| `width`、`height` | 原图像素尺寸。 |
+| `has_annotation`、`annotation_path` | 是否有单页标注及标注相对于图像目录的路径。没有标注时路径为空。标注内的 `image.path` 仍以分集根目录为基准。 |
+| `text` | 原样复制单页标注的 `transcription`，保留空白、换行和异体字。无标注时为空。 |
+| `transcription_status`、`layout_status` | 有标注时保留转写和版面几何状态。无标注时转写状态取自覆盖记录，版面状态为空。 |
+
+`first` 表示初次转写，`machine_proposal` 表示机器候选。标注文件存在与人工核验完成是两个不同的状态。`unannotated`、`pending` 都不能作为纸面空白的依据。完整框线、文字位置、阅读顺序及人工核验状态以单页 JSON 为准，叠加显示交由查看器。
+
+## 更新与验收
+
+1. 使用同一个来源提交构建各平台数据。执行[分集校验与发布](../guides/release-process.md)，先核对全书页 ID、原图、标注、覆盖状态、字体及权利记录。
+2. 从清单生成预览数据。普通修订按文件摘要增量同步。修改一页转写通常只影响该页 JSON 和该集元数据。补标还需更新 `coverage.json`，变更分集版本还需更新 `manifest.json`。重发原图只限经核实的原图修正。
+3. 先上传文件，后更新依赖它们的索引和说明。首次迁移先验证一个分集。禁止用增量目录做远端全量删除同步。废弃文件应核对具体路径后单独删除，保留平台管理文件。
+4. 逐项核对远端文件名、大小和摘要。普通 Git 文件按 Git blob ID 核对，LFS 文件按内容 SHA-256 核对。对每个配置核对预览行数并抽样核对图片、页 ID、转写及标注路径。区分“上传完成”和“平台预览构建完成”。
+5. 正式发布时记录全书版本、各分集版本、来源提交、两平台发布提交、清单摘要和权利状态。仅修订托管布局时沿用已有内容版本。不得移动已发布的正式标签。平台默认许可模板不构成扫描图、标注或字体已获授权的证明。
+
+参考资料包括 [Hugging Face ImageFolder](https://huggingface.co/docs/datasets/image_dataset)、[Hugging Face 数据集配置](https://huggingface.co/docs/hub/datasets-manual-configuration)、[ModelScope 图片数据集](https://www.modelscope.cn/docs/datasets/examples/image-dataset)和 [ModelScope 上传文档](https://www.modelscope.cn/docs/datasets/upload)。

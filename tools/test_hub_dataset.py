@@ -1,0 +1,131 @@
+"""Tests for the two dataset hubs' published view."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import hub_dataset as hub
+
+
+class HubDatasetTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.folder = self.root / "data/補遺"
+        (self.folder / "images").mkdir(parents=True)
+        (self.folder / "labels/annotations").mkdir(parents=True)
+        self.entry = dict(id="buyi", name="補遺", manifest="補遺/manifest.json")
+        self.write("data/catalog.json", {"collections": [self.entry]})
+        (self.folder / "README.md").write_text("補遺")
+        self.pages = [
+            dict(page=1, page_id="kwyd-00001", image_status="not_available", image=None, image_note="缺图"),
+        ]
+        for i, filename in [(2, "13_002_L.jpg"), (3, "13_002_R.jpg")]:
+            p = self.folder / "images" / filename
+            p.write_bytes(b"scan")
+            image = dict(path="images/" + filename, width=19, height=33, sha256=hub.sha256(p))
+            self.pages.append(dict(page=i, page_id=f"kwyd-{i:05d}", image_status="available",
+                                   image=image, source_id="src"))
+        self.manifest = dict(collection_id="buyi", collection_name="補遺", pages=self.pages,
+                             sources=[dict(source_id="src", rights_status="unverified", rights_note="未核实")])
+        self.write("data/補遺/manifest.json", self.manifest)
+        self.write("data/補遺/labels/coverage.json", dict(pages=[
+            dict(page=1, status="unannotated"), dict(page=2, status="pending")]))
+        self.write("data/補遺/labels/annotations/kwyd-00003.json",
+                   dict(page_id="kwyd-00003", source=dict(source_page=3), image=self.pages[2]["image"],
+                        transcription="  古文\n𡥐", annotation_status=dict(transcription="first",
+                        layout_geometry="machine_proposal")))
+
+    def write(self, rel, data):
+        (self.root / rel).write_text(json.dumps(data), encoding="utf8")
+
+    def test_one_row_per_available_image_and_original_text(self):
+        rows = list(hub.metadata(self.folder))
+        self.assertEqual([r["file_name"] for r in rows], ["13_002_L.jpg", "13_002_R.jpg"])
+        self.assertEqual(rows[0]["transcription_status"], "pending")
+        self.assertFalse(rows[0]["has_annotation"])
+        self.assertIsNone(rows[0]["annotation_path"])
+        self.assertEqual(rows[1]["annotation_path"], "../labels/annotations/kwyd-00003.json")
+        self.assertEqual(rows[1]["text"], "  古文\n𡥐")
+        self.assertEqual(rows[1]["transcription_status"], "first")
+        self.assertEqual(rows[1]["layout_status"], "machine_proposal")
+
+    def test_only_manifest_assets_and_generated_metadata_are_selected(self):
+        (self.folder / "images/extra.jpg").write_bytes(b"ignore")
+        (self.folder / "private.zip").write_bytes(b"ignore")
+        (self.folder / "labels/secret.json").write_text("{}")
+        paths = hub.prepare(self.root, self.root / "build", [self.entry])
+        self.assertEqual(set(paths), {"README.md", "data/catalog.json", "data/補遺/README.md",
+            "data/補遺/manifest.json", "data/補遺/labels/coverage.json",
+            "data/補遺/images/13_002_L.jpg", "data/補遺/images/13_002_R.jpg",
+            "data/補遺/images/metadata.jsonl", "data/補遺/labels/annotations/kwyd-00003.json"})
+        self.assertEqual(len(paths["data/補遺/images/metadata.jsonl"].read_text().splitlines()), 2)
+        self.assertIn("data/補遺/images/*", paths["README.md"].read_text())
+        self.assertFalse((self.folder / "images/metadata.jsonl").exists())
+
+    def test_restricted_source_is_blocked(self):
+        self.manifest["sources"][0]["rights_status"] = "restricted"
+        self.write("data/補遺/manifest.json", self.manifest)
+        with self.assertRaisesRegex(ValueError, "restricted"):
+            hub.prepare(self.root, self.root / "build", [self.entry])
+
+    def test_incremental_diff_detects_same_size_change_and_ignores_unmanaged_files(self):
+        p = self.folder / "images/13_002_L.jpg"
+        remote = {"data/a.jpg": (4, hub.sha256(p)), "README.md": (5, "other")}
+        paths = {"data/a.jpg": p}
+        self.assertEqual(hub.changed(paths, remote), [])
+        self.assertEqual(hub.changed(paths, {"data/a.jpg": (5, hub.sha256(p))}), ["data/a.jpg"])
+        p.write_bytes(b"edit")
+        self.assertEqual(hub.changed(paths, remote), ["data/a.jpg"])
+        self.assertEqual(hub.changed(paths, {}), ["data/a.jpg"])
+
+    def test_git_blob_and_lfs_digests_are_distinct(self):
+        p = self.folder / "images/13_002_L.jpg"
+        p.write_bytes(b"hello\n")
+        paths = {"labels/1.json": p}
+        remote = {"labels/1.json": (6, "ce013625030ba8dba906f756967f9e9ca394464a")}
+        self.assertEqual(hub.changed(paths, remote), [])
+        self.assertEqual(hub.changed(paths, {"labels/1.json": (6, "0" * 40)}), ["labels/1.json"])
+
+    def test_support_files_are_limited_to_index_and_public_specs(self):
+        (self.root / "fonts").mkdir()
+        (self.root / "docs/specs").mkdir(parents=True)
+        (self.root / "data/README.md").write_text("index")
+        (self.root / "docs/specs/page-identity.md").write_text("page")
+        (self.root / "docs/specs/draft.md").write_text("draft")
+        (self.root / "fonts/a.ttf").write_bytes(b"font")
+        files = hub.support_files(self.root)
+        self.assertEqual(set(files), {"data/README.md", "docs/specs/page-identity.md",
+                                      "docs/specs/collection-manifest.md",
+                                      "docs/specs/kangxi-ocr-dataset-format.md"})
+
+    def test_no_empty_or_duplicate_configs(self):
+        for entries in ([], [self.entry, self.entry], [dict(self.entry, id="bad\nid")]):
+            with self.assertRaises(ValueError):
+                hub.prepare(self.root, self.root / "build", entries)
+
+    def test_multiple_configs_have_one_default_and_accurate_totals(self):
+        text = hub.card([("zi", "子集", 5, 4, 3), ("buyi", "補遺", 6, 6, 4)])
+        self.assertEqual(text.count("default: true"), 1)
+        self.assertIn("config_name: zi\n  default: true", text)
+        self.assertIn("共 2 个分集，11 个页目，10 张原扫描图，7 份单页标注", text)
+        self.assertIn("unverified", text)
+        self.assertNotIn("apache", text.lower())
+
+    def test_empty_diff_writes_nothing_and_full_export_is_independent(self):
+        source = self.folder / "images/13_002_L.jpg"
+        out = self.root / "out"
+        files = {"data/a.jpg": source}
+        hub.export(files, out, {"data/a.jpg": (4, hub.sha256(source))})
+        self.assertFalse((out / "data/a.jpg").exists())
+        hub.export(files, out, {})
+        staged = out / "data/a.jpg"
+        self.assertTrue(staged.is_file())
+        self.assertEqual(staged.read_bytes(), b"scan")
+        staged.write_bytes(b"other")
+        self.assertEqual(source.read_bytes(), b"scan")
+
+
+if __name__ == "__main__":
+    unittest.main()

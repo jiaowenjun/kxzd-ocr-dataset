@@ -2,8 +2,13 @@
 
 本仓库维护《康熙字典》武英殿本扫描原图、正式页面标注、格式规范、字体来源信息、校验和分集数据包。Web 查看器与桌面应用由独立的 [kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer) 仓库维护。
 
+## 数据访问
+
+按页在线查看和加载请使用 [Hugging Face](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr) 或 [ModelScope](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr)。按分集离线下载请使用 [GitHub Releases](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases)。
+
 ## 目录导航
 
+- [数据集托管与多平台分工规范](docs/standards/distribution.md)
 - [分集目录与 Git 跟踪规范](docs/standards/dataset-layout-and-git.md)
 - [分集清单与路径规范](docs/specs/collection-manifest.md)
 - [页面 ID 规范](docs/specs/page-identity.md)
