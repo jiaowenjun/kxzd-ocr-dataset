@@ -10,7 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,7 +80,14 @@ def main() -> int:
         with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6) as stream:
             for path in sorted(package_root.rglob("*")):
                 if path.is_file():
-                    stream.write(path, path.relative_to(package_root.parent).as_posix())
+                    compression = (
+                        ZIP_STORED if path.suffix.lower() in {".jpg", ".jpeg"} else ZIP_DEFLATED
+                    )
+                    stream.write(
+                        path,
+                        path.relative_to(package_root.parent).as_posix(),
+                        compress_type=compression,
+                    )
         archive_sum = output_root.with_suffix(".zip.sha256")
         archive_sum.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="utf-8")
         print(archive)
