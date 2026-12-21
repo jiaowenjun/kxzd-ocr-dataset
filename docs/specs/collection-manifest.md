@@ -56,7 +56,7 @@ data/<集名>/manifest.json 是该集页目和图像信息的唯一权威来源�
 | collection_id | data/catalog.json 中的稳定 ASCII ID。 |
 | collection_name | 固定中文目录名。 |
 | collection_version | 该集可独立发布的数据版本。 |
-| source | 本集统一来源、出处和权利状态，不包含本机绝对路径。 |
+| source 或 sources | 本集统一来源，或按页面拆分的来源、出处和权利状态，不包含本机绝对路径。 |
 | pages | 按整数 page 严格递增，包含本集所有页目的数组。 |
 
 source 至少包含 title、edition、provider、rights_status 和 rights_note。rights_status 只能是 unverified、cleared 或 restricted。cleared 必须在 rights_note 中说明许可依据和条件；restricted 内容不得公开分发。若同一分集包含不同来源或授权条件，使用 sources 数组，条目结构与 source 一致，并在每条有图像的 page 上以 source_id 指向对应来源。扫描图、标注和字体的授权条件不同时分别记录。状态为 unverified 时如实记录，不得写成已获公开再分发许可；公开仓库不等于取得图像、转写或字体的授权。
