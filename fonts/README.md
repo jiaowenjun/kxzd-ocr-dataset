@@ -9,3 +9,5 @@ fonts/ 保存数据集正式使用或随数据包提供的字体文件。字体�
 ```sh
 (cd fonts && shasum -a 256 -c SHA256SUMS)
 ```
+
+v0.0.2 更新了武英殿小字 plane0 字体。选择范围、校验和回滚记录见[数据集版本更新流程规范](../docs/standards/version-update.md)和[版本变更记录](../docs/changelog/v0.0.2.md)。

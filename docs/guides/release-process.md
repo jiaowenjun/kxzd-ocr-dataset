@@ -1,39 +1,18 @@
-# 分集校验与发布
+# 数据校验与在线同步
 
-按[数据集托管与多平台分工规范](../standards/distribution.md)区分在线原始文件和离线分集包。分集发布只包含数据资产。查看器和桌面应用在 kxzd-dataset-viewer 仓库构建与发布。
+正式版本按[数据集版本更新流程规范](../standards/version-update.md)固定 Git 标签，再按[多平台分工](../standards/distribution.md)同步原始文件。从 v0.0.2 起不再生成或上传 GitHub Releases 附件。
 
 ## 校验
 
 在外置工作卷准备临时目录后，在仓库根目录运行：
 
 ```sh
+python3 -m unittest discover -s tools
 python3 tools/check_collections.py
 (cd fonts && shasum -a 256 -c SHA256SUMS)
 ```
 
-校验失败时不打包。--skip-image-hash 只适用于修改文档后的快速结构检查，正式发布必须运行默认的全量图片摘要校验。
-
-## GitHub Releases 打包
-
-使用外置工作卷输出目录。打包工具会重新执行分集结构检查，并生成 ZIP 和 SHA256SUMS，不把 ZIP 写回仓库：
-
-```sh
-export KXZD_WORK=/Volumes/GujiOCR-Work/kxzd-ocr-dataset
-task_tmp=$(mktemp -d "$KXZD_WORK/tmp/release.XXXXXXXX")
-export TMPDIR="$task_tmp" TMP="$task_tmp" TEMP="$task_tmp"
-python3 tools/pack_collection.py \
-  --collection zi \
-  --output "$KXZD_WORK/var/releases/子集-v1.0.0"
-```
-
-发布说明记录分集版本、源提交、页码范围、原图和标注数量、清单 SHA-256、ZIP SHA-256、覆盖状态和权利状态。ZIP 与配套的 SHA-256 文件上传到 GitHub Releases。Hugging Face、ModelScope 和腾讯云使用同一来源提交的原始文件。查看器仓库通过数据版本、提交和清单摘要固定它使用的数据快照。
-
-字体包单独生成：
-
-~~~sh
-python3 tools/pack_fonts.py \
-  --output "$KXZD_WORK/var/releases/kxzd-ocr-dataset-fonts-v0.0.1"
-~~~
+校验失败时停止发布。`--skip-image-hash` 只适用于快速结构检查，正式发布必须运行默认的全量图片摘要校验。
 
 ## 在线原始数据发布
 
@@ -49,7 +28,7 @@ python3 tools/hub_dataset.py --compare hf --output "$stage/hf"
 python3 tools/hub_dataset.py --compare ms --output "$stage/ms"
 ~~~
 
-每条命令先校验数据并生成卡片和分集索引，再比较远端文件大小和摘要。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。请使用新的输出目录，检查输出清单，只有确有变更时才上传。
+每条命令先校验数据并生成卡片和分集索引，再比较远端文件大小和摘要。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。请使用新的输出目录，检查输出清单，只有确有变更时才上传。两个平台的卡片均从根目录 VERSION 读取全书版本并链接到相应的 Git 标签。
 
 全量导出时把 `--compare hf` 或 `--compare ms` 分别替换为 `--platform hf` 或 `--platform ms`，并预留足够的外置空间。不同平台可能存在[可用性差异](../standards/distribution.md#平台可用性差异)，不可将一个平台的导出目录直接上传到另一个平台。
 
@@ -77,4 +56,4 @@ for rows in (hf_rows, ms_rows):
 
 ## 权利
 
-构建成功和 SHA-256 校验通过不能代替来源和再分发权利核验。发布说明必须逐项如实列出扫描图、标注和字体的 rights_status。当前状态为 unverified 时，发布说明要明确指出尚未核验，不得宣称内容可自由再分发。restricted 内容不得放入公开发布附件。
+构建成功和 SHA-256 校验通过不能代替来源和再分发权利核验。版本记录必须逐项如实列出扫描图、标注和字体的 rights_status。当前状态为 unverified 时，版本记录要明确指出尚未核验，不得宣称内容可自由再分发。restricted 内容不得上传至公开仓库或数据平台。

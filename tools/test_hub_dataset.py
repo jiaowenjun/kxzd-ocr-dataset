@@ -13,6 +13,7 @@ class HubDatasetTests(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        (self.root / "VERSION").write_text("v1.2.3\n")
         self.folder = self.root / "data/補遺"
         (self.folder / "images").mkdir(parents=True)
         (self.folder / "labels/annotations").mkdir(parents=True)
@@ -70,6 +71,20 @@ class HubDatasetTests(unittest.TestCase):
         self.write("data/補遺/manifest.json", self.manifest)
         with self.assertRaisesRegex(ValueError, "restricted"):
             hub.prepare(self.root, self.root / "build", [self.entry])
+
+    def test_cards_pin_the_dataset_tag_and_do_not_advertise_archives(self):
+        for platform in ("hf", "ms"):
+            paths = hub.prepare(self.root, self.root / platform, [self.entry], platform)
+            card = paths["README.md"].read_text()
+            self.assertIn("[v1.2.3](https://github.com/jiaowenjun/kxzd-ocr-dataset/tree/v1.2.3)", card)
+            self.assertNotIn("/releases", card)
+            self.assertNotIn("ZIP", card)
+
+    def test_invalid_version_blocks_export(self):
+        for value in ("1.2.3", "v0.2", "v1.2.3\nv1.2.4", "v1.2.3/../main"):
+            (self.root / "VERSION").write_text(value)
+            with self.assertRaisesRegex(ValueError, "VERSION"):
+                hub.prepare(self.root, self.root / "build", [self.entry])
 
     def test_platform_removal_only_affects_that_platforms_image_and_index(self):
         original = (self.folder / "manifest.json").read_bytes()
@@ -155,7 +170,7 @@ class HubDatasetTests(unittest.TestCase):
                 hub.prepare(self.root, self.root / "build", entries)
 
     def test_multiple_configs_have_one_default_and_accurate_totals(self):
-        text = hub.card([("zi", "子集", 5, 4, 3), ("buyi", "補遺", 6, 6, 4)])
+        text = hub.card([("zi", "子集", 5, 4, 3), ("buyi", "補遺", 6, 6, 4)], "v1.2.3")
         self.assertEqual(text.count("default: true"), 1)
         self.assertIn("config_name: zi\n  default: true", text)
         self.assertIn("共 2 个分集，11 个页目，10 张原扫描图，7 份单页标注", text)
