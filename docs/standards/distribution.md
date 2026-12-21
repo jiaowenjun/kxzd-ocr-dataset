@@ -6,8 +6,8 @@
 |---|---|---|
 | GitHub 仓库 | 原始 JPG、JSON、字体、脚本 | 数据源维护、版本管理 |
 | GitHub Releases | 分集 ZIP、字体 ZIP | 正式版本、离线下载 |
-| Hugging Face | 原始 JPG、JSON、元数据 | 国际访问、在线预览、AI 训练 |
-| ModelScope | 原始 JPG、JSON、元数据 | 国内访问、在线预览、AI 训练 |
+| Hugging Face | 原始 JPG、JSON、元数据、字体 | 国际访问、在线预览、AI 训练 |
+| ModelScope | 原始 JPG、JSON、元数据、字体 | 国内访问、在线预览、AI 训练 |
 | 腾讯云服务器 | 原始 JPG、JSON、字体 | Web 查看器在线访问、按页加载 |
 
 [GitHub 数据仓库](https://github.com/jiaowenjun/kxzd-ocr-dataset) 是唯一维护源。图片、标注、清单、覆盖状态和字体的修订先在这里完成校验与审阅。其他平台只接收指定来源提交的内容。平台上的纠错意见回到源仓库处理，避免多处分别修改同一页。
@@ -34,11 +34,16 @@ data/
     └── labels/
         ├── coverage.json
         └── annotations/kwyd-NNNNN.json
+fonts/
+├── README.md
+├── SHA256SUMS
+└── <字体名>.ttf
 docs/specs/
 ~~~
 
 - 直接使用稳定路径。正式版本通过平台标签或提交号固定。默认分支不按版本号重复复制目录，不混入 ZIP、旧压缩包摘要、工作缓存、开发脚本或查看器。
-- 两个在线数据平台只接收原图、标注、元数据及配套格式说明。字体原件由 GitHub 数据仓库维护，字体包随数据版本在 GitHub Releases 提供，腾讯云按查看器需要部署字体。在线数据集的根目录卡片和每集的 `metadata.jsonl` 由发布工具生成，不写回源仓库。
+- 两个在线数据平台同步原图、标注、元数据、配套格式说明及字体。在线数据集的根目录卡片和每集的 `metadata.jsonl` 由发布工具生成，不写回源仓库。
+- 根目录 `fonts/` 只同步 `README.md`、`SHA256SUMS` 和清单内通过校验的 TTF 原件。所有分集共用同一份字体，不按集复制。字体原件由 GitHub 数据仓库维护，腾讯云按查看器需要部署字体。使用前请阅读字体来源和许可说明。
 - 每集使用 `catalog.json` 的稳定 ID 作为配置名，如 `zi`、`chou`、`buyi`。根目录 README 的 YAML `configs` 只选中对应的 `data/<集名>/images/*`，其中只放原图和 `metadata.jsonl`。首个分集为默认配置。单一 `train` 划分供平台加载，未划定训练、验证或测试样本。不得将标注文件、清单、说明、字体当作训练行。
 - [GitHub Releases](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases) 单独提供离线分集包与字体包。在线数据和离线数据按原始文件路径与摘要比对。ZIP 文件摘要只用于校验对应附件。
 

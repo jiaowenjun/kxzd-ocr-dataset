@@ -97,7 +97,8 @@ def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = 
         "[数据源、格式规范与问题反馈](https://github.com/jiaowenjun/kxzd-ocr-dataset) · "
         "[分集 ZIP 与独立字体包](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases) · "
         "[标注查看器](https://github.com/jiaowenjun/kxzd-dataset-viewer)",
-        "", "离线数据包和字体请从 GitHub Releases 下载。本批扫描图、转写标注及配套字体的再分发条件尚未核实（`unverified`）。"
+        "", "配套 TTF 字体、说明和校验清单位于仓库根目录的 `fonts/`。离线 ZIP 包请从 GitHub Releases 下载。"
+        "本批扫描图、转写标注及配套字体的再分发条件尚未核实（`unverified`）。"
         "请在进一步使用和分发前核对来源与许可。", "",
     ])
     return "\n".join(lines)
@@ -168,10 +169,24 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf")
 
 
 def support_files(root: Path) -> dict[str, Path]:
-    """Include the index and schemas referenced by the online dataset."""
+    """Include the data index, public schemas and checksummed TTF files."""
     items = ("data/README.md", "docs/specs/collection-manifest.md",
-             "docs/specs/page-identity.md", "docs/specs/kangxi-ocr-dataset-format.md")
-    return {item: root / item for item in items}
+             "docs/specs/page-identity.md", "docs/specs/kangxi-ocr-dataset-format.md",
+             "fonts/README.md", "fonts/SHA256SUMS")
+    paths = {item: root / item for item in items}
+    lines = paths["fonts/SHA256SUMS"].read_text(encoding="utf8").splitlines()
+    if not lines:
+        raise ValueError("字体摘要清单为空")
+    for line in lines:
+        digest, name = line.split(maxsplit=1)
+        key = f"fonts/{name}"
+        if checked_path(name).name != name or not name.endswith(".ttf") or key in paths:
+            raise ValueError(f"无效或重复的字体路径 {name}")
+        path = root / key
+        if path.is_symlink() or sha256(path) != digest:
+            raise ValueError(f"字体文件或摘要无效 {name}")
+        paths[key] = path
+    return paths
 
 
 def remote_files(platform: str) -> dict[str, tuple[int, str]]:

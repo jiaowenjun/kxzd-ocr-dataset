@@ -118,17 +118,36 @@ class HubDatasetTests(unittest.TestCase):
         self.assertEqual(hub.changed(paths, remote), [])
         self.assertEqual(hub.changed(paths, {"labels/1.json": (6, "0" * 40)}), ["labels/1.json"])
 
-    def test_support_files_are_limited_to_index_and_public_specs(self):
+    def test_support_files_include_only_listed_fonts_and_public_specs(self):
         (self.root / "fonts").mkdir()
         (self.root / "docs/specs").mkdir(parents=True)
         (self.root / "data/README.md").write_text("index")
         (self.root / "docs/specs/page-identity.md").write_text("page")
         (self.root / "docs/specs/draft.md").write_text("draft")
         (self.root / "fonts/a.ttf").write_bytes(b"font")
+        (self.root / "fonts/README.md").write_text("unverified")
+        (self.root / "fonts/draft.ttf").write_bytes(b"draft")
+        (self.root / "fonts/fonts.zip").write_bytes(b"archive")
+        digest = hub.sha256(self.root / "fonts/a.ttf")
+        (self.root / "fonts/SHA256SUMS").write_text(f"{digest}  a.ttf\n")
         files = hub.support_files(self.root)
-        self.assertEqual(set(files), {"data/README.md", "docs/specs/page-identity.md",
+        self.assertEqual(set(files), {"fonts/README.md", "fonts/SHA256SUMS", "fonts/a.ttf",
+                                      "data/README.md", "docs/specs/page-identity.md",
                                       "docs/specs/collection-manifest.md",
                                       "docs/specs/kangxi-ocr-dataset-format.md"})
+
+    def test_invalid_font_checksum_or_path_stops_export(self):
+        folder = self.root / "fonts"
+        folder.mkdir()
+        (folder / "README.md").write_text("unverified")
+        (folder / "a.ttf").write_bytes(b"font")
+        digest = hub.sha256(folder / "a.ttf")
+        for manifest in ("", "malformed", f"{'0'*64}  a.ttf", f"{digest}  ../a.ttf",
+                         f"{digest}  a.zip", f"{digest}  a.ttf\n{digest}  a.ttf"):
+            with self.subTest(manifest=manifest):
+                (folder / "SHA256SUMS").write_text(manifest)
+                with self.assertRaises(ValueError):
+                    hub.support_files(self.root)
 
     def test_no_empty_or_duplicate_configs(self):
         for entries in ([], [self.entry, self.entry], [dict(self.entry, id="bad\nid")]):
@@ -141,6 +160,8 @@ class HubDatasetTests(unittest.TestCase):
         self.assertIn("config_name: zi\n  default: true", text)
         self.assertIn("共 2 个分集，11 个页目，10 张原扫描图，7 份单页标注", text)
         self.assertIn("unverified", text)
+        self.assertIn("`fonts/`", text)
+        self.assertNotIn("fonts/", text.split("---", 2)[1])
         self.assertNotIn("apache", text.lower())
 
     def test_empty_diff_writes_nothing_and_full_export_is_independent(self):
