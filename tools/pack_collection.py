@@ -74,7 +74,7 @@ def main() -> int:
             for path in files
         ) + "\n"
         (package_root / "SHA256SUMS").write_text(sums, encoding="utf-8")
-        archive = output_root.with_suffix(".zip")
+        archive = Path(str(output_root) + ".zip")
         if archive.exists():
             raise FileExistsError(archive)
         with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6) as stream:

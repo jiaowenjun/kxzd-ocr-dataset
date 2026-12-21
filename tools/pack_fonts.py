@@ -30,7 +30,7 @@ def main() -> int:
     )
     if not files or not all(path.is_file() for path in files):
         raise FileNotFoundError("fonts/ 缺少说明、摘要或字体文件")
-    archive = args.output.resolve().with_suffix(".zip")
+    archive = Path(str(args.output.resolve()) + ".zip")
     archive.parent.mkdir(parents=True, exist_ok=True)
     if archive.exists():
         raise FileExistsError(archive)
