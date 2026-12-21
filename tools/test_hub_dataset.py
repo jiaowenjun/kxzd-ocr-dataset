@@ -80,6 +80,8 @@ class HubDatasetTests(unittest.TestCase):
             self.assertIn("## 标注内容", card)
             self.assertIn("`transcription`", card)
             self.assertIn("`glyphs` 和 `cells`", card)
+            self.assertIn("`large` 表示正文大字", card)
+            self.assertIn("## 应用场景", card)
             self.assertIn("## 下载", card)
             self.assertIn("viewer-annotation-example.png", card)
             self.assertIn("古籍 OCR", card)
