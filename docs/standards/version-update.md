@@ -1,0 +1,95 @@
+# 数据集版本更新流程规范
+
+适用于 `kxzd-ocr-dataset` 的转写校订、补标、字体更新和全书发布。发布顺序为 **冻结来源 → 重导和复核 → 按集提交 → 全量验收 → Git 标签 → 两个数据平台 → 登记结果**。各步骤保留输入、输出和校验记录。实例见 [v0.0.2 更新记录](../changelog/v0.0.2.md)。
+
+## 1. 确定范围和版本
+
+| 对象 | 维护位置 | 变更规则 |
+| --- | --- | --- |
+| 转写稿和候选字形 | `guji-ocr` 的 `.gj`、人工评选记录、SVG 图集 | 从实际保存的文件取值，保留未提交的修订。不要回写评选进度或直接在平台编辑正文。 |
+| 正式数据 | 本仓库的 `data/`、`fonts/` | 扫描原图按不可变资料管理。原图纠错另按[目录和 Git 规范](dataset-layout-and-git.md)登记并复核几何。 |
+| 分集版本 | 各集 `manifest.json` 的 `collection_version` | 修改该集原图、标注、覆盖或清单就递增一次。小修订例如 `1.0.0 → 1.0.1`。只改共享字体无需提升所有分集版本。 |
+| 全书版本 | 根目录 `VERSION` 和同名 Git 标签 | 补丁号用于纠错及字形修订，次版本用于兼容性新增，主版本用于不兼容变更。仅改文档或托管布局可沿用数据版本。 |
+| 标注格式和应用 | 单页 `schema_version`、独立查看器仓库 | 只有对应接口或应用发生变化时才调整。数据发布不触发查看器发版或腾讯云部署。 |
+
+从 v0.0.2 开始，正式版本由 GitHub 数据仓库的 **Git 标签** 固定。停止生成和上传 GitHub Releases 数据包，保留 v0.0.1 历史附件。Hugging Face 和 ModelScope 分别同步原始文件、字体及预览元数据。详见[多平台分工](distribution.md)。
+
+## 2. 准备工作卷和基线
+
+在数据仓库根目录使用 Bash。先按[存储规范](data-storage.md)设置外置工作目录 `KXZD_WORK` 和各客户端缓存，设置 `GUJI` 指向上游工作树、`PY` 指向其已安装依赖的 Python。确认 Node 可用，原图归档盘和构建目录均已挂载。空间不足或链接失效时停止相关写入。
+
+```bash
+set -euo pipefail
+df -h . "$KXZD_WORK/tmp" "$GUJI/var/experiments"
+run=$(mktemp -d "$KXZD_WORK/tmp/revision.XXXXXXXX")
+export TMPDIR="$run" TMP="$run" TEMP="$run" PYTHONDONTWRITEBYTECODE=1
+gold="$GUJI/datasets/kangxi-gold"
+git status --short --branch
+git -C "$GUJI" status --short
+git ls-remote origin refs/heads/main 'refs/tags/v*'
+(cd fonts && shasum -a 256 -c SHA256SUMS)
+```
+
+记录上版标签、源提交、上游提交及本批使用的工作树文件摘要。确认目标标签尚未使用，并从最新主分支创建工作分支。只暂存本批文件。输入含未提交修订时，提交号本身无法重现工作树，须另存源稿摘要、实际使用的转换程序和冻结选择。备份、原图裁片、试验字体和日志保存在外置工作卷，禁止提交凭据、缓存和大包。
+
+## 3. 从修订稿更新单页 JSON
+
+1. 逐页核对原书页码、分集、五位 `page_id` 和原图身份。用 [gj_updates.py](../../tools/gj_updates.py) 比较 `annotations/NNNN.gj` 原始字节的 SHA-256 与现有 JSON 的 `provenance.source_text_sha256`。保留空白、换行、异体字和私用区码位。仅凭上游 Git 差异无法判断数据集是否已收录某次修订。
+2. 下列命令只处理已有标注的过期页。无差异时跳过导出。大型批次可分批调用生成器，最终把同批所有输出放在同一全新目录。始终指定 `--output-dir`，避免写入旧数据仓库。
+
+```bash
+python3 tools/gj_updates.py --gold "$gold" > "$run/pages"
+if test -s "$run/pages"; then
+  xargs -n 32 "$PY" "$GUJI/tools/dataset/generate_page_annotations.py" \
+    --pretty --output-dir "$run/generated" < "$run/pages"
+  python3 tools/gj_updates.py --gold "$gold" \
+    --generated "$run/generated" --output "$run/review" > "$run/confirmed"
+  cmp "$run/pages" "$run/confirmed"
+fi
+```
+
+3. `review/data/<集名>/labels/annotations/` 保存待复核结果。工具复查稿件摘要、页 ID、图片文件名、宽高、SHA-256 和原审核状态，将 `image.path` 统一到分集根相对路径。若人工框线发生变化、导出页集合不符或源稿再次修改，先核查并在新目录重做。
+4. 对每页差异检查正文、字形、字格、标记、读序、几何、鱼尾栏、人工框线和来源摘要。对纯换字，核实正文与对应 `glyphs[].text` 同步，检查位置和关联 ID。变动超出预期时返回源稿和原图核查。确认后逐个替换已复核的目标文件，再跑摘要检查，待更新页清单应为空。
+5. 新增或取消正式标注时，单独处理 `labels/coverage.json`。每页必须在正式 JSON 和覆盖记录之间二选一。保留待核页的原因，不能用缺少标注推断纸面空白。工具不会把 `pending` 或 `unannotated` 自动转成正式标注。不得擅自把初次转写或机器几何提升为人工终审。
+
+## 4. 按人工 SVG 评选更新小字
+
+1. 在上游按 `docs/kangxi-svg-font-update-spec.md` 冻结完整选择。以频次表的 `frequencyRank ≤ N` 截止，列出非汉字空档，分别统计沿用、改选、新增、缺选。核对码位、候选号、原图页、裁框、候选包和图集摘要。缺选或摘要不符时停止构建，不用自动评分或后续字补位。
+2. 用上版数据字体、上版冻结选择和上游工作字体核对基线。如果上游应用安装进度与数据集不同，按数据集上版统计差异，核实基底、完整映射及非目标轮廓。保留三份武英殿小字基线。将冻结结果保存为 `$run/selections.json`，设置 `FONT_BATCH` 为本次唯一的字形批次名。
+
+```bash
+mkdir "$run/base" "$run/versions"
+cp -L fonts/guji-wuyingdian-*.ttf "$run/base/"
+batch="${FONT_BATCH:?请设置本批字形版本}"
+(
+  cd "$GUJI"
+  "$PY" tools/fonts/build_reviewed_kangxi_svgs.py \
+    "$run/selections.json" "$run/versions/$batch" "$run/trial" \
+    --work var/experiments/kangxi-small-all
+  "$PY" tools/fonts/restore_small_trace_glyph_version.py "$batch" \
+    --archive "$run/versions" --base-fonts "$run/base" --output "$run/rebuild"
+)
+```
+
+3. 核对归档清单各项摘要、原图裁片、遮罩和 SVG，比较试验与独立重建 TTF 的 SHA-256。检查字符映射、字形顺序、非目标轮廓和度量，按上游规范复核跨码位同形、渲染及风险提示。区分已评选字数和实际修改轮廓数。安装前再次比对截止范围内的人工选择。
+4. 只替换验收通过且确有轮廓变化的 `fonts/guji-wuyingdian-<plane>.ttf`。更新 `fonts/README.md`、`fonts/SHA256SUMS`，确认清单覆盖所有正式 TTF。数据仓库的字体更新不改写上游应用的安装登记、系统字体或查看器。保留冻结选择、原始基线、重建记录和复核结论以便下一版比较。
+
+## 5. 提交、合并和固定版本
+
+- 按分集分别提交标注、覆盖及清单，核对分集校验结果，逐集推送并确认远端提交。共享字体与工具、文档分别提交。更新 `VERSION` 和 `docs/changelog/`，写明分集、页码、摘要、来源与权利状态。
+- 执行[完整校验](../guides/release-process.md#校验)，再运行 `git diff --check`，核对改动清单与预期一致。完整校验须覆盖全部页目、原图 SHA-256、标签身份和路径、覆盖互斥、字体摘要及回归测试。禁止发布 `restricted` 内容。如实保留 `unverified`。
+- 通过 Pull Request 审阅后合并。确认主分支的数据树与通过验收的版本相同、工作树干净、上游输入未变。以下命令应在对应主分支提交执行，禁止覆盖同名标签。
+
+```bash
+version=$(cat VERSION)
+git tag "$version" HEAD
+git push origin "refs/tags/$version"
+git ls-remote origin "refs/tags/$version"
+```
+
+## 6. 增量同步、验收和恢复
+
+1. 从同一标签按[在线同步命令](../guides/release-process.md#在线原始数据发布)分别生成新暂存目录。确认平台当前提交未变。单页修订通常涉及该页 JSON、该集清单和 `images/metadata.jsonl`。另检查数据卡片、变更的字体及其摘要。意外出现 JPG、删除项或无关分集时先查原因。
+2. Hugging Face 使用 `main`，ModelScope 使用 `master`。分别上传各自的差异，优先用一次提交同步关联文件。禁止把增量目录用作全量镜像。ModelScope 的酉集第 5781 页按[平台例外](distribution.md#平台可用性差异)处理，不得直接复制另一平台的导出目录。
+3. 再次比对远端清单、大小和摘要，确认无遗漏和意外文件。逐集核对预览行数，抽查修订页、无标注页、标注路径、文字和字体下载。平台预览可能异步更新，应分别记录文件验收和预览状态。
+4. 在版本记录中补登 Git 标签、源提交、各平台提交及验收结果。发布后的登记可单独提交，保持原标签不动。某平台失败时保留已成功的平台提交，从相同来源重新比较并补传。若源数据本身有误，依据前版与备份纠正受影响文件，发布新的修订版本，禁止强推或移动既有标签。

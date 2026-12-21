@@ -8,12 +8,13 @@
 
 本仓库维护原扫描 JPG、页面 JSON 标注、页目清单、字体来源记录、数据格式、完整性校验和分集数据包。
 
-Web 查看器、桌面应用、UI 资源、应用安装包、应用发布工作流和部署配置由 [kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer) 维护。两个仓库通过数据版本、清单摘要和固定来源提交协作。查看器不得成为扫描图或正式标注的编辑来源。GitHub Releases 中的数据 ZIP 只在数据仓库发布，应用安装包只在查看器仓库发布。
+Web 查看器、桌面应用、UI 资源、应用安装包、应用发布工作流和部署配置由 [kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer) 维护。两个仓库通过数据版本、清单摘要和固定来源提交协作。查看器不得成为扫描图或正式标注的编辑来源。从 v0.0.2 起，数据仓库使用 Git 标签发布版本，停止发布 GitHub Releases。应用安装包仍由查看器仓库发布。
 
 ## 仓库目录
 
 ~~~text
 kxzd-ocr-dataset/
+├── VERSION                # 全书版本，与正式 Git 标签一致
 ├── data/
 │   ├── README.md
 │   ├── catalog.json
@@ -76,11 +77,11 @@ labels/coverage.json 记录尚无单页 JSON 的页码及其状态和原因。�
 | data/catalog.json、README、规范和变更记录 | 普通 Git | 内容可审阅、可比较，提交时说明数据影响。 |
 | tools/ 下的源代码 | 普通 Git | 只跟踪源文件和必要的小型固定配置。 |
 | fonts/ | 普通 Git，超大文件先评估 | 需记录摘要和来源许可，不因 Git 可跟踪就推定可公开分发。 |
-| ZIP、7z、tar 等包，缓存、临时文件和构建目录 | 不跟踪 | 在外置工作卷生成，正式压缩包只发布到 GitHub Releases。 |
+| ZIP、7z、tar 等包，缓存、临时文件和构建目录 | 不跟踪 | 可按需在外置工作卷本地生成，不随版本上传。 |
 
 现有原图适合普通 Git 管理。当前单张 JPG 最大约 2 MiB，低于 GitHub 100 MiB 单文件硬限制；每个旧分集约 0.47–1.3 GiB。每个数据提交只加入或修订一个分集，并在该提交推送成功后再推送下一个分集，便于控制单次传输量、核对记录和失败重试。
 
-全套原图约 13 GiB，远高于 GitHub 建议的仓库体量。[GitHub 文档](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)建议仓库低于 1 GiB，并强烈建议低于 5 GiB。采用普通 Git 的前提是维护者接受完整克隆约 13 GiB、继续增加的历史体积，以及完整校验需要读取全量文件。只处理一集时使用 partial clone 和 sparse checkout，只取所需分集。离线下载使用独立分集包，在线平台使用按页原始文件。
+全套原图约 13 GiB，远高于 GitHub 建议的仓库体量。[GitHub 文档](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)建议仓库低于 1 GiB，并强烈建议低于 5 GiB。采用普通 Git 的前提是维护者接受完整克隆约 13 GiB、继续增加的历史体积，以及完整校验需要读取全量文件。只处理一集时使用 partial clone 和 sparse checkout，只取所需分集。离线使用按标签检出所需分集，在线平台使用按页原始文件。
 
 按现有旧副本测得，图片大小约为：00.总目 470 MiB、子集至亥集每集约 0.79–1.3 GiB、补遗约 0.57 GiB。归并总目到子集后，子集提交约 1.2 GiB。按集单独提交可以让首次推送分批进行，但不会降低完整克隆后的仓库总量。
 
@@ -100,7 +101,7 @@ JPG 是不可变源文件，正常维护以新增分集和新增标注为主。�
 4. 完成一个分集的校验后，先推送这个分集的提交并确认远端成功，再开始推送下一个分集。这样一次网络传输只新增一个分集的数据对象。
 5. 合并前运行仓库定义的结构、路径、页码、摘要、JSON 格式和覆盖校验。校验失败时不发布。
 6. 数据内容变更通过 Pull Request 审阅后合并。不得强推改写已发布的数据标签或重置已发布的分集版本。
-7. 发布分集包时记录 Git 提交、分集版本、清单 SHA-256、包 SHA-256、覆盖范围、许可状态和发布地址。记录 GitHub Releases 附件摘要。Hugging Face、ModelScope 和腾讯云按清单核对原始文件内容。
+7. 按[版本更新流程](version-update.md)记录正式标签、源提交、分集版本、清单 SHA-256、覆盖范围、权利状态和平台提交。Hugging Face、ModelScope 和腾讯云按清单核对原始文件内容。
 
 按分集提交时，提交标题格式为 data(<集名>): <简短动作>，例如 data(子集): 导入原扫描图。图片、清单和标注文件用明确路径加入暂存区，不用 git add . 批量加入整仓库。
 
@@ -110,7 +111,7 @@ JPG 是不可变源文件，正常维护以新增分集和新增标注为主。�
 git clone --filter=blob:none --no-checkout https://github.com/jiaowenjun/kxzd-ocr-dataset.git kxzd-ocr-dataset
 git -C kxzd-ocr-dataset sparse-checkout init --cone
 git -C kxzd-ocr-dataset sparse-checkout set data/子集 docs
-git -C kxzd-ocr-dataset checkout main
+git -C kxzd-ocr-dataset checkout --detach v0.0.2
 ~~~
 
 该方式只检出所选目录，但 Git 历史仍保留全部已提交分集。要完整校验或打包其他分集，再将对应路径加入 sparse checkout。
@@ -119,4 +120,4 @@ git -C kxzd-ocr-dataset checkout main
 
 每集独立版本化。新增或修正页面内容、扫描图、标注、覆盖状态或会改变打包内容的清单字段时，递增该集数据版本。文档或工具变更若不改变该集打包内容，不单独递增数据版本。
 
-全书正式版本使用 v<主版本>.<次版本>.<修订号>。单独发布分集时，标签使用 ASCII 稳定 ID，格式为 dataset-<collection-id>-v<主版本>.<次版本>.<修订号>。附件命名为 kxzd-ocr-dataset-<collection-id>-v<版本>.zip。标签和附件名不使用易受字体或平台规范化影响的中文路径名。
+全书版本写入根目录 VERSION，使用 v<主版本>.<次版本>.<修订号>，与正式 Git 标签一致。分集版本使用不带 v 的三段数字。单独标记分集时使用 ASCII 稳定 ID，标签格式为 dataset-<collection-id>-v<主版本>.<次版本>.<修订号>。

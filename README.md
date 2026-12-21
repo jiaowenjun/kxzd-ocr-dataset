@@ -4,16 +4,18 @@
 
 ## 数据访问
 
-按页在线查看和加载请使用 [Hugging Face](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr) 或 [ModelScope](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr)。按分集离线下载请使用 [GitHub Releases](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases)。
+按页在线查看和加载请使用 [Hugging Face](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr) 或 [ModelScope](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr)。全书版本见 [VERSION](VERSION) 和 [Git 标签](https://github.com/jiaowenjun/kxzd-ocr-dataset/tags)。从 v0.0.2 起不再发布 GitHub Releases 附件。需要离线使用时可按标签[只检出所需分集](docs/standards/dataset-layout-and-git.md#数据变更流程)。
 
 ## 目录导航
 
+- [数据集版本更新流程规范](docs/standards/version-update.md)
+- [v0.0.2 更新记录](docs/changelog/v0.0.2.md)
 - [数据集托管与多平台分工规范](docs/standards/distribution.md)
 - [分集目录与 Git 跟踪规范](docs/standards/dataset-layout-and-git.md)
 - [分集清单与路径规范](docs/specs/collection-manifest.md)
 - [页面 ID 规范](docs/specs/page-identity.md)
 - [单页标注格式](docs/specs/kangxi-ocr-dataset-format.md)
-- [分集校验与发布](docs/guides/release-process.md)
+- [数据校验与在线同步](docs/guides/release-process.md)
 - [数据目录说明](data/README.md)
 - [字体目录说明](fonts/README.md)
 - [工作区存储规范](docs/standards/data-storage.md)
@@ -24,4 +26,4 @@
 
 当前已迁入 13 个有数据分集，共 7,738 个页目、7,658 张扫描原图和 6,824 份单页标注。備考目录已预留，但旧数据没有可核对来源，暂不加入数据索引。迁移来源、页码和摘要由 tools/migrate_legacy_layout.py 处理，全量结构和摘要检查由 tools/check_collections.py 处理。
 
-发布前在外置工作卷运行 python3 tools/check_collections.py，再按[分集校验与发布](docs/guides/release-process.md)生成分集包。
+发布前在外置工作卷运行 python3 tools/check_collections.py，再按[数据校验与在线同步](docs/guides/release-process.md)分别生成两个平台的增量文件。

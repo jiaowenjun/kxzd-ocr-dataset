@@ -4,8 +4,8 @@
 
 | 平台 | 数据形式 | 主要职责 |
 |---|---|---|
-| GitHub 仓库 | 原始 JPG、JSON、字体、脚本 | 数据源维护、版本管理 |
-| GitHub Releases | 分集 ZIP、字体 ZIP | 正式版本、离线下载 |
+| GitHub 仓库 | 原始 JPG、JSON、字体、脚本、Git 标签 | 数据源维护、正式版本、按标签检出 |
+| GitHub Releases | 仅保留 v0.0.1 历史附件 | 自 v0.0.2 起停止发布数据包 |
 | Hugging Face | 原始 JPG、JSON、元数据、字体 | 国际访问、在线预览、AI 训练 |
 | ModelScope | 原始 JPG、JSON、元数据、字体 | 国内访问、在线预览、AI 训练 |
 | 腾讯云服务器 | 原始 JPG、JSON、字体 | Web 查看器在线访问、按页加载 |
@@ -14,7 +14,7 @@
 
 [查看器仓库](https://github.com/jiaowenjun/kxzd-dataset-viewer) 维护 Web 与桌面程序、应用发布及部署配置。腾讯云的数据目录按页提供原图、标注和字体。更新时先核对目标文件，再切换清单，避免查看器读取到尚未上传的页面。应用版本与数据版本分别记录。
 
-查看器仓库的 GitHub Releases 和未来启用的 Gitee Releases 用于发布 Web 与桌面应用产物。它们与数据仓库的分集 ZIP、字体 ZIP 分开管理。
+查看器仓库的 GitHub Releases 和未来启用的 Gitee Releases 用于发布 Web 与桌面应用产物。应用发布不受数据仓库停发 ZIP 的影响。
 
 ## 在线数据集
 
@@ -45,7 +45,7 @@ docs/specs/
 - 两个在线数据平台同步原图、标注、元数据、配套格式说明及字体。在线数据集的根目录卡片和每集的 `metadata.jsonl` 由发布工具生成，不写回源仓库。
 - 根目录 `fonts/` 只同步 `README.md`、`SHA256SUMS` 和清单内通过校验的 TTF 原件。所有分集共用同一份字体，不按集复制。字体原件由 GitHub 数据仓库维护，腾讯云按查看器需要部署字体。使用前请阅读字体来源和许可说明。
 - 每集使用 `catalog.json` 的稳定 ID 作为配置名，如 `zi`、`chou`、`buyi`。根目录 README 的 YAML `configs` 只选中对应的 `data/<集名>/images/*`，其中只放原图和 `metadata.jsonl`。首个分集为默认配置。单一 `train` 划分供平台加载，未划定训练、验证或测试样本。不得将标注文件、清单、说明、字体当作训练行。
-- [GitHub Releases](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases) 单独提供离线分集包与字体包。在线数据和离线数据按原始文件路径与摘要比对。ZIP 文件摘要只用于校验对应附件。
+- 数据卡片标明全书版本和 GitHub 标签。离线使用可从对应标签检出需要的分集和字体。旧版 [v0.0.1 附件](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases/tag/v0.0.1) 只对应当时的数据。
 
 ## 按页预览
 
@@ -72,7 +72,7 @@ ModelScope 在[平台提交 e26c239](https://www.modelscope.cn/datasets/jiaowenj
 
 ## 更新与验收
 
-1. 使用同一个来源提交构建各平台数据。执行[分集校验与发布](../guides/release-process.md)，先核对全书页 ID、原图、标注、覆盖状态、字体及权利记录。
+1. 使用同一个来源提交构建各平台数据。遵循[数据集版本更新流程规范](version-update.md)，执行[数据校验与在线同步](../guides/release-process.md)，先核对全书页 ID、原图、标注、覆盖状态、字体及权利记录。
 2. 从清单生成预览数据。普通修订按文件摘要增量同步。修改一页转写通常只影响该页 JSON 和该集元数据。补标还需更新 `coverage.json`，变更分集版本还需更新 `manifest.json`。重发原图只限经核实的原图修正。
 3. 先上传文件，后更新依赖它们的索引和说明。首次迁移先验证一个分集。禁止用增量目录做远端全量删除同步。废弃文件应核对具体路径后单独删除，保留平台管理文件。
 4. 逐项核对远端文件名、大小和摘要。普通 Git 文件按 Git blob ID 核对，LFS 文件按内容 SHA-256 核对。对每个配置核对预览行数并抽样核对图片、页 ID、转写及标注路径。区分“上传完成”和“平台预览构建完成”。
