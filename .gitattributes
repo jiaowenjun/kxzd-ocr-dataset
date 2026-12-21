@@ -1,0 +1,13 @@
+# 图像和其他二进制资源按字节保存，不执行文本换行转换
+*.jpg -text -diff -merge
+*.jpeg -text -diff -merge
+*.png -text -diff -merge
+*.ttf -text -diff -merge
+*.otf -text -diff -merge
+*.pdf -text -diff -merge
+
+# 文本文件统一使用 LF
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
