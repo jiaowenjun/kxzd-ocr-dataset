@@ -48,9 +48,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--collection", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument(
+        "--skip-check",
+        action="store_true",
+        help="跳过全仓库校验，仅在同一批打包前已完成校验时使用",
+    )
     args = parser.parse_args()
     entry = collection_entry(args.collection)
-    run_check(args.collection)
+    if not args.skip_check:
+        run_check(args.collection)
     collection_root = ROOT / "data" / entry["name"]
     output_root = args.output.resolve()
     output_root.parent.mkdir(parents=True, exist_ok=True)
