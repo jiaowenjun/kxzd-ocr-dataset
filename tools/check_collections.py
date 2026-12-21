@@ -46,6 +46,19 @@ def check_collection(root: Path, entry: dict, hash_images: bool) -> tuple[int, i
         raise ValueError(f"{name}: collection_id 不符")
     if manifest.get("collection_name") != name:
         raise ValueError(f"{name}: collection_name 不符")
+    sources = manifest.get("sources")
+    if not isinstance(sources, list) or not sources:
+        raise ValueError(f"{name}: 缺少 sources")
+    source_ids = set()
+    for source in sources:
+        source_id = source.get("source_id")
+        if not isinstance(source_id, str) or not source_id or source_id in source_ids:
+            raise ValueError(f"{name}: source_id 无效或重复")
+        if source.get("rights_status") not in {"unverified", "cleared", "restricted"}:
+            raise ValueError(f"{name}: rights_status 无效")
+        if not source.get("rights_note"):
+            raise ValueError(f"{name}: 缺少 rights_note")
+        source_ids.add(source_id)
     pages = manifest.get("pages")
     if not isinstance(pages, list) or not pages:
         raise ValueError(f"{name}: pages 为空")
@@ -82,6 +95,8 @@ def check_collection(root: Path, entry: dict, hash_images: bool) -> tuple[int, i
         if status == "available":
             if not isinstance(image, dict):
                 raise ValueError(f"{name} 页 {page}: 缺少 image")
+            if row.get("source_id") not in source_ids:
+                raise ValueError(f"{name} 页 {page}: source_id 不在 sources 中")
             relative = checked_path(image.get("path", ""))
             if relative.parts[0] != "images" or relative.suffix.lower() not in {".jpg", ".jpeg"}:
                 raise ValueError(f"{name} 页 {page}: image.path 不是 JPG")
