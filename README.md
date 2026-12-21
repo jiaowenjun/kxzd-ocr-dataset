@@ -6,6 +6,9 @@
 
 - [分集目录与 Git 跟踪规范](docs/standards/dataset-layout-and-git.md)
 - [分集清单与路径规范](docs/specs/collection-manifest.md)
+- [页面 ID 规范](docs/specs/page-identity.md)
+- [单页标注格式](docs/specs/kangxi-ocr-dataset-format.md)
+- [分集校验与发布](docs/guides/release-process.md)
 - [数据目录说明](data/README.md)
 - [字体目录说明](fonts/README.md)
 - [工作区存储规范](docs/standards/data-storage.md)
@@ -14,4 +17,6 @@
 
 原扫描 JPG、标注、清单、规范和脚本由普通 Git 跟踪。图片按分集分批提交，正式原图原则上不改写。完整仓库约 13 GiB，会超过 GitHub 强烈建议的 5 GiB 仓库规模，因此维护者优先使用分集稀疏检出；完整克隆仍需下载全量图像。
 
-当前仓库从空仓库建立规范骨架。实际数据迁入前，按以上规范完成路径转换、全量校验和分集核对。
+当前已迁入 13 个有数据分集，共 7,738 个页目、7,658 张扫描原图和 6,824 份单页标注。備考目录已预留，但旧数据没有可核对来源，暂不加入数据索引。迁移来源、页码和摘要由 tools/migrate_legacy_layout.py 处理，全量结构和摘要检查由 tools/check_collections.py 处理。
+
+发布前在外置工作卷运行 python3 tools/check_collections.py，再按[分集校验与发布](docs/guides/release-process.md)生成分集包。
