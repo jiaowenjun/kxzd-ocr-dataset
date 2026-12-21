@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 from check_collections import check_collection, checked_path, read_json, sha256
 
@@ -49,7 +50,8 @@ def metadata(folder: Path, manifest: dict | None = None):
         }
 
 
-def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = ()) -> str:
+def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = (),
+         examples: dict[str, dict] | None = None) -> str:
     lines = ["---", "language:", "- zh", "tags:", "- ocr", "- chinese-classics", "configs:"]
     for index, (identifier, name, *_) in enumerate(counts):
         lines.append(f"- config_name: {identifier}")
@@ -66,7 +68,21 @@ def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = 
         "| 分集 | 配置名 | 页目 | 原图 | 标注 |",
         "| --- | --- | ---: | ---: | ---: |",
     ])
-    lines.extend(f"| {name} | `{key}` | {n} | {i} | {a} |" for key, name, n, i, a in counts)
+    if examples:
+        lines[-2] += " 示例页 |"
+        lines[-1] += " --- |"
+    for key, name, n, i, a in counts:
+        row = f"| {name} | `{key}` | {n} | {i} | {a} |"
+        if examples:
+            sample = examples[name]
+            base = f"https://www.modelscope.cn/datasets/{REPO_ID}/resolve/master/data/{quote(name)}"
+            image = f"{base}/images/{quote(sample['file_name'])}?view=true"
+            row += f" [第 {sample['page']} 页原图]({image})"
+            if sample["has_annotation"]:
+                label = f"{base}/labels/annotations/{sample['page_id']}.json?view=true"
+                row += f" · [标注]({label})"
+            row += " |"
+        lines.append(row)
     lines.extend([
         "", "## 如何读取", "",
         "选择上表中的配置名，读取该分集的 `train`。这是平台加载用的单一划分，尚未划分独立的训练集和测试集。",
@@ -96,6 +112,7 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf")
     seen = set()
     unavailable = UNAVAILABLE_IMAGES.get(platform, {})
     notes = []
+    examples = {}
     for entry in entries:
         name = entry["name"]
         if not re.fullmatch(r"[a-z][a-z0-9_-]*", entry["id"]):
@@ -140,9 +157,13 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf")
         paths[meta].parent.mkdir(parents=True, exist_ok=True)
         with paths[meta].open("x", encoding="utf8") as f:
             for record in metadata(folder, manifest):
+                if platform == "ms":
+                    example = examples.setdefault(name, record)
+                    if record["has_annotation"] and not example["has_annotation"]:
+                        examples[name] = record
                 print(json.dumps(record, ensure_ascii=False, separators=(",", ":")), file=f)
     paths["README.md"] = output / "README.md"
-    paths["README.md"].write_text(card(counts, tuple(notes)), encoding="utf8")
+    paths["README.md"].write_text(card(counts, tuple(notes), examples), encoding="utf8")
     return paths
 
 

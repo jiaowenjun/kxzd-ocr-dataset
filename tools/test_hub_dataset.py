@@ -89,6 +89,16 @@ class HubDatasetTests(unittest.TestCase):
         self.assertNotIn("平台已撤回此图", hf["README.md"].read_text())
         self.assertIn("1 张原扫描图，1 份单页标注", ms["README.md"].read_text())
         self.assertEqual(len(ms["data/補遺/images/metadata.jsonl"].read_text().splitlines()), 1)
+        self.assertIn("13_002_L.jpg?view=true", ms["README.md"].read_text())
+        self.assertNotIn("[标注](", ms["README.md"].read_text())
+
+    def test_modelscope_links_open_the_first_available_annotated_page(self):
+        paths = hub.prepare(self.root, self.root / "ms", [self.entry], "ms")
+        text = paths["README.md"].read_text()
+        self.assertIn("示例页", text)
+        self.assertIn("/images/13_002_R.jpg?view=true", text)
+        self.assertIn("/annotations/kwyd-00003.json?view=true", text)
+        self.assertNotIn("13_002_L.jpg", text)
 
     def test_incremental_diff_detects_same_size_change_and_ignores_unmanaged_files(self):
         p = self.folder / "images/13_002_L.jpg"
