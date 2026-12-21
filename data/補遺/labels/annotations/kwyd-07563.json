@@ -1,0 +1,496 @@
+{
+  "schema_version": "kangxi-page-annotation/2.0",
+  "page_id": "kwyd-07563",
+  "view_id": "original-scan",
+  "image": {
+    "path": "images/13_0091_R.jpg",
+    "sha256": "df383d19e591bdb372ffa9617c892005bb2b0a57b6fae0edd37c9430d382ed4e",
+    "width": 1906,
+    "height": 3255,
+    "coordinate_system": "pixel-top-left",
+    "bbox_convention": "xyxy-half-open"
+  },
+  "source": {
+    "work": "康熙字典",
+    "edition": "武英殿版",
+    "source_page": 7563
+  },
+  "annotation_status": {
+    "transcription": "first",
+    "layout_geometry": "machine_proposal",
+    "frame_geometry": "machine_proposal",
+    "frame_edges": "unannotated",
+    "fish_tail_column": "unreviewed"
+  },
+  "page_layout": {
+    "writing_mode": "vertical-rl",
+    "glyph_direction": "top-to-bottom",
+    "column_direction": "right-to-left",
+    "grid_profile": "kangxi-wuyingdian-v1",
+    "split_group": "kangxi-wuyingdian-development"
+  },
+  "frame_annotation": {
+    "id": "frame-body-01",
+    "annotation_source": "algorithm",
+    "status": "machine_proposal",
+    "coordinate_space": "original-image-pixels",
+    "spine_side": "right",
+    "bbox_xyxy": [
+      255.267,
+      633.33,
+      1797.547,
+      2909.013
+    ],
+    "provenance": {
+      "provider": "catalogue-rules",
+      "method": "four-thin-rule-intersections",
+      "boundary_policy": "inner-rule",
+      "bbox_rule": "axis_aligned_bounds_of_quad",
+      "source_quad": [
+        [
+          255.267,
+          647.861
+        ],
+        [
+          1785.046,
+          633.33
+        ],
+        [
+          1797.547,
+          2905.96
+        ],
+        [
+          271.097,
+          2909.013
+        ]
+      ],
+      "point_order": [
+        "TL",
+        "TR",
+        "BR",
+        "BL"
+      ]
+    }
+  },
+  "frame_edges": [],
+  "layout_detection": {
+    "fish_tail_column": {
+      "column_id": "col-tail",
+      "side": "right",
+      "detector_status": "candidate",
+      "human_review_status": "unreviewed",
+      "method": "page_edge_to_spine_rule",
+      "source_frame_id": "frame-body-01",
+      "source_quad_indices": [
+        1,
+        2
+      ],
+      "source_register": null,
+      "register_status": "unannotated"
+    }
+  },
+  "columns": [
+    {
+      "id": "col-01",
+      "source_id": "p7563-b0",
+      "class": "body-column",
+      "order": 0,
+      "grid_bbox": [
+        14,
+        0,
+        16,
+        24
+      ],
+      "bbox_xyxy": [
+        1593.399,
+        633.33,
+        1797.547,
+        2906.343
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1593.399,
+            635.15
+          ],
+          [
+            1785.046,
+            633.33
+          ],
+          [
+            1797.547,
+            2905.96
+          ],
+          [
+            1606.319,
+            2906.343
+          ]
+        ]
+      },
+      "region_ids": [
+        "p7563-b0-l0-e2",
+        "p7563-b0-l0-e3"
+      ],
+      "empty": false
+    },
+    {
+      "id": "col-tail",
+      "class": "fish-tail-column",
+      "side": "right",
+      "order": null,
+      "grid_bbox": null,
+      "bbox_xyxy": [
+        1785.046,
+        633.33,
+        1906,
+        2905.96
+      ],
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1785.046,
+            633.33
+          ],
+          [
+            1906,
+            633.33
+          ],
+          [
+            1906,
+            2905.96
+          ],
+          [
+            1797.547,
+            2905.96
+          ]
+        ]
+      },
+      "region_ids": [],
+      "empty": false,
+      "geometry_status": "machine_proposal"
+    }
+  ],
+  "regions": [
+    {
+      "id": "p7563-b0-l0-e2",
+      "class": "large-glyph-region",
+      "column_id": "col-01",
+      "order": 0,
+      "size_class": "large",
+      "grid_bbox": [
+        14,
+        4,
+        16,
+        6
+      ],
+      "bbox_xyxy": [
+        1595.552,
+        1012.102,
+        1788.171,
+        1202.948
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1595.552,
+            1013.682
+          ],
+          [
+            1787.129,
+            1012.102
+          ],
+          [
+            1788.171,
+            1201.487
+          ],
+          [
+            1596.629,
+            1202.948
+          ]
+        ]
+      },
+      "glyph_ids": [
+        "p7563-b0-l0-e2-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p7563-b0-l0-e3",
+      "class": "large-glyph-region",
+      "column_id": "col-01",
+      "order": 1,
+      "size_class": "large",
+      "grid_bbox": [
+        14,
+        6,
+        16,
+        8
+      ],
+      "bbox_xyxy": [
+        1596.629,
+        1201.487,
+        1789.213,
+        1392.214
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1596.629,
+            1202.948
+          ],
+          [
+            1788.171,
+            1201.487
+          ],
+          [
+            1789.213,
+            1390.873
+          ],
+          [
+            1597.705,
+            1392.214
+          ]
+        ]
+      },
+      "glyph_ids": [
+        "p7563-b0-l0-e3-g0"
+      ],
+      "ligature": false
+    }
+  ],
+  "cells": [
+    {
+      "id": "cell-p7563-b0-l0-e2-g0",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        4,
+        16,
+        6
+      ],
+      "bbox_xyxy": [
+        1595.552,
+        1012.102,
+        1788.171,
+        1202.948
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1595.552,
+            1013.682
+          ],
+          [
+            1787.129,
+            1012.102
+          ],
+          [
+            1788.171,
+            1201.487
+          ],
+          [
+            1596.629,
+            1202.948
+          ]
+        ]
+      },
+      "glyph_id": "p7563-b0-l0-e2-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p7563-b0-l0-e3-g0",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        6,
+        16,
+        8
+      ],
+      "bbox_xyxy": [
+        1596.629,
+        1201.487,
+        1789.213,
+        1392.214
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1596.629,
+            1202.948
+          ],
+          [
+            1788.171,
+            1201.487
+          ],
+          [
+            1789.213,
+            1390.873
+          ],
+          [
+            1597.705,
+            1392.214
+          ]
+        ]
+      },
+      "glyph_id": "p7563-b0-l0-e3-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p7563-b0-l0-e0-g0",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        0,
+        16,
+        2
+      ],
+      "bbox_xyxy": [
+        1593.399,
+        633.33,
+        1786.087,
+        824.416
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1593.399,
+            635.15
+          ],
+          [
+            1785.046,
+            633.33
+          ],
+          [
+            1786.087,
+            822.716
+          ],
+          [
+            1594.475,
+            824.416
+          ]
+        ]
+      },
+      "glyph_id": null,
+      "empty": true
+    },
+    {
+      "id": "cell-p7563-b0-l0-e1-g0",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        2,
+        16,
+        4
+      ],
+      "bbox_xyxy": [
+        1594.475,
+        822.716,
+        1787.129,
+        1013.682
+      ],
+      "geometry_status": "machine_proposal",
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            1594.475,
+            824.416
+          ],
+          [
+            1786.087,
+            822.716
+          ],
+          [
+            1787.129,
+            1012.102
+          ],
+          [
+            1595.552,
+            1013.682
+          ]
+        ]
+      },
+      "glyph_id": null,
+      "empty": true
+    }
+  ],
+  "glyphs": [
+    {
+      "id": "p7563-b0-l0-e2-g0",
+      "text": "龠",
+      "text_span_cp": [
+        0,
+        1
+      ],
+      "cell_id": "cell-p7563-b0-l0-e2-g0",
+      "region_id": "p7563-b0-l0-e2",
+      "column_id": "col-01",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p7563-b0-l0",
+        "element_id": "p7563-b0-l0-e2",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p7563-b0-l0-e3-g0",
+      "text": "部",
+      "text_span_cp": [
+        1,
+        2
+      ],
+      "cell_id": "cell-p7563-b0-l0-e3-g0",
+      "region_id": "p7563-b0-l0-e3",
+      "column_id": "col-01",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p7563-b0-l0",
+        "element_id": "p7563-b0-l0-e3",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    }
+  ],
+  "marks": [],
+  "transcription": "  龠部\n",
+  "reading_order": [
+    "p7563-b0-l0-e2-g0",
+    "p7563-b0-l0-e3-g0"
+  ],
+  "provenance": {
+    "source_annotation_schema": "guji-ocr/1",
+    "source_text_sha256": "c0ebbb2299ec5ad668ab7c46dbe30cd47fb14645f3c8322856f4526da2fd3c54",
+    "geometry_method": "proofreading_geometry.catalogue_grid + export_ocr_layout.exportLayout + ocr_render.pixel_annotation",
+    "scan_grid_algorithm_sha256": "473800dc62d8f981303073a5c253b948e0265e22b52919ba7c0256bb717ab3ff",
+    "layout_exporter_sha256": "fa5e78c67b1bd62ff4c2bdddf293c6d8589e577b4641288b0485bcbb2c46c5cb",
+    "dataset_config_sha256": "1b4eb0d9340d652c28048638e230e3db886d3e2712b34bbb87a5ca86137b89dd"
+  }
+}
