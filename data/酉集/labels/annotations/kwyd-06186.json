@@ -1,0 +1,8077 @@
+{
+  "schema_version": "kangxi-page-annotation/2.0",
+  "page_id": "kwyd-06186",
+  "view_id": "original-scan",
+  "image": {
+    "path": "images/10_0386_L.jpg",
+    "sha256": "f8b0807658ec29c1f177b9d9b8e599d55500b1f76e3ea5a7fad1bfb15e7a6397",
+    "width": 1876,
+    "height": 3272,
+    "coordinate_system": "pixel-top-left",
+    "bbox_convention": "xyxy-half-open"
+  },
+  "source": {
+    "work": "康熙字典",
+    "edition": "武英殿版",
+    "source_page": 6186
+  },
+  "annotation_status": {
+    "transcription": "first",
+    "layout_geometry": "machine_proposal",
+    "frame_geometry": "machine_proposal",
+    "frame_edges": "unannotated",
+    "fish_tail_column": "unreviewed"
+  },
+  "page_layout": {
+    "writing_mode": "vertical-rl",
+    "glyph_direction": "top-to-bottom",
+    "column_direction": "right-to-left",
+    "grid_profile": "kangxi-wuyingdian-v1",
+    "split_group": "kangxi-wuyingdian-development"
+  },
+  "frame_annotation": {
+    "id": "frame-body-01",
+    "annotation_source": "algorithm",
+    "status": "machine_proposal",
+    "coordinate_space": "original-image-pixels",
+    "spine_side": "left",
+    "bbox_xyxy": [
+      80.753,
+      626.128,
+      1616.102,
+      2917.35
+    ],
+    "provenance": {
+      "provider": "original-rules",
+      "method": "four-thin-rule-intersections",
+      "boundary_policy": "inner-rule",
+      "bbox_rule": "axis_aligned_bounds_of_quad",
+      "source_quad": [
+        [
+          85.263,
+          645.262
+        ],
+        [
+          1616.102,
+          626.128
+        ],
+        [
+          1604.645,
+          2917.35
+        ],
+        [
+          80.753,
+          2899.827
+        ]
+      ],
+      "point_order": [
+        "TL",
+        "TR",
+        "BR",
+        "BL"
+      ]
+    }
+  },
+  "frame_edges": [],
+  "layout_detection": {
+    "fish_tail_column": {
+      "column_id": "col-tail",
+      "side": "left",
+      "detector_status": "candidate",
+      "human_review_status": "unreviewed",
+      "method": "page_edge_to_spine_rule",
+      "source_frame_id": "frame-body-01",
+      "source_quad_indices": [
+        0,
+        3
+      ],
+      "source_register": "{酉集下 里部 十一畫 十四畫 百二十五}",
+      "register_status": "unreviewed"
+    }
+  },
+  "columns": [
+    {
+      "id": "col-01",
+      "source_id": "p6186-b0",
+      "class": "body-column",
+      "order": 0,
+      "grid_bbox": [
+        14,
+        0,
+        16,
+        24
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        627.393,
+        1610.374,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "region_ids": [
+        "p6186-b0-l0-run-0",
+        "p6186-b0-l1-run-0"
+      ],
+      "empty": false
+    },
+    {
+      "id": "col-02",
+      "source_id": "p6186-b1",
+      "class": "body-column",
+      "order": 1,
+      "grid_bbox": [
+        12,
+        0,
+        14,
+        24
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        629.779,
+        1419.453,
+        2914.123
+      ],
+      "geometry_status": "machine_proposal",
+      "region_ids": [
+        "p6186-b1-l0-run-0",
+        "p6186-b1-l1-run-0"
+      ],
+      "empty": false
+    },
+    {
+      "id": "col-03",
+      "source_id": "p6186-b2",
+      "class": "body-column",
+      "order": 2,
+      "grid_bbox": [
+        10,
+        0,
+        12,
+        24
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        632.165,
+        1228.532,
+        2911.928
+      ],
+      "geometry_status": "machine_proposal",
+      "region_ids": [
+        "p6186-b2-l0-run-0",
+        "p6186-b2-l1-run-0",
+        "p6186-b2-l2-e0",
+        "p6186-b2-l2-e1",
+        "p6186-b2-l3-run-0",
+        "p6186-b2-l4-run-0",
+        "p6186-b2-l5-e0",
+        "p6186-b2-l5-e1",
+        "p6186-b2-l5-e2",
+        "p6186-b2-l6-run-0",
+        "p6186-b2-l7-run-0"
+      ],
+      "empty": false
+    },
+    {
+      "id": "col-04",
+      "source_id": "p6186-b3",
+      "class": "body-column",
+      "order": 3,
+      "grid_bbox": [
+        8,
+        0,
+        10,
+        24
+      ],
+      "bbox_xyxy": [
+        846.691,
+        634.552,
+        1037.612,
+        2909.732
+      ],
+      "geometry_status": "machine_proposal",
+      "region_ids": [
+        "p6186-b3-l0-run-0",
+        "p6186-b3-l1-run-0",
+        "p6186-b3-l2-e0",
+        "p6186-b3-l3-run-0",
+        "p6186-b3-l4-run-0"
+      ],
+      "empty": false
+    },
+    {
+      "id": "col-tail",
+      "class": "fish-tail-column",
+      "side": "left",
+      "order": null,
+      "grid_bbox": null,
+      "bbox_xyxy": [
+        0,
+        645.262,
+        85.263,
+        2899.827
+      ],
+      "geometry": {
+        "type": "polygon",
+        "points": [
+          [
+            0,
+            645.262
+          ],
+          [
+            85.263,
+            645.262
+          ],
+          [
+            80.753,
+            2899.827
+          ],
+          [
+            0,
+            2899.827
+          ]
+        ]
+      },
+      "region_ids": [],
+      "empty": false,
+      "geometry_status": "machine_proposal"
+    }
+  ],
+  "regions": [
+    {
+      "id": "p6186-b0-l0-run-0",
+      "class": "small-text-run",
+      "column_id": "col-01",
+      "order": 0,
+      "size_class": "small",
+      "grid_bbox": [
+        15,
+        0,
+        16,
+        24
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        627.393,
+        1610.374,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b0-l0-run-0-g0",
+        "p6186-b0-l0-run-0-g1",
+        "p6186-b0-l0-run-0-g2",
+        "p6186-b0-l0-run-0-g3",
+        "p6186-b0-l0-run-0-g4",
+        "p6186-b0-l0-run-0-g5",
+        "p6186-b0-l0-run-0-g6",
+        "p6186-b0-l0-run-0-g7",
+        "p6186-b0-l0-run-0-g8",
+        "p6186-b0-l0-run-0-g9",
+        "p6186-b0-l0-run-0-g10",
+        "p6186-b0-l0-run-0-g11",
+        "p6186-b0-l0-run-0-g12",
+        "p6186-b0-l0-run-0-g13",
+        "p6186-b0-l0-run-0-g14",
+        "p6186-b0-l0-run-0-g15",
+        "p6186-b0-l0-run-0-g17",
+        "p6186-b0-l0-run-0-g18",
+        "p6186-b0-l0-run-0-g19",
+        "p6186-b0-l0-run-0-g20",
+        "p6186-b0-l0-run-0-g21",
+        "p6186-b0-l0-run-0-g22",
+        "p6186-b0-l0-run-0-g23"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b0-l1-run-0",
+      "class": "small-text-run",
+      "column_id": "col-01",
+      "order": 1,
+      "size_class": "small",
+      "grid_bbox": [
+        14,
+        0,
+        15,
+        24
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        627.393,
+        1514.913,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b0-l1-run-0-g0",
+        "p6186-b0-l1-run-0-g1",
+        "p6186-b0-l1-run-0-g2",
+        "p6186-b0-l1-run-0-g3",
+        "p6186-b0-l1-run-0-g4",
+        "p6186-b0-l1-run-0-g5",
+        "p6186-b0-l1-run-0-g6",
+        "p6186-b0-l1-run-0-g7",
+        "p6186-b0-l1-run-0-g8",
+        "p6186-b0-l1-run-0-g9",
+        "p6186-b0-l1-run-0-g10",
+        "p6186-b0-l1-run-0-g11",
+        "p6186-b0-l1-run-0-g12",
+        "p6186-b0-l1-run-0-g13",
+        "p6186-b0-l1-run-0-g14",
+        "p6186-b0-l1-run-0-g15",
+        "p6186-b0-l1-run-0-g17",
+        "p6186-b0-l1-run-0-g18",
+        "p6186-b0-l1-run-0-g19",
+        "p6186-b0-l1-run-0-g20",
+        "p6186-b0-l1-run-0-g21",
+        "p6186-b0-l1-run-0-g22",
+        "p6186-b0-l1-run-0-g23"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b1-l0-run-0",
+      "class": "small-text-run",
+      "column_id": "col-02",
+      "order": 2,
+      "size_class": "small",
+      "grid_bbox": [
+        13,
+        0,
+        14,
+        24
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        629.779,
+        1419.453,
+        2914.123
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b1-l0-run-0-g0",
+        "p6186-b1-l0-run-0-g1",
+        "p6186-b1-l0-run-0-g2",
+        "p6186-b1-l0-run-0-g3",
+        "p6186-b1-l0-run-0-g4",
+        "p6186-b1-l0-run-0-g5",
+        "p6186-b1-l0-run-0-g7",
+        "p6186-b1-l0-run-0-g8",
+        "p6186-b1-l0-run-0-g9",
+        "p6186-b1-l0-run-0-g10",
+        "p6186-b1-l0-run-0-g11",
+        "p6186-b1-l0-run-0-g12",
+        "p6186-b1-l0-run-0-g13",
+        "p6186-b1-l0-run-0-g14",
+        "p6186-b1-l0-run-0-g15",
+        "p6186-b1-l0-run-0-g16",
+        "p6186-b1-l0-run-0-g17",
+        "p6186-b1-l0-run-0-g18",
+        "p6186-b1-l0-run-0-g19",
+        "p6186-b1-l0-run-0-g20",
+        "p6186-b1-l0-run-0-g21",
+        "p6186-b1-l0-run-0-g22",
+        "p6186-b1-l0-run-0-g23"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b1-l1-run-0",
+      "class": "small-text-run",
+      "column_id": "col-02",
+      "order": 3,
+      "size_class": "small",
+      "grid_bbox": [
+        12,
+        0,
+        13,
+        24
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        629.779,
+        1323.993,
+        2914.123
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b1-l1-run-0-g0",
+        "p6186-b1-l1-run-0-g1",
+        "p6186-b1-l1-run-0-g2",
+        "p6186-b1-l1-run-0-g4",
+        "p6186-b1-l1-run-0-g5",
+        "p6186-b1-l1-run-0-g6",
+        "p6186-b1-l1-run-0-g7",
+        "p6186-b1-l1-run-0-g8",
+        "p6186-b1-l1-run-0-g9",
+        "p6186-b1-l1-run-0-g10",
+        "p6186-b1-l1-run-0-g11",
+        "p6186-b1-l1-run-0-g12",
+        "p6186-b1-l1-run-0-g13",
+        "p6186-b1-l1-run-0-g14",
+        "p6186-b1-l1-run-0-g15",
+        "p6186-b1-l1-run-0-g16",
+        "p6186-b1-l1-run-0-g17",
+        "p6186-b1-l1-run-0-g18",
+        "p6186-b1-l1-run-0-g19",
+        "p6186-b1-l1-run-0-g20",
+        "p6186-b1-l1-run-0-g21",
+        "p6186-b1-l1-run-0-g22",
+        "p6186-b1-l1-run-0-g23"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l0-run-0",
+      "class": "small-text-run",
+      "column_id": "col-03",
+      "order": 4,
+      "size_class": "small",
+      "grid_bbox": [
+        11,
+        0,
+        12,
+        4
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        632.165,
+        1228.532,
+        1012.126
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l0-run-0-g0",
+        "p6186-b2-l0-run-0-g1",
+        "p6186-b2-l0-run-0-g2",
+        "p6186-b2-l0-run-0-g3"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l1-run-0",
+      "class": "small-text-run",
+      "column_id": "col-03",
+      "order": 5,
+      "size_class": "small",
+      "grid_bbox": [
+        10,
+        0,
+        11,
+        4
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        632.165,
+        1133.072,
+        1012.126
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l1-run-0-g0",
+        "p6186-b2-l1-run-0-g1",
+        "p6186-b2-l1-run-0-g2",
+        "p6186-b2-l1-run-0-g3"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l2-e0",
+      "class": "large-glyph-region",
+      "column_id": "col-03",
+      "order": 6,
+      "size_class": "large",
+      "grid_bbox": [
+        10,
+        4,
+        12,
+        6
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1012.126,
+        1228.532,
+        1202.106
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l2-e0-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l2-e1",
+      "class": "large-glyph-region",
+      "column_id": "col-03",
+      "order": 7,
+      "size_class": "large",
+      "grid_bbox": [
+        10,
+        6,
+        12,
+        8
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1202.106,
+        1228.532,
+        1392.086
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l2-e1-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l3-run-0",
+      "class": "small-text-run",
+      "column_id": "col-03",
+      "order": 8,
+      "size_class": "small",
+      "grid_bbox": [
+        11,
+        8,
+        12,
+        14
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1392.086,
+        1228.532,
+        1962.027
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l3-run-0-g0",
+        "p6186-b2-l3-run-0-g1",
+        "p6186-b2-l3-run-0-g2",
+        "p6186-b2-l3-run-0-g3",
+        "p6186-b2-l3-run-0-g4",
+        "p6186-b2-l3-run-0-g5"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l4-run-0",
+      "class": "small-text-run",
+      "column_id": "col-03",
+      "order": 9,
+      "size_class": "small",
+      "grid_bbox": [
+        10,
+        8,
+        11,
+        13
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1392.086,
+        1133.072,
+        1867.037
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l4-run-0-g0",
+        "p6186-b2-l4-run-0-g1",
+        "p6186-b2-l4-run-0-g2",
+        "p6186-b2-l4-run-0-g3",
+        "p6186-b2-l4-run-0-g4"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l5-e0",
+      "class": "large-glyph-region",
+      "column_id": "col-03",
+      "order": 10,
+      "size_class": "large",
+      "grid_bbox": [
+        10,
+        14,
+        12,
+        16
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1962.027,
+        1228.532,
+        2152.007
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l5-e0-g0"
+      ],
+      "ligature": true
+    },
+    {
+      "id": "p6186-b2-l5-e1",
+      "class": "large-glyph-region",
+      "column_id": "col-03",
+      "order": 11,
+      "size_class": "large",
+      "grid_bbox": [
+        10,
+        16,
+        12,
+        18
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2152.007,
+        1228.532,
+        2341.987
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l5-e1-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l5-e2",
+      "class": "large-glyph-region",
+      "column_id": "col-03",
+      "order": 12,
+      "size_class": "large",
+      "grid_bbox": [
+        10,
+        18,
+        12,
+        20
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2341.987,
+        1228.532,
+        2531.967
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l5-e2-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l6-run-0",
+      "class": "small-text-run",
+      "column_id": "col-03",
+      "order": 13,
+      "size_class": "small",
+      "grid_bbox": [
+        11,
+        20,
+        12,
+        24
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        2531.967,
+        1228.532,
+        2911.928
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l6-run-0-g0",
+        "p6186-b2-l6-run-0-g1",
+        "p6186-b2-l6-run-0-g2",
+        "p6186-b2-l6-run-0-g3"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b2-l7-run-0",
+      "class": "small-text-run",
+      "column_id": "col-03",
+      "order": 14,
+      "size_class": "small",
+      "grid_bbox": [
+        10,
+        20,
+        11,
+        24
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2531.967,
+        1133.072,
+        2911.928
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b2-l7-run-0-g0",
+        "p6186-b2-l7-run-0-g1",
+        "p6186-b2-l7-run-0-g2",
+        "p6186-b2-l7-run-0-g3"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b3-l0-run-0",
+      "class": "small-text-run",
+      "column_id": "col-04",
+      "order": 15,
+      "size_class": "small",
+      "grid_bbox": [
+        9,
+        0,
+        10,
+        2
+      ],
+      "bbox_xyxy": [
+        942.151,
+        634.552,
+        1037.612,
+        824.15
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b3-l0-run-0-g0",
+        "p6186-b3-l0-run-0-g1"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b3-l1-run-0",
+      "class": "small-text-run",
+      "column_id": "col-04",
+      "order": 16,
+      "size_class": "small",
+      "grid_bbox": [
+        8,
+        0,
+        9,
+        1
+      ],
+      "bbox_xyxy": [
+        846.691,
+        634.552,
+        942.151,
+        729.351
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b3-l1-run-0-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b3-l2-e0",
+      "class": "large-glyph-region",
+      "column_id": "col-04",
+      "order": 17,
+      "size_class": "large",
+      "grid_bbox": [
+        8,
+        2,
+        10,
+        4
+      ],
+      "bbox_xyxy": [
+        846.691,
+        824.15,
+        1037.612,
+        1013.749
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b3-l2-e0-g0"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b3-l3-run-0",
+      "class": "small-text-run",
+      "column_id": "col-04",
+      "order": 18,
+      "size_class": "small",
+      "grid_bbox": [
+        9,
+        4,
+        10,
+        11
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1013.749,
+        1037.612,
+        1677.343
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b3-l3-run-0-g0",
+        "p6186-b3-l3-run-0-g1",
+        "p6186-b3-l3-run-0-g2",
+        "p6186-b3-l3-run-0-g3",
+        "p6186-b3-l3-run-0-g4",
+        "p6186-b3-l3-run-0-g5",
+        "p6186-b3-l3-run-0-g6"
+      ],
+      "ligature": false
+    },
+    {
+      "id": "p6186-b3-l4-run-0",
+      "class": "small-text-run",
+      "column_id": "col-04",
+      "order": 19,
+      "size_class": "small",
+      "grid_bbox": [
+        8,
+        4,
+        9,
+        10
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1013.749,
+        942.151,
+        1582.544
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_ids": [
+        "p6186-b3-l4-run-0-g0",
+        "p6186-b3-l4-run-0-g1",
+        "p6186-b3-l4-run-0-g2",
+        "p6186-b3-l4-run-0-g3",
+        "p6186-b3-l4-run-0-g4",
+        "p6186-b3-l4-run-0-g5"
+      ],
+      "ligature": false
+    }
+  ],
+  "cells": [
+    {
+      "id": "cell-p6186-b0-l0-run-0-g0",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        0,
+        16,
+        1
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        627.393,
+        1610.374,
+        722.765
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g1",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        1,
+        16,
+        2
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        722.765,
+        1610.374,
+        818.137
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g2",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        2,
+        16,
+        3
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        818.137,
+        1610.374,
+        913.508
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g3",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        3,
+        16,
+        4
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        913.508,
+        1610.374,
+        1008.88
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g4",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        4,
+        16,
+        5
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1008.88,
+        1610.374,
+        1104.252
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g5",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        5,
+        16,
+        6
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1104.252,
+        1610.374,
+        1199.624
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g6",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        6,
+        16,
+        7
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1199.624,
+        1610.374,
+        1294.996
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g6",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g7",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        7,
+        16,
+        8
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1294.996,
+        1610.374,
+        1390.368
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g7",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g8",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        8,
+        16,
+        9
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1390.368,
+        1610.374,
+        1485.74
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g8",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g9",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        9,
+        16,
+        10
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1485.74,
+        1610.374,
+        1581.112
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g9",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g10",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        10,
+        16,
+        11
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1581.112,
+        1610.374,
+        1676.484
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g10",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g11",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        11,
+        16,
+        12
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1676.484,
+        1610.374,
+        1771.856
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g11",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g12",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        12,
+        16,
+        13
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1771.856,
+        1610.374,
+        1867.228
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g12",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g13",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        13,
+        16,
+        14
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1867.228,
+        1610.374,
+        1962.599
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g13",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g14",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        14,
+        16,
+        15
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        1962.599,
+        1610.374,
+        2057.971
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g14",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g15",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        15,
+        16,
+        16
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2057.971,
+        1610.374,
+        2153.343
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g15",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g17",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        17,
+        16,
+        18
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2248.715,
+        1610.374,
+        2344.087
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g17",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g18",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        18,
+        16,
+        19
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2344.087,
+        1610.374,
+        2439.459
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g18",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g19",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        19,
+        16,
+        20
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2439.459,
+        1610.374,
+        2534.831
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g19",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g20",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        20,
+        16,
+        21
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2534.831,
+        1610.374,
+        2630.203
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g20",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g21",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        21,
+        16,
+        22
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2630.203,
+        1610.374,
+        2725.575
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g21",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g22",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        22,
+        16,
+        23
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2725.575,
+        1610.374,
+        2820.947
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g22",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g23",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        23,
+        16,
+        24
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2820.947,
+        1610.374,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l0-run-0-g23",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g0",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        0,
+        15,
+        1
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        627.393,
+        1514.913,
+        722.765
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g1",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        1,
+        15,
+        2
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        722.765,
+        1514.913,
+        818.137
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g2",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        2,
+        15,
+        3
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        818.137,
+        1514.913,
+        913.508
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g3",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        3,
+        15,
+        4
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        913.508,
+        1514.913,
+        1008.88
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g4",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        4,
+        15,
+        5
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1008.88,
+        1514.913,
+        1104.252
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g5",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        5,
+        15,
+        6
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1104.252,
+        1514.913,
+        1199.624
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g6",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        6,
+        15,
+        7
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1199.624,
+        1514.913,
+        1294.996
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g6",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g7",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        7,
+        15,
+        8
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1294.996,
+        1514.913,
+        1390.368
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g7",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g8",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        8,
+        15,
+        9
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1390.368,
+        1514.913,
+        1485.74
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g8",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g9",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        9,
+        15,
+        10
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1485.74,
+        1514.913,
+        1581.112
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g9",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g10",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        10,
+        15,
+        11
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1581.112,
+        1514.913,
+        1676.484
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g10",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g11",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        11,
+        15,
+        12
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1676.484,
+        1514.913,
+        1771.856
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g11",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g12",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        12,
+        15,
+        13
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1771.856,
+        1514.913,
+        1867.228
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g12",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g13",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        13,
+        15,
+        14
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1867.228,
+        1514.913,
+        1962.599
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g13",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g14",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        14,
+        15,
+        15
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1962.599,
+        1514.913,
+        2057.971
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g14",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g15",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        15,
+        15,
+        16
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2057.971,
+        1514.913,
+        2153.343
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g15",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g17",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        17,
+        15,
+        18
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2248.715,
+        1514.913,
+        2344.087
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g17",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g18",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        18,
+        15,
+        19
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2344.087,
+        1514.913,
+        2439.459
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g18",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g19",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        19,
+        15,
+        20
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2439.459,
+        1514.913,
+        2534.831
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g19",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g20",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        20,
+        15,
+        21
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2534.831,
+        1514.913,
+        2630.203
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g20",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g21",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        21,
+        15,
+        22
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2630.203,
+        1514.913,
+        2725.575
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g21",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g22",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        22,
+        15,
+        23
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2725.575,
+        1514.913,
+        2820.947
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g22",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g23",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        23,
+        15,
+        24
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2820.947,
+        1514.913,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b0-l1-run-0-g23",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g0",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        0,
+        14,
+        1
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        629.779,
+        1419.453,
+        724.96
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g1",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        1,
+        14,
+        2
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        724.96,
+        1419.453,
+        820.141
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g2",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        2,
+        14,
+        3
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        820.141,
+        1419.453,
+        915.322
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g3",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        3,
+        14,
+        4
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        915.322,
+        1419.453,
+        1010.503
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g4",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        4,
+        14,
+        5
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1010.503,
+        1419.453,
+        1105.684
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g5",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        5,
+        14,
+        6
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1105.684,
+        1419.453,
+        1200.865
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g7",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        7,
+        14,
+        8
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1296.046,
+        1419.453,
+        1391.227
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g7",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g8",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        8,
+        14,
+        9
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1391.227,
+        1419.453,
+        1486.408
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g8",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g9",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        9,
+        14,
+        10
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1486.408,
+        1419.453,
+        1581.589
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g9",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g10",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        10,
+        14,
+        11
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1581.589,
+        1419.453,
+        1676.77
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g10",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g11",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        11,
+        14,
+        12
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1676.77,
+        1419.453,
+        1771.951
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g11",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g12",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        12,
+        14,
+        13
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1771.951,
+        1419.453,
+        1867.132
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g12",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g13",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        13,
+        14,
+        14
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1867.132,
+        1419.453,
+        1962.313
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g13",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g14",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        14,
+        14,
+        15
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1962.313,
+        1419.453,
+        2057.494
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g14",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g15",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        15,
+        14,
+        16
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2057.494,
+        1419.453,
+        2152.675
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g15",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g16",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        16,
+        14,
+        17
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2152.675,
+        1419.453,
+        2247.856
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g16",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g17",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        17,
+        14,
+        18
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2247.856,
+        1419.453,
+        2343.037
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g17",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g18",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        18,
+        14,
+        19
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2343.037,
+        1419.453,
+        2438.218
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g18",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g19",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        19,
+        14,
+        20
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2438.218,
+        1419.453,
+        2533.399
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g19",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g20",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        20,
+        14,
+        21
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2533.399,
+        1419.453,
+        2628.58
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g20",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g21",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        21,
+        14,
+        22
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2628.58,
+        1419.453,
+        2723.761
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g21",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g22",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        22,
+        14,
+        23
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2723.761,
+        1419.453,
+        2818.942
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g22",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g23",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        23,
+        14,
+        24
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2818.942,
+        1419.453,
+        2914.123
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l0-run-0-g23",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g0",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        0,
+        13,
+        1
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        629.779,
+        1323.993,
+        724.96
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g1",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        1,
+        13,
+        2
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        724.96,
+        1323.993,
+        820.141
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g2",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        2,
+        13,
+        3
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        820.141,
+        1323.993,
+        915.322
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g4",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        4,
+        13,
+        5
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1010.503,
+        1323.993,
+        1105.684
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g5",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        5,
+        13,
+        6
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1105.684,
+        1323.993,
+        1200.865
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g6",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        6,
+        13,
+        7
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1200.865,
+        1323.993,
+        1296.046
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g6",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g7",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        7,
+        13,
+        8
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1296.046,
+        1323.993,
+        1391.227
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g7",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g8",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        8,
+        13,
+        9
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1391.227,
+        1323.993,
+        1486.408
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g8",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g9",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        9,
+        13,
+        10
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1486.408,
+        1323.993,
+        1581.589
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g9",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g10",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        10,
+        13,
+        11
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1581.589,
+        1323.993,
+        1676.77
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g10",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g11",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        11,
+        13,
+        12
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1676.77,
+        1323.993,
+        1771.951
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g11",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g12",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        12,
+        13,
+        13
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1771.951,
+        1323.993,
+        1867.132
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g12",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g13",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        13,
+        13,
+        14
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1867.132,
+        1323.993,
+        1962.313
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g13",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g14",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        14,
+        13,
+        15
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1962.313,
+        1323.993,
+        2057.494
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g14",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g15",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        15,
+        13,
+        16
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2057.494,
+        1323.993,
+        2152.675
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g15",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g16",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        16,
+        13,
+        17
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2152.675,
+        1323.993,
+        2247.856
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g16",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g17",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        17,
+        13,
+        18
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2247.856,
+        1323.993,
+        2343.037
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g17",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g18",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        18,
+        13,
+        19
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2343.037,
+        1323.993,
+        2438.218
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g18",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g19",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        19,
+        13,
+        20
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2438.218,
+        1323.993,
+        2533.399
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g19",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g20",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        20,
+        13,
+        21
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2533.399,
+        1323.993,
+        2628.58
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g20",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g21",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        21,
+        13,
+        22
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2628.58,
+        1323.993,
+        2723.761
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g21",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g22",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        22,
+        13,
+        23
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2723.761,
+        1323.993,
+        2818.942
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g22",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g23",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        23,
+        13,
+        24
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        2818.942,
+        1323.993,
+        2914.123
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b1-l1-run-0-g23",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l0-run-0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        0,
+        12,
+        1
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        632.165,
+        1228.532,
+        727.156
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l0-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l0-run-0-g1",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        1,
+        12,
+        2
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        727.156,
+        1228.532,
+        822.146
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l0-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l0-run-0-g2",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        2,
+        12,
+        3
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        822.146,
+        1228.532,
+        917.136
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l0-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l0-run-0-g3",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        3,
+        12,
+        4
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        917.136,
+        1228.532,
+        1012.126
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l0-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l1-run-0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        0,
+        11,
+        1
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        632.165,
+        1133.072,
+        727.156
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l1-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l1-run-0-g1",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        1,
+        11,
+        2
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        727.156,
+        1133.072,
+        822.146
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l1-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l1-run-0-g2",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        2,
+        11,
+        3
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        822.146,
+        1133.072,
+        917.136
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l1-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l1-run-0-g3",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        3,
+        11,
+        4
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        917.136,
+        1133.072,
+        1012.126
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l1-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l2-e0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        4,
+        12,
+        6
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1012.126,
+        1228.532,
+        1202.106
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l2-e0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l2-e1-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        6,
+        12,
+        8
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1202.106,
+        1228.532,
+        1392.086
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l2-e1-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l3-run-0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        8,
+        12,
+        9
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1392.086,
+        1228.532,
+        1487.076
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l3-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l3-run-0-g1",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        9,
+        12,
+        10
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1487.076,
+        1228.532,
+        1582.066
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l3-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l3-run-0-g2",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        10,
+        12,
+        11
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1582.066,
+        1228.532,
+        1677.056
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l3-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l3-run-0-g3",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        11,
+        12,
+        12
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1677.056,
+        1228.532,
+        1772.047
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l3-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l3-run-0-g4",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        12,
+        12,
+        13
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1772.047,
+        1228.532,
+        1867.037
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l3-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l3-run-0-g5",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        13,
+        12,
+        14
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1867.037,
+        1228.532,
+        1962.027
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l3-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l4-run-0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        8,
+        11,
+        9
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1392.086,
+        1133.072,
+        1487.076
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l4-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l4-run-0-g1",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        9,
+        11,
+        10
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1487.076,
+        1133.072,
+        1582.066
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l4-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l4-run-0-g2",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        10,
+        11,
+        11
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1582.066,
+        1133.072,
+        1677.056
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l4-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l4-run-0-g3",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        11,
+        11,
+        12
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1677.056,
+        1133.072,
+        1772.047
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l4-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l4-run-0-g4",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        12,
+        11,
+        13
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1772.047,
+        1133.072,
+        1867.037
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l4-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l5-e0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        14,
+        12,
+        16
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        1962.027,
+        1228.532,
+        2152.007
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l5-e0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l5-e1-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        16,
+        12,
+        18
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2152.007,
+        1228.532,
+        2341.987
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l5-e1-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l5-e2-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        18,
+        12,
+        20
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2341.987,
+        1228.532,
+        2531.967
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l5-e2-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l6-run-0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        20,
+        12,
+        21
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        2531.967,
+        1228.532,
+        2626.957
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l6-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l6-run-0-g1",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        21,
+        12,
+        22
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        2626.957,
+        1228.532,
+        2721.948
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l6-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l6-run-0-g2",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        22,
+        12,
+        23
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        2721.948,
+        1228.532,
+        2816.938
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l6-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l6-run-0-g3",
+      "column_id": "col-03",
+      "grid_bbox": [
+        11,
+        23,
+        12,
+        24
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        2816.938,
+        1228.532,
+        2911.928
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l6-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l7-run-0-g0",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        20,
+        11,
+        21
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2531.967,
+        1133.072,
+        2626.957
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l7-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l7-run-0-g1",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        21,
+        11,
+        22
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2626.957,
+        1133.072,
+        2721.948
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l7-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l7-run-0-g2",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        22,
+        11,
+        23
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2721.948,
+        1133.072,
+        2816.938
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l7-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b2-l7-run-0-g3",
+      "column_id": "col-03",
+      "grid_bbox": [
+        10,
+        23,
+        11,
+        24
+      ],
+      "bbox_xyxy": [
+        1037.612,
+        2816.938,
+        1133.072,
+        2911.928
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b2-l7-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l0-run-0-g0",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        0,
+        10,
+        1
+      ],
+      "bbox_xyxy": [
+        942.151,
+        634.552,
+        1037.612,
+        729.351
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l0-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l0-run-0-g1",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        1,
+        10,
+        2
+      ],
+      "bbox_xyxy": [
+        942.151,
+        729.351,
+        1037.612,
+        824.15
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l0-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l1-run-0-g0",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        0,
+        9,
+        1
+      ],
+      "bbox_xyxy": [
+        846.691,
+        634.552,
+        942.151,
+        729.351
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l1-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l2-e0-g0",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        2,
+        10,
+        4
+      ],
+      "bbox_xyxy": [
+        846.691,
+        824.15,
+        1037.612,
+        1013.749
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l2-e0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g0",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        4,
+        10,
+        5
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1013.749,
+        1037.612,
+        1108.548
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g1",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        5,
+        10,
+        6
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1108.548,
+        1037.612,
+        1203.347
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g2",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        6,
+        10,
+        7
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1203.347,
+        1037.612,
+        1298.146
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g3",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        7,
+        10,
+        8
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1298.146,
+        1037.612,
+        1392.945
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g4",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        8,
+        10,
+        9
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1392.945,
+        1037.612,
+        1487.744
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g5",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        9,
+        10,
+        10
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1487.744,
+        1037.612,
+        1582.544
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l3-run-0-g6",
+      "column_id": "col-04",
+      "grid_bbox": [
+        9,
+        10,
+        10,
+        11
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1582.544,
+        1037.612,
+        1677.343
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l3-run-0-g6",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l4-run-0-g0",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        4,
+        9,
+        5
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1013.749,
+        942.151,
+        1108.548
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l4-run-0-g0",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l4-run-0-g1",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        5,
+        9,
+        6
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1108.548,
+        942.151,
+        1203.347
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l4-run-0-g1",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l4-run-0-g2",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        6,
+        9,
+        7
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1203.347,
+        942.151,
+        1298.146
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l4-run-0-g2",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l4-run-0-g3",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        7,
+        9,
+        8
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1298.146,
+        942.151,
+        1392.945
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l4-run-0-g3",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l4-run-0-g4",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        8,
+        9,
+        9
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1392.945,
+        942.151,
+        1487.744
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l4-run-0-g4",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b3-l4-run-0-g5",
+      "column_id": "col-04",
+      "grid_bbox": [
+        8,
+        9,
+        9,
+        10
+      ],
+      "bbox_xyxy": [
+        846.691,
+        1487.744,
+        942.151,
+        1582.544
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": "p6186-b3-l4-run-0-g5",
+      "empty": false
+    },
+    {
+      "id": "cell-p6186-b0-l0-run-0-g16",
+      "column_id": "col-01",
+      "grid_bbox": [
+        15,
+        16,
+        16,
+        17
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2153.343,
+        1610.374,
+        2248.715
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": null,
+      "empty": true
+    },
+    {
+      "id": "cell-p6186-b0-l1-run-0-g16",
+      "column_id": "col-01",
+      "grid_bbox": [
+        14,
+        16,
+        15,
+        17
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2153.343,
+        1514.913,
+        2248.715
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": null,
+      "empty": true
+    },
+    {
+      "id": "cell-p6186-b1-l0-run-0-g6",
+      "column_id": "col-02",
+      "grid_bbox": [
+        13,
+        6,
+        14,
+        7
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1200.865,
+        1419.453,
+        1296.046
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": null,
+      "empty": true
+    },
+    {
+      "id": "cell-p6186-b1-l1-run-0-g3",
+      "column_id": "col-02",
+      "grid_bbox": [
+        12,
+        3,
+        13,
+        4
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        915.322,
+        1323.993,
+        1010.503
+      ],
+      "geometry_status": "machine_proposal",
+      "glyph_id": null,
+      "empty": true
+    }
+  ],
+  "glyphs": [
+    {
+      "id": "p6186-b0-l0-run-0-g0",
+      "text": "土",
+      "text_span_cp": [
+        0,
+        1
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g0",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g1",
+      "text": "來",
+      "text_span_cp": [
+        1,
+        2
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g1",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g2",
+      "text": "切",
+      "text_span_cp": [
+        2,
+        3
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g2",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g3",
+      "text": "音",
+      "text_span_cp": [
+        3,
+        4
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g3",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          4,
+          5
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g4",
+      "text": "胎",
+      "text_span_cp": [
+        4,
+        5
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g4",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g5",
+      "text": "地",
+      "text_span_cp": [
+        5,
+        6
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g5",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          7,
+          8
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g6",
+      "text": "名",
+      "text_span_cp": [
+        6,
+        7
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g6",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          8,
+          9
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g7",
+      "text": "邰",
+      "text_span_cp": [
+        7,
+        8
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g7",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          10,
+          11
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g8",
+      "text": "或",
+      "text_span_cp": [
+        8,
+        9
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g8",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          11,
+          12
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g9",
+      "text": "作",
+      "text_span_cp": [
+        9,
+        10
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g9",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          12,
+          13
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g10",
+      "text": "釐",
+      "text_span_cp": [
+        10,
+        11
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g10",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          13,
+          14
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g11",
+      "text": "后",
+      "text_span_cp": [
+        11,
+        12
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g11",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          15,
+          16
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g12",
+      "text": "稷",
+      "text_span_cp": [
+        12,
+        13
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g12",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          16,
+          17
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g13",
+      "text": "所",
+      "text_span_cp": [
+        13,
+        14
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g13",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          17,
+          18
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g14",
+      "text": "封",
+      "text_span_cp": [
+        14,
+        15
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g14",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          18,
+          19
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g15",
+      "text": "也",
+      "text_span_cp": [
+        15,
+        16
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g15",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          19,
+          20
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g17",
+      "text": "又",
+      "text_span_cp": [
+        16,
+        17
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g17",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          22,
+          23
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g18",
+      "text": "同",
+      "text_span_cp": [
+        17,
+        18
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g18",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          23,
+          24
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g19",
+      "text": "䅘",
+      "text_span_cp": [
+        18,
+        19
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g19",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          24,
+          25
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g20",
+      "text": "前",
+      "text_span_cp": [
+        19,
+        20
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g20",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          26,
+          27
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g21",
+      "text": "漢",
+      "text_span_cp": [
+        20,
+        21
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g21",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          27,
+          28
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g22",
+      "text": "劉",
+      "text_span_cp": [
+        21,
+        22
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g22",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          29,
+          30
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l0-run-0-g23",
+      "text": "向",
+      "text_span_cp": [
+        22,
+        23
+      ],
+      "cell_id": "cell-p6186-b0-l0-run-0-g23",
+      "region_id": "p6186-b0-l0-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l0",
+        "element_id": null,
+        "raw_range": [
+          30,
+          31
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g0",
+      "text": "傳",
+      "text_span_cp": [
+        23,
+        24
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g0",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g1",
+      "text": "貽",
+      "text_span_cp": [
+        24,
+        25
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g1",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g2",
+      "text": "我",
+      "text_span_cp": [
+        25,
+        26
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g2",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g3",
+      "text": "釐",
+      "text_span_cp": [
+        26,
+        27
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g3",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g4",
+      "text": "麰",
+      "text_span_cp": [
+        27,
+        28
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g4",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          4,
+          5
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g5",
+      "text": "註",
+      "text_span_cp": [
+        28,
+        29
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g5",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          6,
+          7
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g6",
+      "text": "師",
+      "text_span_cp": [
+        29,
+        30
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g6",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          7,
+          8
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g7",
+      "text": "古",
+      "text_span_cp": [
+        30,
+        31
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g7",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          8,
+          9
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g8",
+      "text": "曰",
+      "text_span_cp": [
+        31,
+        32
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g8",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          9,
+          10
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g9",
+      "text": "釐",
+      "text_span_cp": [
+        32,
+        33
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g9",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          11,
+          12
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g10",
+      "text": "力",
+      "text_span_cp": [
+        33,
+        34
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g10",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          13,
+          14
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g11",
+      "text": "之",
+      "text_span_cp": [
+        34,
+        35
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g11",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          14,
+          15
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g12",
+      "text": "反",
+      "text_span_cp": [
+        35,
+        36
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g12",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          15,
+          16
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g13",
+      "text": "又",
+      "text_span_cp": [
+        36,
+        37
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g13",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          17,
+          18
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g14",
+      "text": "音",
+      "text_span_cp": [
+        37,
+        38
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g14",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          18,
+          19
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g15",
+      "text": "來",
+      "text_span_cp": [
+        38,
+        39
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g15",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          19,
+          20
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g17",
+      "text": "又",
+      "text_span_cp": [
+        39,
+        40
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g17",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          22,
+          23
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g18",
+      "text": "字",
+      "text_span_cp": [
+        40,
+        41
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g18",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          23,
+          24
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g19",
+      "text": "彙",
+      "text_span_cp": [
+        41,
+        42
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g19",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          24,
+          25
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g20",
+      "text": "補",
+      "text_span_cp": [
+        42,
+        43
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g20",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          25,
+          26
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g21",
+      "text": "同",
+      "text_span_cp": [
+        43,
+        44
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g21",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          26,
+          27
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g22",
+      "text": "萊",
+      "text_span_cp": [
+        44,
+        45
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g22",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          27,
+          28
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b0-l1-run-0-g23",
+      "text": "戰",
+      "text_span_cp": [
+        45,
+        46
+      ],
+      "cell_id": "cell-p6186-b0-l1-run-0-g23",
+      "region_id": "p6186-b0-l1-run-0",
+      "column_id": "col-01",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b0-l1",
+        "element_id": null,
+        "raw_range": [
+          29,
+          30
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g0",
+      "text": "國",
+      "text_span_cp": [
+        46,
+        47
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g0",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g1",
+      "text": "策",
+      "text_span_cp": [
+        47,
+        48
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g1",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g2",
+      "text": "齊",
+      "text_span_cp": [
+        48,
+        49
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g2",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g3",
+      "text": "伐",
+      "text_span_cp": [
+        49,
+        50
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g3",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g4",
+      "text": "釐",
+      "text_span_cp": [
+        50,
+        51
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g4",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          4,
+          5
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g5",
+      "text": "莒",
+      "text_span_cp": [
+        51,
+        52
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g5",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          6,
+          7
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g7",
+      "text": "又",
+      "text_span_cp": [
+        52,
+        53
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g7",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          9,
+          10
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g8",
+      "text": "集",
+      "text_span_cp": [
+        53,
+        54
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g8",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          10,
+          11
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g9",
+      "text": "韻",
+      "text_span_cp": [
+        54,
+        55
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g9",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          11,
+          12
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g10",
+      "text": "落",
+      "text_span_cp": [
+        55,
+        56
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g10",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          12,
+          13
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g11",
+      "text": "蓋",
+      "text_span_cp": [
+        56,
+        57
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g11",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          13,
+          14
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g12",
+      "text": "切",
+      "text_span_cp": [
+        57,
+        58
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g12",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          14,
+          15
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g13",
+      "text": "音",
+      "text_span_cp": [
+        58,
+        59
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g13",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          16,
+          17
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g14",
+      "text": "賚",
+      "text_span_cp": [
+        59,
+        60
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g14",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          17,
+          18
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g15",
+      "text": "賜",
+      "text_span_cp": [
+        60,
+        61
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g15",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          19,
+          20
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g16",
+      "text": "也",
+      "text_span_cp": [
+        61,
+        62
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g16",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          20,
+          21
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g17",
+      "text": "詩",
+      "text_span_cp": [
+        62,
+        63
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g17",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          22,
+          23
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g18",
+      "text": "大",
+      "text_span_cp": [
+        63,
+        64
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g18",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          24,
+          25
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g19",
+      "text": "雅",
+      "text_span_cp": [
+        64,
+        65
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g19",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          25,
+          26
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g20",
+      "text": "釐",
+      "text_span_cp": [
+        65,
+        66
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g20",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          26,
+          27
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g21",
+      "text": "爾",
+      "text_span_cp": [
+        66,
+        67
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g21",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          27,
+          28
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g22",
+      "text": "圭",
+      "text_span_cp": [
+        67,
+        68
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g22",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          28,
+          29
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l0-run-0-g23",
+      "text": "瓚",
+      "text_span_cp": [
+        68,
+        69
+      ],
+      "cell_id": "cell-p6186-b1-l0-run-0-g23",
+      "region_id": "p6186-b1-l0-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l0",
+        "element_id": null,
+        "raw_range": [
+          29,
+          30
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g0",
+      "text": "沈",
+      "text_span_cp": [
+        69,
+        70
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g0",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g1",
+      "text": "重",
+      "text_span_cp": [
+        70,
+        71
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g1",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g2",
+      "text": "讀",
+      "text_span_cp": [
+        71,
+        72
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g2",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g4",
+      "text": "又",
+      "text_span_cp": [
+        72,
+        73
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g4",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g5",
+      "text": "韻",
+      "text_span_cp": [
+        73,
+        74
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g5",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          6,
+          7
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g6",
+      "text": "補",
+      "text_span_cp": [
+        74,
+        75
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g6",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          7,
+          8
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g7",
+      "text": "叶",
+      "text_span_cp": [
+        75,
+        76
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g7",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          8,
+          9
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g8",
+      "text": "力",
+      "text_span_cp": [
+        76,
+        77
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g8",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          9,
+          10
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g9",
+      "text": "至",
+      "text_span_cp": [
+        77,
+        78
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g9",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          10,
+          11
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g10",
+      "text": "切",
+      "text_span_cp": [
+        78,
+        79
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g10",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          11,
+          12
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g11",
+      "text": "音",
+      "text_span_cp": [
+        79,
+        80
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g11",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          13,
+          14
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g12",
+      "text": "利",
+      "text_span_cp": [
+        80,
+        81
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g12",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          14,
+          15
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g13",
+      "text": "曹",
+      "text_span_cp": [
+        81,
+        82
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g13",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          16,
+          17
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g14",
+      "text": "植",
+      "text_span_cp": [
+        82,
+        83
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g14",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          17,
+          18
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g15",
+      "text": "頌",
+      "text_span_cp": [
+        83,
+        84
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g15",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          18,
+          19
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g16",
+      "text": "祇",
+      "text_span_cp": [
+        84,
+        85
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g16",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          19,
+          20
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g17",
+      "text": "肅",
+      "text_span_cp": [
+        85,
+        86
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g17",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          20,
+          21
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g18",
+      "text": "郊",
+      "text_span_cp": [
+        86,
+        87
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g18",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          21,
+          22
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g19",
+      "text": "廟",
+      "text_span_cp": [
+        87,
+        88
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g19",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          22,
+          23
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g20",
+      "text": "明",
+      "text_span_cp": [
+        88,
+        89
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g20",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          24,
+          25
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g21",
+      "text": "德",
+      "text_span_cp": [
+        89,
+        90
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g21",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          25,
+          26
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g22",
+      "text": "敬",
+      "text_span_cp": [
+        90,
+        91
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g22",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          26,
+          27
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b1-l1-run-0-g23",
+      "text": "忌",
+      "text_span_cp": [
+        91,
+        92
+      ],
+      "cell_id": "cell-p6186-b1-l1-run-0-g23",
+      "region_id": "p6186-b1-l1-run-0",
+      "column_id": "col-02",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b1-l1",
+        "element_id": null,
+        "raw_range": [
+          27,
+          28
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l0-run-0-g0",
+      "text": "陽",
+      "text_span_cp": [
+        92,
+        93
+      ],
+      "cell_id": "cell-p6186-b2-l0-run-0-g0",
+      "region_id": "p6186-b2-l0-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l0",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l0-run-0-g1",
+      "text": "精",
+      "text_span_cp": [
+        93,
+        94
+      ],
+      "cell_id": "cell-p6186-b2-l0-run-0-g1",
+      "region_id": "p6186-b2-l0-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l0",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l0-run-0-g2",
+      "text": "積",
+      "text_span_cp": [
+        94,
+        95
+      ],
+      "cell_id": "cell-p6186-b2-l0-run-0-g2",
+      "region_id": "p6186-b2-l0-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l0",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l0-run-0-g3",
+      "text": "善",
+      "text_span_cp": [
+        95,
+        96
+      ],
+      "cell_id": "cell-p6186-b2-l0-run-0-g3",
+      "region_id": "p6186-b2-l0-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l0",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l1-run-0-g0",
+      "text": "鍾",
+      "text_span_cp": [
+        96,
+        97
+      ],
+      "cell_id": "cell-p6186-b2-l1-run-0-g0",
+      "region_id": "p6186-b2-l1-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l1",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l1-run-0-g1",
+      "text": "天",
+      "text_span_cp": [
+        97,
+        98
+      ],
+      "cell_id": "cell-p6186-b2-l1-run-0-g1",
+      "region_id": "p6186-b2-l1-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l1",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l1-run-0-g2",
+      "text": "之",
+      "text_span_cp": [
+        98,
+        99
+      ],
+      "cell_id": "cell-p6186-b2-l1-run-0-g2",
+      "region_id": "p6186-b2-l1-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l1",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l1-run-0-g3",
+      "text": "釐",
+      "text_span_cp": [
+        99,
+        100
+      ],
+      "cell_id": "cell-p6186-b2-l1-run-0-g3",
+      "region_id": "p6186-b2-l1-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l1",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l2-e0-g0",
+      "text": "增",
+      "text_span_cp": [
+        100,
+        101
+      ],
+      "cell_id": "cell-p6186-b2-l2-e0-g0",
+      "region_id": "p6186-b2-l2-e0",
+      "column_id": "col-03",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": true,
+      "source": {
+        "line_id": "p6186-b2-l2",
+        "element_id": "p6186-b2-l2-e0",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l2-e1-g0",
+      "text": "𨤴",
+      "text_span_cp": [
+        101,
+        102
+      ],
+      "cell_id": "cell-p6186-b2-l2-e1-g0",
+      "region_id": "p6186-b2-l2-e1",
+      "column_id": "col-03",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l2",
+        "element_id": "p6186-b2-l2-e1",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l3-run-0-g0",
+      "text": "五",
+      "text_span_cp": [
+        102,
+        103
+      ],
+      "cell_id": "cell-p6186-b2-l3-run-0-g0",
+      "region_id": "p6186-b2-l3-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l3",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l3-run-0-g1",
+      "text": "音",
+      "text_span_cp": [
+        103,
+        104
+      ],
+      "cell_id": "cell-p6186-b2-l3-run-0-g1",
+      "region_id": "p6186-b2-l3-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l3",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l3-run-0-g2",
+      "text": "集",
+      "text_span_cp": [
+        104,
+        105
+      ],
+      "cell_id": "cell-p6186-b2-l3-run-0-g2",
+      "region_id": "p6186-b2-l3-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l3",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l3-run-0-g3",
+      "text": "韻",
+      "text_span_cp": [
+        105,
+        106
+      ],
+      "cell_id": "cell-p6186-b2-l3-run-0-g3",
+      "region_id": "p6186-b2-l3-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l3",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l3-run-0-g4",
+      "text": "蘇",
+      "text_span_cp": [
+        106,
+        107
+      ],
+      "cell_id": "cell-p6186-b2-l3-run-0-g4",
+      "region_id": "p6186-b2-l3-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l3",
+        "element_id": null,
+        "raw_range": [
+          4,
+          5
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l3-run-0-g5",
+      "text": "協",
+      "text_span_cp": [
+        107,
+        108
+      ],
+      "cell_id": "cell-p6186-b2-l3-run-0-g5",
+      "region_id": "p6186-b2-l3-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l3",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l4-run-0-g0",
+      "text": "切",
+      "text_span_cp": [
+        108,
+        109
+      ],
+      "cell_id": "cell-p6186-b2-l4-run-0-g0",
+      "region_id": "p6186-b2-l4-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l4",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l4-run-0-g1",
+      "text": "音",
+      "text_span_cp": [
+        109,
+        110
+      ],
+      "cell_id": "cell-p6186-b2-l4-run-0-g1",
+      "region_id": "p6186-b2-l4-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l4",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l4-run-0-g2",
+      "text": "燮",
+      "text_span_cp": [
+        110,
+        111
+      ],
+      "cell_id": "cell-p6186-b2-l4-run-0-g2",
+      "region_id": "p6186-b2-l4-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l4",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l4-run-0-g3",
+      "text": "斬",
+      "text_span_cp": [
+        111,
+        112
+      ],
+      "cell_id": "cell-p6186-b2-l4-run-0-g3",
+      "region_id": "p6186-b2-l4-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l4",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l4-run-0-g4",
+      "text": "也",
+      "text_span_cp": [
+        112,
+        113
+      ],
+      "cell_id": "cell-p6186-b2-l4-run-0-g4",
+      "region_id": "p6186-b2-l4-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l4",
+        "element_id": null,
+        "raw_range": [
+          6,
+          7
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l5-e0-g0",
+      "text": "十四",
+      "text_span_cp": [
+        113,
+        115
+      ],
+      "cell_id": "cell-p6186-b2-l5-e0-g0",
+      "region_id": "p6186-b2-l5-e0",
+      "column_id": "col-03",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": true,
+      "circled": true,
+      "source": {
+        "line_id": "p6186-b2-l5",
+        "element_id": "p6186-b2-l5-e0",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l5-e1-g0",
+      "text": "增",
+      "text_span_cp": [
+        115,
+        116
+      ],
+      "cell_id": "cell-p6186-b2-l5-e1-g0",
+      "region_id": "p6186-b2-l5-e1",
+      "column_id": "col-03",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": true,
+      "source": {
+        "line_id": "p6186-b2-l5",
+        "element_id": "p6186-b2-l5-e1",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l5-e2-g0",
+      "text": "𨤹",
+      "text_span_cp": [
+        116,
+        117
+      ],
+      "cell_id": "cell-p6186-b2-l5-e2-g0",
+      "region_id": "p6186-b2-l5-e2",
+      "column_id": "col-03",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l5",
+        "element_id": "p6186-b2-l5-e2",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l6-run-0-g0",
+      "text": "集",
+      "text_span_cp": [
+        117,
+        118
+      ],
+      "cell_id": "cell-p6186-b2-l6-run-0-g0",
+      "region_id": "p6186-b2-l6-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l6",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l6-run-0-g1",
+      "text": "韻",
+      "text_span_cp": [
+        118,
+        119
+      ],
+      "cell_id": "cell-p6186-b2-l6-run-0-g1",
+      "region_id": "p6186-b2-l6-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l6",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l6-run-0-g2",
+      "text": "子",
+      "text_span_cp": [
+        119,
+        120
+      ],
+      "cell_id": "cell-p6186-b2-l6-run-0-g2",
+      "region_id": "p6186-b2-l6-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l6",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l6-run-0-g3",
+      "text": "入",
+      "text_span_cp": [
+        120,
+        121
+      ],
+      "cell_id": "cell-p6186-b2-l6-run-0-g3",
+      "region_id": "p6186-b2-l6-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l6",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l7-run-0-g0",
+      "text": "切",
+      "text_span_cp": [
+        121,
+        122
+      ],
+      "cell_id": "cell-p6186-b2-l7-run-0-g0",
+      "region_id": "p6186-b2-l7-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l7",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l7-run-0-g1",
+      "text": "音",
+      "text_span_cp": [
+        122,
+        123
+      ],
+      "cell_id": "cell-p6186-b2-l7-run-0-g1",
+      "region_id": "p6186-b2-l7-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l7",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l7-run-0-g2",
+      "text": "輯",
+      "text_span_cp": [
+        123,
+        124
+      ],
+      "cell_id": "cell-p6186-b2-l7-run-0-g2",
+      "region_id": "p6186-b2-l7-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l7",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b2-l7-run-0-g3",
+      "text": "物",
+      "text_span_cp": [
+        124,
+        125
+      ],
+      "cell_id": "cell-p6186-b2-l7-run-0-g3",
+      "region_id": "p6186-b2-l7-run-0",
+      "column_id": "col-03",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b2-l7",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l0-run-0-g0",
+      "text": "相",
+      "text_span_cp": [
+        125,
+        126
+      ],
+      "cell_id": "cell-p6186-b3-l0-run-0-g0",
+      "region_id": "p6186-b3-l0-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l0",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l0-run-0-g1",
+      "text": "重",
+      "text_span_cp": [
+        126,
+        127
+      ],
+      "cell_id": "cell-p6186-b3-l0-run-0-g1",
+      "region_id": "p6186-b3-l0-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l0",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l1-run-0-g0",
+      "text": "類",
+      "text_span_cp": [
+        127,
+        128
+      ],
+      "cell_id": "cell-p6186-b3-l1-run-0-g0",
+      "region_id": "p6186-b3-l1-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l1",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l2-e0-g0",
+      "text": "𨤺",
+      "text_span_cp": [
+        128,
+        129
+      ],
+      "cell_id": "cell-p6186-b3-l2-e0-g0",
+      "region_id": "p6186-b3-l2-e0",
+      "column_id": "col-04",
+      "size_class": "large",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l2",
+        "element_id": "p6186-b3-l2-e0",
+        "raw_range": null
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g0",
+      "text": "金",
+      "text_span_cp": [
+        129,
+        130
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g0",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g1",
+      "text": "石",
+      "text_span_cp": [
+        130,
+        131
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g1",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          1,
+          2
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g2",
+      "text": "韻",
+      "text_span_cp": [
+        131,
+        132
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g2",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g3",
+      "text": "府",
+      "text_span_cp": [
+        132,
+        133
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g3",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g4",
+      "text": "古",
+      "text_span_cp": [
+        133,
+        134
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g4",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          4,
+          5
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g5",
+      "text": "文",
+      "text_span_cp": [
+        134,
+        135
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g5",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l3-run-0-g6",
+      "text": "釐",
+      "text_span_cp": [
+        135,
+        136
+      ],
+      "cell_id": "cell-p6186-b3-l3-run-0-g6",
+      "region_id": "p6186-b3-l3-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l3",
+        "element_id": null,
+        "raw_range": [
+          6,
+          7
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l4-run-0-g0",
+      "text": "字",
+      "text_span_cp": [
+        136,
+        137
+      ],
+      "cell_id": "cell-p6186-b3-l4-run-0-g0",
+      "region_id": "p6186-b3-l4-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l4",
+        "element_id": null,
+        "raw_range": [
+          0,
+          1
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l4-run-0-g1",
+      "text": "註",
+      "text_span_cp": [
+        137,
+        138
+      ],
+      "cell_id": "cell-p6186-b3-l4-run-0-g1",
+      "region_id": "p6186-b3-l4-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l4",
+        "element_id": null,
+        "raw_range": [
+          2,
+          3
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l4-run-0-g2",
+      "text": "詳",
+      "text_span_cp": [
+        138,
+        139
+      ],
+      "cell_id": "cell-p6186-b3-l4-run-0-g2",
+      "region_id": "p6186-b3-l4-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l4",
+        "element_id": null,
+        "raw_range": [
+          3,
+          4
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l4-run-0-g3",
+      "text": "十",
+      "text_span_cp": [
+        139,
+        140
+      ],
+      "cell_id": "cell-p6186-b3-l4-run-0-g3",
+      "region_id": "p6186-b3-l4-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l4",
+        "element_id": null,
+        "raw_range": [
+          4,
+          5
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l4-run-0-g4",
+      "text": "一",
+      "text_span_cp": [
+        140,
+        141
+      ],
+      "cell_id": "cell-p6186-b3-l4-run-0-g4",
+      "region_id": "p6186-b3-l4-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l4",
+        "element_id": null,
+        "raw_range": [
+          5,
+          6
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    },
+    {
+      "id": "p6186-b3-l4-run-0-g5",
+      "text": "畫",
+      "text_span_cp": [
+        141,
+        142
+      ],
+      "cell_id": "cell-p6186-b3-l4-run-0-g5",
+      "region_id": "p6186-b3-l4-run-0",
+      "column_id": "col-04",
+      "size_class": "small",
+      "semantic_role": null,
+      "ligature": false,
+      "circled": false,
+      "source": {
+        "line_id": "p6186-b3-l4",
+        "element_id": null,
+        "raw_range": [
+          6,
+          7
+        ]
+      },
+      "geometry_status": {
+        "cell": "machine_proposal",
+        "ink": "unannotated"
+      },
+      "ink_bbox_xyxy": null
+    }
+  ],
+  "marks": [
+    {
+      "id": "o8",
+      "source_overlay_id": "o8",
+      "class": "circle",
+      "column_id": "col-03",
+      "target_glyph_ids": [
+        "p6186-b2-l2-e0-g0"
+      ],
+      "grid_bbox": [
+        10,
+        4,
+        12,
+        6
+      ],
+      "bbox_xyxy": [
+        1054.09,
+        1033.046,
+        1211.749,
+        1190.705
+      ],
+      "geometry_status": "machine_proposal"
+    },
+    {
+      "id": "o10",
+      "source_overlay_id": "o10",
+      "class": "circle",
+      "column_id": "col-03",
+      "target_glyph_ids": [
+        "p6186-b2-l5-e0-g0"
+      ],
+      "grid_bbox": [
+        10,
+        14,
+        12,
+        16
+      ],
+      "bbox_xyxy": [
+        1054.09,
+        1979.492,
+        1211.749,
+        2137.151
+      ],
+      "geometry_status": "machine_proposal"
+    },
+    {
+      "id": "o11",
+      "source_overlay_id": "o11",
+      "class": "circle",
+      "column_id": "col-03",
+      "target_glyph_ids": [
+        "p6186-b2-l5-e1-g0"
+      ],
+      "grid_bbox": [
+        10,
+        16,
+        12,
+        18
+      ],
+      "bbox_xyxy": [
+        1052.499,
+        2170.372,
+        1210.158,
+        2328.031
+      ],
+      "geometry_status": "machine_proposal"
+    },
+    {
+      "id": "o0-fragment-0",
+      "source_overlay_id": "o0",
+      "class": "book-title-box",
+      "column_id": "col-01",
+      "target_glyph_ids": [
+        "p6186-b0-l0-run-0-g20",
+        "p6186-b0-l0-run-0-g21",
+        "p6186-b0-l0-run-0-g22",
+        "p6186-b0-l0-run-0-g23"
+      ],
+      "grid_bbox": [
+        15,
+        20,
+        16,
+        24
+      ],
+      "bbox_xyxy": [
+        1514.913,
+        2534.831,
+        1610.374,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": [
+        "bottom"
+      ]
+    },
+    {
+      "id": "o0-fragment-1",
+      "source_overlay_id": "o0",
+      "class": "book-title-box",
+      "column_id": "col-01",
+      "target_glyph_ids": [
+        "p6186-b0-l1-run-0-g0"
+      ],
+      "grid_bbox": [
+        14,
+        0,
+        15,
+        1
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        627.393,
+        1514.913,
+        722.765
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": [
+        "top"
+      ]
+    },
+    {
+      "id": "o1-fragment-2",
+      "source_overlay_id": "o1",
+      "class": "book-title-box",
+      "column_id": "col-01",
+      "target_glyph_ids": [
+        "p6186-b0-l1-run-0-g5"
+      ],
+      "grid_bbox": [
+        14,
+        5,
+        15,
+        6
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        1104.252,
+        1514.913,
+        1199.624
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o2-fragment-3",
+      "source_overlay_id": "o2",
+      "class": "book-title-box",
+      "column_id": "col-01",
+      "target_glyph_ids": [
+        "p6186-b0-l1-run-0-g18",
+        "p6186-b0-l1-run-0-g19",
+        "p6186-b0-l1-run-0-g20"
+      ],
+      "grid_bbox": [
+        14,
+        18,
+        15,
+        21
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2344.087,
+        1514.913,
+        2630.203
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o3-fragment-4",
+      "source_overlay_id": "o3",
+      "class": "book-title-box",
+      "column_id": "col-01",
+      "target_glyph_ids": [
+        "p6186-b0-l1-run-0-g23"
+      ],
+      "grid_bbox": [
+        14,
+        23,
+        15,
+        24
+      ],
+      "bbox_xyxy": [
+        1419.453,
+        2820.947,
+        1514.913,
+        2916.319
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": [
+        "bottom"
+      ]
+    },
+    {
+      "id": "o3-fragment-5",
+      "source_overlay_id": "o3",
+      "class": "book-title-box",
+      "column_id": "col-02",
+      "target_glyph_ids": [
+        "p6186-b1-l0-run-0-g0",
+        "p6186-b1-l0-run-0-g1"
+      ],
+      "grid_bbox": [
+        13,
+        0,
+        14,
+        2
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        629.779,
+        1419.453,
+        820.141
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": [
+        "top"
+      ]
+    },
+    {
+      "id": "o4-fragment-6",
+      "source_overlay_id": "o4",
+      "class": "book-title-box",
+      "column_id": "col-02",
+      "target_glyph_ids": [
+        "p6186-b1-l0-run-0-g8",
+        "p6186-b1-l0-run-0-g9"
+      ],
+      "grid_bbox": [
+        13,
+        8,
+        14,
+        10
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        1391.227,
+        1419.453,
+        1581.589
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o5-fragment-7",
+      "source_overlay_id": "o5",
+      "class": "book-title-box",
+      "column_id": "col-02",
+      "target_glyph_ids": [
+        "p6186-b1-l0-run-0-g17",
+        "p6186-b1-l0-run-0-g18",
+        "p6186-b1-l0-run-0-g19"
+      ],
+      "grid_bbox": [
+        13,
+        17,
+        14,
+        20
+      ],
+      "bbox_xyxy": [
+        1323.993,
+        2247.856,
+        1419.453,
+        2533.399
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o6-fragment-8",
+      "source_overlay_id": "o6",
+      "class": "book-title-box",
+      "column_id": "col-02",
+      "target_glyph_ids": [
+        "p6186-b1-l1-run-0-g5",
+        "p6186-b1-l1-run-0-g6"
+      ],
+      "grid_bbox": [
+        12,
+        5,
+        13,
+        7
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1105.684,
+        1323.993,
+        1296.046
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o7-fragment-9",
+      "source_overlay_id": "o7",
+      "class": "book-title-box",
+      "column_id": "col-02",
+      "target_glyph_ids": [
+        "p6186-b1-l1-run-0-g13",
+        "p6186-b1-l1-run-0-g14",
+        "p6186-b1-l1-run-0-g15"
+      ],
+      "grid_bbox": [
+        12,
+        13,
+        13,
+        16
+      ],
+      "bbox_xyxy": [
+        1228.532,
+        1867.132,
+        1323.993,
+        2152.675
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o9-fragment-10",
+      "source_overlay_id": "o9",
+      "class": "book-title-box",
+      "column_id": "col-03",
+      "target_glyph_ids": [
+        "p6186-b2-l3-run-0-g0",
+        "p6186-b2-l3-run-0-g1",
+        "p6186-b2-l3-run-0-g2",
+        "p6186-b2-l3-run-0-g3"
+      ],
+      "grid_bbox": [
+        11,
+        8,
+        12,
+        12
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        1392.086,
+        1228.532,
+        1772.047
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o12-fragment-11",
+      "source_overlay_id": "o12",
+      "class": "book-title-box",
+      "column_id": "col-03",
+      "target_glyph_ids": [
+        "p6186-b2-l6-run-0-g0",
+        "p6186-b2-l6-run-0-g1"
+      ],
+      "grid_bbox": [
+        11,
+        20,
+        12,
+        22
+      ],
+      "bbox_xyxy": [
+        1133.072,
+        2531.967,
+        1228.532,
+        2721.948
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    },
+    {
+      "id": "o13-fragment-12",
+      "source_overlay_id": "o13",
+      "class": "book-title-box",
+      "column_id": "col-04",
+      "target_glyph_ids": [
+        "p6186-b3-l3-run-0-g0",
+        "p6186-b3-l3-run-0-g1",
+        "p6186-b3-l3-run-0-g2",
+        "p6186-b3-l3-run-0-g3"
+      ],
+      "grid_bbox": [
+        9,
+        4,
+        10,
+        8
+      ],
+      "bbox_xyxy": [
+        942.151,
+        1013.749,
+        1037.612,
+        1392.945
+      ],
+      "geometry_status": "machine_proposal",
+      "open_edges": []
+    }
+  ],
+  "transcription": "土來切音胎地名邰或作釐后稷所封也 又同䅘前漢劉向傳貽我釐麰註師古曰釐力之反又音來 又字彙補同萊戰\n國策齊伐釐莒 又集韻落蓋切音賚賜也詩大雅釐爾圭瓚沈重讀 又韻補叶力至切音利曹植頌祇肅郊廟明德敬忌\n陽精積善鍾天之釐增𨤴五音集韻蘇協切音燮斬也十四增𨤹集韻子入切音輯物\n相重類𨤺金石韻府古文釐字註詳十一畫\n",
+  "reading_order": [
+    "p6186-b0-l0-run-0-g0",
+    "p6186-b0-l0-run-0-g1",
+    "p6186-b0-l0-run-0-g2",
+    "p6186-b0-l0-run-0-g3",
+    "p6186-b0-l0-run-0-g4",
+    "p6186-b0-l0-run-0-g5",
+    "p6186-b0-l0-run-0-g6",
+    "p6186-b0-l0-run-0-g7",
+    "p6186-b0-l0-run-0-g8",
+    "p6186-b0-l0-run-0-g9",
+    "p6186-b0-l0-run-0-g10",
+    "p6186-b0-l0-run-0-g11",
+    "p6186-b0-l0-run-0-g12",
+    "p6186-b0-l0-run-0-g13",
+    "p6186-b0-l0-run-0-g14",
+    "p6186-b0-l0-run-0-g15",
+    "p6186-b0-l0-run-0-g17",
+    "p6186-b0-l0-run-0-g18",
+    "p6186-b0-l0-run-0-g19",
+    "p6186-b0-l0-run-0-g20",
+    "p6186-b0-l0-run-0-g21",
+    "p6186-b0-l0-run-0-g22",
+    "p6186-b0-l0-run-0-g23",
+    "p6186-b0-l1-run-0-g0",
+    "p6186-b0-l1-run-0-g1",
+    "p6186-b0-l1-run-0-g2",
+    "p6186-b0-l1-run-0-g3",
+    "p6186-b0-l1-run-0-g4",
+    "p6186-b0-l1-run-0-g5",
+    "p6186-b0-l1-run-0-g6",
+    "p6186-b0-l1-run-0-g7",
+    "p6186-b0-l1-run-0-g8",
+    "p6186-b0-l1-run-0-g9",
+    "p6186-b0-l1-run-0-g10",
+    "p6186-b0-l1-run-0-g11",
+    "p6186-b0-l1-run-0-g12",
+    "p6186-b0-l1-run-0-g13",
+    "p6186-b0-l1-run-0-g14",
+    "p6186-b0-l1-run-0-g15",
+    "p6186-b0-l1-run-0-g17",
+    "p6186-b0-l1-run-0-g18",
+    "p6186-b0-l1-run-0-g19",
+    "p6186-b0-l1-run-0-g20",
+    "p6186-b0-l1-run-0-g21",
+    "p6186-b0-l1-run-0-g22",
+    "p6186-b0-l1-run-0-g23",
+    "p6186-b1-l0-run-0-g0",
+    "p6186-b1-l0-run-0-g1",
+    "p6186-b1-l0-run-0-g2",
+    "p6186-b1-l0-run-0-g3",
+    "p6186-b1-l0-run-0-g4",
+    "p6186-b1-l0-run-0-g5",
+    "p6186-b1-l0-run-0-g7",
+    "p6186-b1-l0-run-0-g8",
+    "p6186-b1-l0-run-0-g9",
+    "p6186-b1-l0-run-0-g10",
+    "p6186-b1-l0-run-0-g11",
+    "p6186-b1-l0-run-0-g12",
+    "p6186-b1-l0-run-0-g13",
+    "p6186-b1-l0-run-0-g14",
+    "p6186-b1-l0-run-0-g15",
+    "p6186-b1-l0-run-0-g16",
+    "p6186-b1-l0-run-0-g17",
+    "p6186-b1-l0-run-0-g18",
+    "p6186-b1-l0-run-0-g19",
+    "p6186-b1-l0-run-0-g20",
+    "p6186-b1-l0-run-0-g21",
+    "p6186-b1-l0-run-0-g22",
+    "p6186-b1-l0-run-0-g23",
+    "p6186-b1-l1-run-0-g0",
+    "p6186-b1-l1-run-0-g1",
+    "p6186-b1-l1-run-0-g2",
+    "p6186-b1-l1-run-0-g4",
+    "p6186-b1-l1-run-0-g5",
+    "p6186-b1-l1-run-0-g6",
+    "p6186-b1-l1-run-0-g7",
+    "p6186-b1-l1-run-0-g8",
+    "p6186-b1-l1-run-0-g9",
+    "p6186-b1-l1-run-0-g10",
+    "p6186-b1-l1-run-0-g11",
+    "p6186-b1-l1-run-0-g12",
+    "p6186-b1-l1-run-0-g13",
+    "p6186-b1-l1-run-0-g14",
+    "p6186-b1-l1-run-0-g15",
+    "p6186-b1-l1-run-0-g16",
+    "p6186-b1-l1-run-0-g17",
+    "p6186-b1-l1-run-0-g18",
+    "p6186-b1-l1-run-0-g19",
+    "p6186-b1-l1-run-0-g20",
+    "p6186-b1-l1-run-0-g21",
+    "p6186-b1-l1-run-0-g22",
+    "p6186-b1-l1-run-0-g23",
+    "p6186-b2-l0-run-0-g0",
+    "p6186-b2-l0-run-0-g1",
+    "p6186-b2-l0-run-0-g2",
+    "p6186-b2-l0-run-0-g3",
+    "p6186-b2-l1-run-0-g0",
+    "p6186-b2-l1-run-0-g1",
+    "p6186-b2-l1-run-0-g2",
+    "p6186-b2-l1-run-0-g3",
+    "p6186-b2-l2-e0-g0",
+    "p6186-b2-l2-e1-g0",
+    "p6186-b2-l3-run-0-g0",
+    "p6186-b2-l3-run-0-g1",
+    "p6186-b2-l3-run-0-g2",
+    "p6186-b2-l3-run-0-g3",
+    "p6186-b2-l3-run-0-g4",
+    "p6186-b2-l3-run-0-g5",
+    "p6186-b2-l4-run-0-g0",
+    "p6186-b2-l4-run-0-g1",
+    "p6186-b2-l4-run-0-g2",
+    "p6186-b2-l4-run-0-g3",
+    "p6186-b2-l4-run-0-g4",
+    "p6186-b2-l5-e0-g0",
+    "p6186-b2-l5-e1-g0",
+    "p6186-b2-l5-e2-g0",
+    "p6186-b2-l6-run-0-g0",
+    "p6186-b2-l6-run-0-g1",
+    "p6186-b2-l6-run-0-g2",
+    "p6186-b2-l6-run-0-g3",
+    "p6186-b2-l7-run-0-g0",
+    "p6186-b2-l7-run-0-g1",
+    "p6186-b2-l7-run-0-g2",
+    "p6186-b2-l7-run-0-g3",
+    "p6186-b3-l0-run-0-g0",
+    "p6186-b3-l0-run-0-g1",
+    "p6186-b3-l1-run-0-g0",
+    "p6186-b3-l2-e0-g0",
+    "p6186-b3-l3-run-0-g0",
+    "p6186-b3-l3-run-0-g1",
+    "p6186-b3-l3-run-0-g2",
+    "p6186-b3-l3-run-0-g3",
+    "p6186-b3-l3-run-0-g4",
+    "p6186-b3-l3-run-0-g5",
+    "p6186-b3-l3-run-0-g6",
+    "p6186-b3-l4-run-0-g0",
+    "p6186-b3-l4-run-0-g1",
+    "p6186-b3-l4-run-0-g2",
+    "p6186-b3-l4-run-0-g3",
+    "p6186-b3-l4-run-0-g4",
+    "p6186-b3-l4-run-0-g5"
+  ],
+  "provenance": {
+    "source_annotation_schema": "guji-ocr/1",
+    "source_text_sha256": "64d4e727174096ded12399b050e61246c3f358c2f301a1ff1d89bbb7105becb5",
+    "geometry_method": "original_grid.scan_original + export_ocr_layout.exportLayout + ocr_render.pixel_annotation",
+    "scan_grid_algorithm_sha256": "473800dc62d8f981303073a5c253b948e0265e22b52919ba7c0256bb717ab3ff",
+    "layout_exporter_sha256": "fa5e78c67b1bd62ff4c2bdddf293c6d8589e577b4641288b0485bcbb2c46c5cb",
+    "dataset_config_sha256": "1b4eb0d9340d652c28048638e230e3db886d3e2712b34bbb87a5ca86137b89dd"
+  }
+}
