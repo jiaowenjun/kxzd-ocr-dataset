@@ -6,10 +6,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
-import shutil
 import subprocess
-import tempfile
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,40 +59,38 @@ def main() -> int:
     collection_root = ROOT / "data" / entry["name"]
     output_root = args.output.resolve()
     output_root.parent.mkdir(parents=True, exist_ok=True)
-    temporary_root = Path(tempfile.mkdtemp(prefix="collection-", dir=str(output_root.parent)))
+    archive = Path(str(output_root) + ".zip")
+    if archive.exists():
+        raise FileExistsError(archive)
+    files = sorted(
+        path
+        for path in collection_root.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    )
+    sums = "\n".join(
+        f"{sha256(path)}  {path.relative_to(collection_root).as_posix()}"
+        for path in files
+    ) + "\n"
+    temporary_archive = archive.with_name(archive.name + ".partial")
     try:
-        package_root = temporary_root / entry["name"]
-        shutil.copytree(
-            collection_root,
-            package_root,
-            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
-        )
-        files = sorted(path for path in package_root.rglob("*") if path.is_file())
-        sums = "\n".join(
-            f"{sha256(path)}  {path.relative_to(package_root).as_posix()}"
-            for path in files
-        ) + "\n"
-        (package_root / "SHA256SUMS").write_text(sums, encoding="utf-8")
-        archive = Path(str(output_root) + ".zip")
-        if archive.exists():
-            raise FileExistsError(archive)
-        with ZipFile(archive, "w", ZIP_DEFLATED, compresslevel=6) as stream:
-            for path in sorted(package_root.rglob("*")):
-                if path.is_file():
-                    compression = (
-                        ZIP_STORED if path.suffix.lower() in {".jpg", ".jpeg"} else ZIP_DEFLATED
-                    )
-                    stream.write(
-                        path,
-                        path.relative_to(package_root.parent).as_posix(),
-                        compress_type=compression,
-                    )
+        with ZipFile(temporary_archive, "w", ZIP_DEFLATED, compresslevel=6) as stream:
+            for path in files:
+                compression = (
+                    ZIP_STORED if path.suffix.lower() in {".jpg", ".jpeg"} else ZIP_DEFLATED
+                )
+                stream.write(
+                    path,
+                    f"{entry['name']}/{path.relative_to(collection_root).as_posix()}",
+                    compress_type=compression,
+                )
+            stream.writestr(f"{entry['name']}/SHA256SUMS", sums)
+        os.replace(temporary_archive, archive)
         archive_sum = archive.with_name(archive.name + ".sha256")
         archive_sum.write_text(f"{sha256(archive)}  {archive.name}\n", encoding="utf-8")
-        print(archive)
-        print(archive_sum)
     finally:
-        shutil.rmtree(temporary_root, ignore_errors=True)
+        temporary_archive.unlink(missing_ok=True)
+    print(archive)
+    print(archive_sum)
     return 0
 
 
