@@ -50,7 +50,7 @@ def metadata(folder: Path, manifest: dict | None = None):
         }
 
 
-def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = (),
+def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tuple[str, ...] = (),
          examples: dict[str, dict] | None = None) -> str:
     lines = ["---", "language:", "- zh", "tags:", "- ocr", "- chinese-classics", "configs:"]
     for index, (identifier, name, *_) in enumerate(counts):
@@ -61,6 +61,8 @@ def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = 
     pages, scans, labels = (sum(row[i] for row in counts) for i in range(2, 5))
     lines.extend([
         "---", "", "# 《康熙字典》武英殿本 OCR 数据集", "",
+        f"数据版本 [{version}](https://github.com/jiaowenjun/kxzd-ocr-dataset/tree/{version})。"
+        "各分集版本见对应的 `manifest.json`。", "",
         f"共 {len(counts)} 个分集，{pages:,} 个页目，{scans:,} 张原扫描图，{labels:,} 份单页标注。",
         *notes,
         "每个分集可以单独加载。每行对应一张扫描图，包含原书页码、转写文字、标注状态和标注路径。",
@@ -95,9 +97,8 @@ def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = 
         "`first` 表示初次转写，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
         "", "## 来源与使用条件", "",
         "[数据源、格式规范与问题反馈](https://github.com/jiaowenjun/kxzd-ocr-dataset) · "
-        "[分集 ZIP 与独立字体包](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases) · "
         "[标注查看器](https://github.com/jiaowenjun/kxzd-dataset-viewer)",
-        "", "配套 TTF 字体、说明和校验清单位于仓库根目录的 `fonts/`。离线 ZIP 包请从 GitHub Releases 下载。"
+        "", "配套 TTF 字体、说明和校验清单位于仓库根目录的 `fonts/`。"
         "本批扫描图、转写标注及配套字体的再分发条件尚未核实（`unverified`）。"
         "请在进一步使用和分发前核对来源与许可。", "",
     ])
@@ -106,6 +107,9 @@ def card(counts: list[tuple[str, str, int, int, int]], notes: tuple[str, ...] = 
 
 def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf") -> dict[str, Path]:
     """Validate source files first. Generate platform metadata outside the source tree."""
+    version = (root / "VERSION").read_text(encoding="utf8").strip()
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise ValueError("VERSION 必须为 v主版本.次版本.修订号")
     if not entries or len({e["id"] for e in entries}) != len(entries):
         raise ValueError("catalog 分集为空或重复")
     paths = {"data/catalog.json": root / "data/catalog.json"}
@@ -164,7 +168,7 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf")
                         examples[name] = record
                 print(json.dumps(record, ensure_ascii=False, separators=(",", ":")), file=f)
     paths["README.md"] = output / "README.md"
-    paths["README.md"].write_text(card(counts, tuple(notes), examples), encoding="utf8")
+    paths["README.md"].write_text(card(counts, version, tuple(notes), examples), encoding="utf8")
     return paths
 
 

@@ -1,0 +1,98 @@
+"""List stale page annotations or stage fresh guji-ocr exports for review."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import tempfile
+
+from check_collections import SHA256, checked_path, read_json, sha256
+
+
+def source_hash(doc: dict, page: dict) -> str:
+    if doc["page_id"] != page["page_id"] or doc["source"]["source_page"] != page["page"]:
+        raise ValueError(f"{page['page_id']} 标注身份不一致")
+    digest = doc["provenance"]["source_text_sha256"]
+    if not SHA256.fullmatch(digest):
+        raise ValueError(f"{page['page_id']} 缺少有效转写稿摘要")
+    return digest
+
+
+def stale_pages(root: Path, gold: Path) -> dict[int, tuple[dict, Path, Path]]:
+    result = {}
+    seen = set()
+    for entry in read_json(root / "data/catalog.json")["collections"]:
+        folder = root / "data" / checked_path(entry["name"])
+        coverage = {p["page"]: p["status"] for p in read_json(folder / "labels/coverage.json")["pages"]}
+        for page in read_json(folder / "manifest.json")["pages"]:
+            number = page["page"]
+            if number in seen or page["page_id"] != f"kwyd-{number:05d}":
+                raise ValueError(f"页码错误或重复 {number}")
+            seen.add(number)
+            gj = gold / "annotations" / f"{number:04d}.gj"
+            label = folder / "labels/annotations" / f"kwyd-{number:05d}.json"
+            if number in coverage:
+                if label.exists():
+                    raise ValueError(f"{number} 同时有标注和覆盖记录")
+                if coverage[number] == "unannotated" and gj.read_text(encoding="utf8").strip() != f"@{number}":
+                    print(f"{number} 未标注页已有转写，需单独核对覆盖状态", file=sys.stderr)
+                continue
+            if source_hash(read_json(label), page) != sha256(gj):
+                result[number] = page, label, gj
+    return result
+
+
+def normalize(doc: dict, page: dict, gj: Path) -> dict:
+    """Verify identity before mapping the exporter’s volume path to the collection."""
+    scan, image = page["image"], doc["image"]
+    if source_hash(doc, page) != sha256(gj):
+        raise ValueError(f"{gj.name} 已变更，请重新导出")
+    if (not scan or any(scan[k] != image[k] for k in ("width", "height", "sha256"))
+            or checked_path(image["path"]).name != checked_path(scan["path"]).name):
+        raise ValueError(f"{page['page_id']} 原图不符")
+    return dict(doc, image=dict(image, path=scan["path"]))
+
+
+def stage(root: Path, changes: dict, generated: Path, output: Path):
+    if output.exists() or output == root or root in output.parents:
+        raise ValueError("请使用仓库外尚不存在的暂存目录")
+    if {path.name for path in generated.glob("*.json")} != {label.name for _, label, _ in changes.values()}:
+        raise ValueError("导出页集合与当前待更新页不符")
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        staged = Path(tmp) / "pages"
+        staged.mkdir()
+        for page, label, gj in changes.values():
+            doc = normalize(read_json(generated / label.name), page, gj)
+            old = read_json(label)
+            for key in ("schema_version", "view_id", "source", "image", "annotation_status"):
+                if old[key] != doc[key]:
+                    raise ValueError(f"{label.name} 的 {key} 变化，需单独复核")
+            if (old["annotation_status"].get("frame_edges") == "human_verified"
+                    or old["annotation_status"].get("frame_geometry", "").startswith("human_")):
+                if any(old[k] != doc[k] for k in ("frame_edges", "frame_annotation")):
+                    raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
+            target = staged / label.relative_to(root)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf8")
+        staged.rename(output)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gold", type=Path, required=True, help="guji-ocr 的 datasets/kangxi-gold 目录")
+    parser.add_argument("--generated", type=Path, help="本批新导出的单页 JSON 所在目录")
+    parser.add_argument("--output", type=Path, help="仓库外的全新目录，仅暂存待复核文件")
+    args = parser.parse_args()
+    if bool(args.generated) != bool(args.output):
+        parser.error("--generated 和 --output 需同时指定")
+    root = Path(__file__).resolve().parents[1]
+    changes = stale_pages(root, args.gold)
+    if args.generated:
+        stage(root, changes, args.generated, args.output.resolve())
+    for page in changes:
+        print(page)
+
+
+if __name__ == "__main__":
+    main()
