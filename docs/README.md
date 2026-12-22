@@ -1,6 +1,7 @@
 # 文档导航
 
 - [数据集版本更新流程规范](standards/version-update.md)覆盖来源冻结、单页重导、字体构建、版本和发布验收。
+- [v0.0.3 更新记录](changelog/v0.0.3.md)记录人工确认空白页和覆盖状态修订。
 - [v0.0.2 更新记录](changelog/v0.0.2.md)列出三处校订、分集版本和字体变动。
 - [数据集托管与多平台分工规范](standards/distribution.md)定义五个平台的职责、预览结构和发布验收。
 - standards/ 放目录、Git 跟踪、存储和维护规则。

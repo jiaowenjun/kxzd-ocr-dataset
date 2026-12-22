@@ -2,17 +2,18 @@
 
 《康熙字典》武英殿本 OCR 数据集提供原始扫描图、页级 OCR 转写、字格位置和版面标注，适合古籍 OCR、版面分析、异体字研究和数字化阅读项目使用。
 
-在线查看可以打开 [康熙字典数据集查看器](https://weimo.ink/kxzd-dataset/?page=312)。查看器支持原图、排版正文、OCR 文本和标注图层之间的联动。
+在线查看可以打开 [康熙字典数据集查看器](https://weimo.ink/kxzd-dataset/?page=310)。查看器支持原图、排版正文、OCR 文本和标注图层之间的联动。
 
 ## 数据集概况
 
-当前 v0.0.2 包含以下内容。
+当前 v0.0.3 包含以下内容。
 
 | 项目 | 数量 |
 | --- | ---: |
 | 页目 | 7,738 |
 | 原始扫描 JPG | 7,658 |
 | 单页 JSON 标注 | 6,824 |
+| 人工确认空白页 | 655 |
 | 有数据分集 | 13 |
 | 字体 | 7 份 TTF |
 
@@ -112,7 +113,7 @@ frame_annotation、columns、regions、cells 和 marks 提供从版框到字格�
 
 - [Hugging Face 数据集](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr)
 - [ModelScope 数据集](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr)
-- [Web 查看器](https://weimo.ink/kxzd-dataset/?page=312)
+- [Web 查看器](https://weimo.ink/kxzd-dataset/?page=310)
 
 在线平台提供原始 JPG、JSON、元数据和字体。平台预览行以有扫描图的页为基础，缺图页仍保留在分集 manifest.json 中。
 
@@ -180,7 +181,7 @@ git clone --filter=blob:none --no-checkout \
 cd kxzd-ocr-dataset
 git sparse-checkout init --cone
 git sparse-checkout set data/子集 fonts
-git checkout v0.0.2
+git checkout v0.0.3
 ~~~
 
 完整仓库约 13 GiB。只需要一个分集时建议使用稀疏检出或在线平台下载。GitHub Releases 从 v0.0.2 起不再发布新的数据 ZIP。
@@ -206,7 +207,7 @@ data/子集/
 
 ## 版本和使用条件
 
-当前版本是 [v0.0.2](VERSION)。页面、字体和平台数据按同一版本来源维护。
+当前版本是 [v0.0.3](VERSION)。页面、字体和平台数据按同一版本来源维护。
 
 扫描图、转写标注和字体的公开再分发条件尚未完成核验，仓库记录为 unverified。使用前请核对来源和许可条件。该状态不构成内容可以自由再分发的声明。
 
