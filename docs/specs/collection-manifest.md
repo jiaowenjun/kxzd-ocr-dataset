@@ -138,14 +138,14 @@ labels/coverage.json 说明没有对应单页 JSON 的页目状态和原因，�
 }
 ~~~
 
-status 只能是 pending 或 unannotated。pending 表示已有待处理内容或待复核问题；unannotated 表示当前没有正式单页 JSON，不推断原纸面为空白。reason 必须说明当前证据和缺少的工作。页码只能出现一次，且必须在同一分集 manifest.json 中。
+status 只能是 pending、unannotated 或 blank。pending 表示已有待处理内容或待复核问题；unannotated 表示当前没有正式单页 JSON，且原纸面是否空白尚未确认；blank 表示没有正式单页 JSON，且纸面已经人工确认为空白。reason 必须说明当前证据和缺少的工作。页码只能出现一次，且必须在同一分集 manifest.json 中。
 
 清单中的每个页必须满足以下之一：
 
 - 有且仅有一份正式单页 JSON；
 - 在 coverage 中有且仅有一条未标注状态及其原因。
 
-初次迁移需把旧 labels/coverage.json 的空白页、待处理页和历史卷首页记录逐项核对到新分集。旧记录中的“空白”不代表纸面已逐页确认空白，应映射为 unannotated 并保留核验限制。若卷首页已存在正式 JSON，使用该 JSON，不把同页再次记为缺标状态。
+初次迁移需把旧 labels/coverage.json 的空白页、待处理页和历史卷首页记录逐项核对到新分集。旧记录中的“空白”不代表纸面已逐页确认空白，应映射为 unannotated 并保留核验限制。完成逐页人工核验后，才可将对应记录更新为 blank，并在 reason 中保留确认依据。若卷首页已存在正式 JSON，使用该 JSON，不把同页再次记为缺标状态。
 
 ## 分集打包
 

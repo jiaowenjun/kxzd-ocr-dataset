@@ -80,6 +80,7 @@ glyphs 保存页面中的字形记录。每条记录包含字符、字形类别�
 - human_verified 表示对应的人工核验已经完成
 - pending 表示该页等待处理
 - unannotated 表示该页尚无正式单页标注
+- blank 表示该页尚无正式单页标注，且纸面已经人工确认为空白
 
 pending 和 unannotated 不表示扫描页为空白。训练或评估时请根据自己的质量要求筛选状态。
 

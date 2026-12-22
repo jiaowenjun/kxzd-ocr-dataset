@@ -62,7 +62,7 @@ ModelScope 的数据集介绍按分集提供原图和标注的直达链接，优
 | `text` | 原样复制单页标注的 `transcription`，保留空白、换行和异体字。无标注时为空。 |
 | `transcription_status`、`layout_status` | 有标注时保留转写和版面几何状态。无标注时转写状态取自覆盖记录，版面状态为空。 |
 
-`first` 表示初次转写，`machine_proposal` 表示机器候选。标注文件存在与人工核验完成是两个不同的状态。`unannotated`、`pending` 都不能作为纸面空白的依据。完整框线、文字位置、阅读顺序及人工核验状态以单页 JSON 为准，叠加显示交由查看器。
+`first` 表示初次转写，`machine_proposal` 表示机器候选。标注文件存在与人工核验完成是两个不同的状态。`unannotated`、`pending` 都不能作为纸面空白的依据。`blank` 表示纸面已经人工确认为空白，但仍没有正式单页 JSON。完整框线、文字位置、阅读顺序及人工核验状态以单页 JSON 为准，叠加显示交由查看器。
 
 ## 平台可用性差异
 

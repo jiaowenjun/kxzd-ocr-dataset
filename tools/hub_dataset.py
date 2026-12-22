@@ -98,7 +98,7 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "`large` 表示正文大字，`small` 表示正文小字，`circled` 表示带圈大字，`ligature` 表示合字或需要整体处理的字形。",
         "`frame_annotation`、`columns`、`regions`、`marks` 和 `reading_order` 描述版框、竖排列、大小字区域、书名标记和阅读顺序。",
         "`first` 表示初次转写，`machine_proposal` 表示机器版面候选，`human_derived` 表示人工整理的几何结果，`human_verified` 表示相应人工核验已经完成。",
-        "`pending` 和 `unannotated` 不表示扫描页为空白。", "",
+        "`pending` 和 `unannotated` 不表示扫描页为空白，`blank` 表示纸面已人工确认为空白。", "",
         "## 应用场景", "",
         "- **古籍 OCR**：使用原图、转写文本、字格位置和阅读顺序训练字符检测、文字识别和版面恢复模型。",
         "- **异体字研究**：利用传统字形、罕见字和 Unicode 扩展字符进行字形检索、相似度研究和识别评估。",
@@ -111,7 +111,7 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "`annotation_path` 相对于该图像目录，指向 `../labels/annotations/<page_id>.json`。",
         "标注 JSON 内部的 `image.path` 相对于分集根目录。完整几何、阅读顺序和核验状态以单页 JSON 为准。",
         "", "无标注的图片保留在预览中，`has_annotation` 为 false，`text` 和 `annotation_path` 为空。"
-        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，不能据此推断纸面空白。"
+        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，`blank` 记录已经人工确认为空白的页。"
         "`first` 表示初次转写，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
         "", "## 下载", "",
         'Hugging Face 可以使用 `hf download jiaowenjun/kxzd-ocr --repo-type dataset --include "data/子集/**" "fonts/**" --local-dir ./kxzd-ocr`。',

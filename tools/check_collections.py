@@ -72,7 +72,7 @@ def check_collection(root: Path, entry: dict, hash_images: bool) -> tuple[int, i
     coverage_numbers = [row.get("page") for row in coverage_rows]
     if coverage_numbers != sorted(set(coverage_numbers)):
         raise ValueError(f"{name}: coverage 页码重复或无序")
-    if any(row.get("status") not in {"pending", "unannotated"} for row in coverage_rows):
+    if any(row.get("status") not in {"pending", "unannotated", "blank"} for row in coverage_rows):
         raise ValueError(f"{name}: coverage status 无效")
     page_set = set(numbers)
     coverage_set = set(coverage_numbers)
