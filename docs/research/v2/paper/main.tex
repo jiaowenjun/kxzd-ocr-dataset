@@ -1,0 +1,221 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,top=0.9in,bottom=0.96in]{geometry}
+\usepackage{booktabs,graphicx,xcolor,amsmath,array}
+\definecolor{link}{RGB}{0,82,95}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Jiao Wenjun},pdftitle={KXZD: A Dataset for Joint Layout and Text Recognition to Reconstruct the Wuyingdian Kangxi Dictionary}]{hyperref}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\newcommand{\kx}{\textsc{Kxzd}}
+\newcommand{\captext}[1]{\caption{\small #1}}
+\newcommand{\source}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\raggedbottom
+\setlength{\parskip}{1.5pt}
+\newcommand{\panel}[3]{\begin{figure}[ht]\centering\includegraphics[width=#1\linewidth]{figures/#2.png}\captext{#3}\label{fig:#2}\end{figure}}
+\title{\vspace{-3.3em}\Large\bfseries KXZD: A Dataset for Joint Layout and Text Recognition\\[3pt]to Reconstruct the Wuyingdian \emph{Kangxi Dictionary}}
+\author{Jiao Wenjun\\[-1pt]\small Independent Researcher\quad\href{mailto:jwjzczy@163.com}{\texttt{jwjzczy@163.com}}}
+\date{\vspace{-1.9em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A reader checking a quotation in a historical dictionary needs to see where its title ends and the quoted text begins. Even a perfect transcription can erase that distinction. We introduce \kx{}, a dataset for learning to recover the text and layout of a printed half-leaf together. Across 6,772 scans of the Wuyingdian \emph{Kangxi Dictionary}, it separates the body from the fold and locates large and small type within columns. It links 2,245,352 body glyphs in reading order to image coordinates, typesetting cells, circles and title frames. Fold text is recorded separately where available. We test which of these links a recognizer should preserve. Given correct text, order and title membership, joining consecutive marked glyphs recovers all title spans on only 12.58\% of title-bearing pages. Retaining the open ends of frame fragments recovers every recorded span. On a held-out volume with supplied small-type cells and text, adding scan features to local text context improves title membership F1 from 93.70 to 95.11. These results distinguish recognizing a mark from recovering its extent. Two editorial examples show how a reconstructed span leads back to the printed evidence.
+\end{abstract}
+
+\section{Introduction}
+On scan 312, four consecutive characters in small type name two dictionaries, \emph{Tangyun} and \emph{Yunhui}. The last character of the first name and the first character of the second are identical. Only a thin transverse rule divides the two printed frames. Further along the same page, a reference to the biographies of scholars in the \emph{Shiji} occupies two distant pieces of a single frame (Figure~\ref{fig:titles}). The first reading requires a break where the text is continuous. The second requires continuity where the page breaks the line.
+
+\panel{.98}{titles}{Opposite grouping decisions on one half-leaf. The original details are shown vertically. The horizontal settings show zero-based glyph indices and page-local group identifiers. The rule between 14 and 15 closes one title. The open ends after 95 and before 96 continue another.}
+
+A mistaken boundary changes which words a reader attributes to a named source. A plain transcription can also hide whether a reading was printed in the witness or introduced by an editor. The research question is therefore practical. What must a recognizer return so that a reader can move from searchable text to a faithful setting of a passage and back to its specific location in the scan?
+
+\clearpage
+\section{What joint recognition must preserve}
+We use \emph{one-to-one reconstruction} to mean that each recorded occurrence has an address on the source image and a corresponding place in an editable setting. A reconstruction must distinguish text inside the inner rule from text along the fold, preserve the hierarchy of large and small type, retain blank positions and reading order, and reproduce which occurrences share a mark. The target concerns textual and typographic structure. Paper texture, wear, exact stroke contours and the identity of a particular carving remain properties of the image.
+
+\subsection{Earlier solutions and the remaining gap}
+Digital libraries already support searching and reading historical texts~\cite{ctp}. The TEI Guidelines allow a transcription to point to a facsimile zone and to describe a non-standard sign~\cite{tei}. PAGE XML can express regions, reading order, lines, glyphs and styles~\cite{page}. These facilities make an image-linked edition possible. Training a recognizer also requires examples of which relations hold at each occurrence.
+
+\begin{table}[ht]
+\centering\small
+\captext{Documented units of supervision or evaluation. The last column identifies a further decision required for this edition. It makes no claim about what a model could learn with additional labels.}
+\label{tab:landscape}\medskip
+\begin{tabular}{@{}p{.245\linewidth}p{.345\linewidth}p{.34\linewidth}@{}}
+\toprule
+Resource & Documented target & Decision for reconstruction\\ \midrule
+MTHv2~\cite{joint},\newline M5HisDoc~\cite{m5} & Lines, characters and order & Which glyphs share a printed frame?\\[3pt]
+SCUT-CAB~\cite{cab} & Page box, fold strip, foliation, interlinear notes & Which string belongs to the fold on this scan?\\[3pt]
+CHI-KNOW-PO~\cite{imperial} & Typed lines, commentary and order in imperial editions & Where does an inline title continue in another column?\\[3pt]
+HisDoc1B~\cite{his} & Book context, positions, order and punctuation & Which marks have visible rules at these cells?\\[3pt]
+MegaHan97K~\cite{mega} & Character classes, including Kangxi material & How many codes occupy one marked cell here?\\[3pt]
+AncientDoc~\cite{ancient},\newline EvaHan~\cite{eva} & Page OCR, understanding or region detection & Can the same occurrence be reset and located?\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Existing systems already combine recognition and layout. Bizais-Lillig et al.~\cite{imperial} handle main text, commentary and order on woodblock pages. HisDoc-OCR inserts delimiters for columns, blocks and double-column notes~\cite{cao}. TongGuOCR encodes relative movement between lines~\cite{tong}. These signals help a reader follow the page. A line transition alone cannot specify whether an enclosing rule continues.
+
+The choice of evaluation unit matters even for order. Bizais-Lillig et al.~\cite{imperial} report 97.81\% accuracy by line and 93\% when one misplaced line invalidates the whole page. We apply the same distinction to individual titles and complete sets of titles.
+
+A character error rate and a region detection score can both be perfect for two outputs that disagree only on the link between title fragments. EvaHan evaluates text and regions in separate tasks~\cite{eva}, and joint adaptation can improve one while hurting another~\cite{multi}. We therefore study the relation itself. Our contributions are aligned training targets on a single edition, a controlled test of the information required to restore title boundaries, and an image experiment isolating the visual evidence for title membership.
+
+\clearpage
+\section{The half-leaf as a training example}
+\subsection{Why this edition?}
+The Wuyingdian edition repeatedly juxtaposes large head forms, smaller explanations, enclosed source names and circled large signs. Its dictionary structure brings uncommon forms into the same setting as recurring citations. In 6,419 half-leaves (94.79\%), both sizes occur together. The original JPEGs have median width 1,875 and median height 3,275 pixels. Median cell widths of 191.2 and 95.7 pixels leave fine framing rules visible in the examples, although ink loss, cropping and show-through vary across the book. This combination lets us study character diversity while holding many typographic conventions fixed.
+
+\panel{.99}{sheet}{Scan 362. The outer margins are cropped. In B, purple marks the fold strip and green marks the inner body frame and main columns. Blue shows type regions on the right and individual cells on the left. Red identifies title rules and circles. C resets the body from logical cells and marks. The fold has its own text field. C illustrates the supplied labels, without predicting them from A.}
+
+\subsection{What a model should return}
+For a half-leaf image $I$, let $B$ denote the inner body box and $F$ the strip at the fold (\emph{banxin}), which can contain a section name and folio number. The body has an ordered sequence of glyph occurrences $g_1,\ldots,g_m$. Each occurrence points to a main column, a type region and a cell. A cell carries both a rectangle in original pixels and a position on a nominal $16\times24$ grid of small-type units. Explicit blanks carry positions without text. The target strings are
+\[
+ T_B=t(g_1)\cdots t(g_m),\qquad T_F\in\{\text{recorded fold string},\ \text{missing}\}.
+\]
+A title relates a set of consecutive occurrences to one or more visible fragments. A circle refers to a single large occurrence. The two strings stay separate even when their text overlaps. On scan 362, the fold records the upper part of the \emph{Zi} volume, the radical, a stroke range and folio 26. Inserting it into the explanation would corrupt the body reading.
+
+\clearpage
+\subsection{Coverage and interpretation}
+The public v0.0.1 release~\cite{release} covers 6,772 records in the scan-number range 312--7,738. It excludes 655 records with only a page marker. Such a marker makes no statement about physical blankness. A scan ID identifies one half-leaf and differs from the printed folio number. All counts below concern this release.
+
+\begin{table}[ht]
+\centering\small
+\captext{Training targets. The page column counts half-leaves carrying at least one instance. The two entries in a paired row follow the order of the labels.}
+\label{tab:inventory}\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}\toprule
+Layer & Instance & Count & Pages\\\midrule
+Page & Inner body / fold strip boxes & 6,772 / 6,772 & 6,772 / 6,772\\
+Columns & Main columns / small runs & 53,333 / 186,585 & 6,772 / 6,669\\
+Cells & Large / small occurrences & 57,667 / 2,187,685 & 6,522 / 6,669\\
+ & Explicit blanks & 53,653 & 6,643\\
+Marks & Circled large occurrences & 5,348 & 2,251\\
+ & Framed small occurrences & 558,461 & 6,663\\
+ & Title groups / fragments & 219,032 / 238,049 & 6,663 / 6,663\\
+Text & Ordered body / fold strings & 6,772 / 3,452 & 6,772 / 3,452\\
+\bottomrule\end{tabular*}
+\end{table}
+
+A main column is a large-type-width container. It may alternate between full-width signs and paired runs of smaller text. There are 57,667 single large-type regions. Consecutive large signs can be read within their parent column, but the records do not supply a separate box for every maximal large-type line. At the individual level, a box denotes the space allotted to a glyph. A thin stroke need not fill that space.
+
+\panel{.95}{cells}{Original details and schematic settings. The circled numeral for twenty-one is one occurrence with three code points. The honorific on scan 3466 extends above the normal grid. Neither code-point count nor a fixed grid boundary suffices to place every sign.}
+
+The 2,245,352 occupied cells yield 2,247,098 body code points, with 1,526 cells containing multiple code points. Concatenation in the recorded order agrees with every stored body string. The 48,958 distinct code points include 25,836 above the Basic Multilingual Plane. Against Unicode 17.0's \texttt{Unified\_Ideograph} property~\cite{ucd}, the body contains 48,653 of 101,996 characters (47.70\%). Coverage is 17,220/20,992 in the basic block, 5,712/6,592 in Extension A and 25,655/42,720 in B. It is sparse in later extensions. The 189 private-use codes occur 234 times. Each requires a local interpretation~\cite{pua}.
+
+Only 1,146 half-leaves combine a recorded fold string with both sizes, circles and title frames. Limiting joint training to these pages would discard many valid targets and overrepresent pages with marked large signs. An alternative is to retain every page and apply each loss only where its target is available.
+
+
+\clearpage
+\section{Which information restores a title?}
+\subsection{A controlled comparison at fixed transcription}
+Suppose a recognizer returns every body glyph in the correct order and even identifies every glyph inside a title. Can a reader reconstruct the original title spans? We hold those labels fixed and vary which relationships survive in the output. Every condition has zero body character error.
+
+A reference title is one page-local overlay group. We represent it by the half-open interval $[i,j)$ of its glyph indices. We checked that each group's fragments jointly cover a contiguous interval without overlap. The unit is an occurrence of a printed enclosure. Repeated references to a work count separately, and the task requires no bibliographic normalization.
+
+\paragraph{Three output representations.}
+With \emph{membership} alone, take maximal consecutive runs of marked glyphs. With \emph{fragments}, count each visible piece as a title. With \emph{open ends}, keep the fragments in reading order and join consecutive intervals only when the first is open at the bottom and the next is open at the top. The third representation omits the reference group identifiers. On scan 312, the first rule incorrectly produces $[13,17)$, while the second produces two partial titles at $[93,96)$ and $[96,98)$.
+
+For predicted and reference sets $P$ and $G$ of (page, start, end) triples, we compute
+\[ F_1=\frac{2|P\cap G|}{|P|+|G|}. \]
+Page exactness requires equality of the complete span sets on a half-leaf. We exclude the 109 pages without title groups from that denominator.
+
+\begin{table}[ht]\centering\small
+\captext{Exact recovery at fixed text, order and title membership. The last row checks consistency of recorded open ends with group identifiers. No system predicts the open ends in this experiment.}
+\label{tab:spans}\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Retained information & Predicted & Matched & F1 (\%) & Exact pages & Rate (\%)\\\midrule
+Membership & 195,050 & 178,463 & 86.20 & 838 & 12.58\\
+Fragments & 238,049 & 200,315 & 87.65 & 460 & 6.90\\
+Fragments and open ends & 219,032 & 219,032 & 100.00 & 6,663 & 100.00\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\subsection{Why the two simpler outputs fail differently}
+The membership rule erases 23,982 boundaries between adjacent titles. Each erased boundary reduces the predicted count by one, but can invalidate both neighboring spans. The fragment rule splits 18,717 titles into multiple predictions. Of these, 5,682 cross a main-column boundary. The others break within a main column, so detecting a change of main column cannot resolve the problem.
+
+The fragment rule scores higher per span yet leaves fewer whole pages intact. A single break invalidates a page, and fragmented titles occur on 6,203 half-leaves. This reversal matters for an editor deciding whether to trust a complete reconstructed page.
+
+The last row suggests a compact training target. A recognizer may predict continuation at fragment ends and be evaluated on the resulting spans, without learning arbitrary page-local identifiers. Explicit span delimiters could retain the same information. The comparison establishes sufficiency for these records, without placing an upper bound on what a contextual reader could infer.
+
+\clearpage
+\section{Does the scan add evidence beyond the words?}
+The preceding comparison assumes title membership is known. A dictionary reuses source names so often that text alone might predict membership accurately. We test this alternative directly. Among 31,227 distinct small-type glyph strings, 3,131 occur both inside and outside a frame. Even the character meaning \emph{rhyme} occurs 98,523 times inside and 1,847 times outside. Local context is a stronger comparator than an isolated character.
+
+\subsection{Conditional recognition task}
+Given the supplied small-type cells in reading order, predict for each occurrence whether a title frame includes it. Text conditions have access to the recorded reading. Image conditions use the original JPEGs. All conditions share the same cells. No title box or group identifier enters the inputs.
+
+We split by source volume, with 5,370 half-leaves in volumes 1--10 for training, 602 in volume 11 for development and 473 in volume 12 for testing. The 327 appendix pages are outside this experiment. Image hashes do not overlap across splits. We sample at most 64 small cells uniformly without replacement per training half-leaf, giving 339,711 examples. We score all 201,744 development and 151,484 test cells, of which 37,023 test cells are positive.
+
+The image features summarize vertical ink density across a cell and its immediate margins. The text baseline uses the empirical log odds of a title for the observed character. A contextual model uses four log odds, for the character, each adjacent bigram, and the centered trigram in the small-type sequence. Counts are cross-fitted by page for training. We use regularized logistic regression and a fixed probability threshold of 0.5. Appendix~\ref{app:details} gives the settings.
+
+\begin{table}[ht]\centering\small
+\captext{Title membership in small type, in percent. Each row uses identical test locations. The positive class denotes a framed occurrence. F1 is pooled over cells.}
+\label{tab:probe}\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Input & Dev F1 & Test precision & Test recall & Test F1\\ \midrule
+Scan profile & 71.90 & 76.53 & 65.81 & 70.76\\
+Character & 81.16 & 86.77 & 80.08 & 83.29\\
+Character and scan & 89.87 & 91.79 & 89.79 & 90.78\\
+Local text context & 92.80 & 96.02 & 91.49 & 93.70\\
+Local context and scan & 94.60 & 95.78 & 94.46 & \textbf{95.11}\\
+\bottomrule\end{tabular*}
+\end{table}
+
+\subsection{What the gain means}
+Adding image evidence to a single character gains 7.49 F1 points. With context, the gain narrows to 1.41 points (paired page bootstrap, 95\% interval 1.18--1.65). Misses fall from 3,151 to 2,052, while false positives rise from 1,403 to 1,541. The principal benefit is finding overlooked members. Context alone outperforms the combination of a single character and image features. A comparison confined to character lookup would therefore overstate the advantage over a reader with local context. This experiment measures an additional signal given recorded text and supplied locations.
+
+\clearpage
+\section{From a digital reading back to the woodblock}
+A searchable dictionary and a transcription of a particular printing can reasonably give different readings. Their relationship becomes testable when the image, local glyph and editorial statement can be inspected together. We compare two entries in the online \emph{Kangxi Zidian}~\cite{entries} with the corresponding Wuyingdian half-leaves.
+
+\panel{.99}{cases}{Two checks against the scan. A pairs the printed form with the local rendering of U+E701. In B the original vertical cells are placed horizontally in reading order above a reset line. The framed source name ends at 73. The cited words occupy 74--81. The horizontal spacing is for comparison.}
+
+\paragraph{A sign described in words.}
+The entry for U+4E51 gives a component description in angle brackets after its reference to the \emph{Zhengzitong}. A search for the characters within those brackets would treat a description as several printed signs. Scan 349, column 2, glyph 48 points to a single small cell, approximately $[1444,696,1540,789)$ in original pixels. A reader can inspect the shape even without the project's font. U+E701 identifies its local reading. Its use does not establish whether a standard encoding exists.
+
+\paragraph{An editorial replacement.}
+In the entry for \emph{shi} (U+4E8B), the website prints a six-character quotation beginning \emph{liu fu} and explicitly explains the change in its textual note. The note quotes the earlier eight-character reading beginning \emph{san shi}. Scan 362, column 2, indices 70--81, places the four-character source label before exactly those eight characters. The image supports the note's account of this witness. It leaves open which wording an editor should prefer. A digital edition can keep the printed string at the source address and attach the alternative reading to that span.
+
+\section{Scope and conclusion}
+The transcription has first-pass status. Cell geometry is provisional and describes occupancy. Fold strips remain unreviewed. Only 3,452 carry strings, all on left-strip records. Missing strings must be masked in recognition training. Eleven circle records lack a separate mark box, although all have target cells. The results measure agreement with the release. Independent image-based verification is needed to estimate transcription and localization accuracy.
+
+The value of this edition as a training resource lies in the links between its layers. The same text can support incompatible title counts, and a region detector can find every piece while losing a page's grouping. A reconstruction benchmark should therefore score body and fold text separately, check locations and order, and test whether the recovered marks refer to the correct occurrences. The current results cover one edition and one predicted formatting task. Generalization to other books and end-to-end recovery of all layers remain open.
+
+\clearpage
+\appendix
+\section{Evaluation and data access}\label{app:details}
+\small
+\subsection{How to evaluate the joint output}
+For future image-only evaluations, match regions one-to-one by class and overlap in scan coordinates. Report precision and recall at stated IoU thresholds for body, fold, main columns, small runs and both cell sizes. A large-type region corresponds to one occurrence, so counting it again as an independent large line would inflate the localization score.
+
+With reference links, report body and fold character error separately. For a predicted sequence, align occurrences by cell matching before measuring how many ordered neighboring pairs survive. Require both endpoints for a correct title span, and report the proportion of pages with all spans correct. Score circles by their linked large cells. A useful strict page criterion requires the right string at every matched grid address, equal blank positions and the same mark groups. Report the denominator for each test, since absent fold labels cannot certify complete recovery.
+
+\paragraph{Reading order as a separate target.}
+As a diagnostic, sort the supplied glyphs by main column, then by grid center from right to left and by top edge from top to bottom. This reads each vertical lane in full. It recovers all 353 single-size pages. On mixed pages it preserves 1,986,832 of 2,148,679 directed neighboring pairs (92.47\%) but no complete order in 6,419 attempts. A large sign can interrupt two narrow lanes. The test shows why reading order needs its own evaluation even with correct cells.
+
+\subsection{Evaluation partitions and probe settings}
+\begin{table}[ht]\centering\small
+\captext{Source volumes before small-cell sampling. The final column counts pages with both sizes, a circle, a title and a recorded fold string. The appendix of the dictionary contributes only to the full-release analyses.}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Volume group & Pages & Small cells & Title groups & Fold strings & All present\\\midrule
+1--10 (train) & 5,370 & 1,784,285 & 176,482 & 2,736 & 924\\
+11 (development) & 602 & 201,744 & 20,414 & 307 & 106\\
+12 (test) & 473 & 151,484 & 15,292 & 245 & 116\\
+13 (appendix) & 327 & 50,172 & 6,844 & 164 & 0\\
+\bottomrule\end{tabular*}
+\end{table}
+\small
+The image probe uses half-resolution grayscale decoding of the original JPEGs. At 69 horizontal offsets from $-0.18$ to $1.18$ cell widths, we average darkness at 41 heights spanning 8--92\% of the cell. Five more features summarize maxima at the two edges, their minimum and maximum and the strongest paired response. Image features are standardized on the training sample. Sampling uses NumPy's default generator with seed $1729+$ scan number.
+
+Character log odds use a half-count per outcome and the training prevalence for unseen characters. The character--image model adds the character log odds as a fixed offset. Context uses separate counts for each of the four strings, half-count smoothing, boundary symbols and zero log odds for unseen strings. Each training page uses counts from the other four folds defined by page number modulo five. Evaluation uses all training counts. The loss is summed binary negative log likelihood plus half the squared coefficient norm, excluding the intercept. A positive logit predicts membership. We resample the 467 test pages with small type in pairs across conditions 2,000 times (seed 2026) and take percentile intervals for pooled F1 differences.
+
+The \href{https://huggingface.co/datasets/jiaowenjun/kxzd/tree/f83e183c8ee1360be79618ed5f54e80218adfb8c}{fixed high-resolution release} supplies images and JSON. The \href{https://github.com/jiaowenjun/kxzd-dataset/releases/tag/v0.0.1}{companion release} supplies previews and fonts. Pixel boxes start at the upper left and exclude right and bottom bounds. The split is study-specific.
+\clearpage
+\normalsize
+\input{references}
+\end{document}

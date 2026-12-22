@@ -1,0 +1,137 @@
+% 中文阅读版，使用 XeLaTeX 或 Tectonic 编译。英文稿为投稿主稿。
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=25mm,right=25mm,top=23mm,bottom=23mm,headheight=15pt,headsep=13pt]{geometry}
+\usepackage{xeCJK,booktabs,graphicx,xcolor,amsmath,array}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont[BoldFont={Songti SC Bold}]{Songti SC}}{\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
+\IfFontExistsTF{Heiti SC Light}{\setCJKsansfont[BoldFont={Heiti SC Medium}]{Heiti SC Light}}{\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}}
+\definecolor{ink}{RGB}{25,51,69}
+\definecolor{link}{RGB}{0,93,91}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Jiao Wenjun},pdftitle={从读出正文到复原原页：古籍版式与文字联合识别研究综述}]{hyperref}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\baselinestretch}{1.30}
+\renewcommand{\arraystretch}{1.06}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\intextsep}{10pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{1pt}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\topic}[1]{\par\noindent{\sffamily\bfseries\color{link}#1}\quad}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.2ex plus -.2ex}{1.1ex}{\Large\sffamily\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.8ex plus -.2ex}{.7ex}{\large\sffamily\bfseries\color{ink}}}
+\renewcommand{\@makecaption}[2]{\vskip 4pt\begingroup\small\noindent{\sffamily\bfseries\color{link}#1}\hspace{0.8em}#2\par\endgroup}
+\def\ps@reading{
+ \def\@oddhead{\vbox{\hbox to\textwidth{\small\sffamily\color{ink} 古籍版式与文字联合识别\hfil 文献综述\quad 2026.12}\vskip 3pt\color{link}\hrule height .45pt}}
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\hfil\small\thepage\hfil}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{reading}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\sffamily\color{link}专题文献综述\qquad 2020--2026}\\[12pt]
+{\fontsize{22}{26}\selectfont\bfseries\color{ink}从读出正文到复原原页}\\[7pt]
+{\Large\sffamily 古籍版式与文字联合识别的数据、模型与评测}\\[12pt]
+Jiao Wenjun\qquad 独立研究者\qquad 2026 年 12 月
+\end{center}
+\section*{摘要}
+当正文、行序和每个字符的位置都正确时，一张古籍半叶还有什么可能复原错？本综述从校勘时必须返回原刻这一需求出发，比较中文古籍数据集、阅读顺序模型、版面感知识别与数字版本规范。已有工作能共同处理多种目标，尤其在双行夹注、正文顺序和版心分类上已有直接先例。较少被同时监督和评价的是同一个字在原图中的位置、重排时占用的字格、所属的行内标记，以及这些标记跨行时的延续关系。以武英殿本《康熙字典》为例，本文区分识别文字、恢复书名范围和核对原刻三种任务，并说明它们各自需要什么证据。
+
+\section{为什么以复原原页衡量识别结果}
+一份可检索的转写让研究者迅速找到“事”字的释文。若要判断其中一处《書·大禹謨》引文何以有两种读法，研究者还需要知道所查版本、书名框止处、引文对应的几个字格。词典网站可以在正文中采用改文，再在考证中保存原读。两处文字各有用途。一旦将它们混入同一串正文，就很难复核哪几个字实际印在底本上。
+
+数字文献学已有成熟的处理方向。Sturgeon 介绍的中国哲学书电子化计划将转写、检索和阅读结合起来\cite{ctp}。TEI 可用版面区域与原图建立链接，还可为特殊字形单列描述\cite{tei}。PAGE XML 提供区域、文字行、字形、读序和样式等结构\cite{page}。据此可以先问数据格式能够表达什么，再看语料给出了什么，最后查明模型会因哪些错误被扣分。前一个问题得到肯定答案，并不保证后两个已经解决。
+
+\begin{figure}[ht]\centering\includegraphics[width=.94\linewidth]{../paper-zh/figures/titles.png}
+\caption{一个分界与一次延续。武英殿本第 312 页\cite{release}中，“唐韻”“韻會”相邻却分属两框，“史記儒林傳”跨行却同属一框。纯文字和可见矩形的数量分别遗漏一种关系。}
+\end{figure}
+
+\topic{选文范围}
+截至 2026 年 12 月 19 日，以中文雕版古籍为中心，检索 OpenAlex、Crossref，回查出版社、ACL Anthology、NeurIPS 论文及作者数据说明。主要纳入 2020 至 2026 年直接涉及字位、行序、版面、整页文字或字种覆盖的研究，并引入原始文献编码规范。下文按监督单位对读，属于问题导向的叙述性综述。文献未报告的字段只记为缺乏证据。
+
+\clearpage
+\section{数据集的分野在监督单位}
+\subsection{从检测字符到恢复一条阅读路径}
+Ma 等已将版面分析、字符检测和识别放入同一研究问题\cite{joint}。MTHv2 因而是检验“现有数据不能联合识别”这一说法的直接反例。M5HisDoc 将行与单字两级标注、转写和读序扩展到多种文献与图像质量条件\cite{m5}。比较两者，主要增长是版式多样性与退化条件，并非简单增加同版页数。M5HisDoc 的 8,000 张图含 4,000 张退化对应图，原图中还选取了 MTHv2 的 300 张和 SCUT-CAB 的 700 张。跨库测试若不按底图去重，可能高估泛化能力。
+
+\subsection{从页面区域到版本中的具体字位}
+SCUT-CAB 的四类物理元素已包括版心条和版框，27 类逻辑元素还含叶码和夹注。作者文档将读序范围限定于正文\cite{cab}。因此，单独提出“有版心框”难以成立为创新。更具体的问题是版心框内有哪些字，能否单独读出叶码，能否避免把它们插进正文。HisDoc1B 以书为单位组织数据，其 Data Records 给出按读序排列的单字框和文字等记录\cite{his}。书级组织支持跨页上下文，印本中的特定空位、框片段和字格关系则要另行核查。
+
+\begin{table}[ht]\small\centering
+\caption{重点资源各自回答的问题。册、页、退化副本、字种和任务样本有不同分母，不能直接排名。}\medskip
+\begin{tabular}{@{}p{.226\linewidth}p{.280\linewidth}p{.417\linewidth}@{}}
+\toprule
+研究 & 文献所报规模 & 与原页复原最相关的能力\\\midrule
+MTHv2\cite{joint,m5} & 3,199 图 & 字位、行与阅读路径\\[3pt]
+SCUT-CAB\cite{cab} & 4,000 页 & 区分版框、版心、正文等元素\\[3pt]
+M5HisDoc\cite{m5} & 4,000 原图及其退化图 & 跨版式的字、行、读序联合研究\\[3pt]
+CHI-KNOW-PO\cite{imperial} & 327 页、13,759 行 & 区分正文、注文和题名，面向数字版本\\[3pt]
+HisDoc1B\cite{his} & 40,281 部，逾三百万图 & 书级索引、字框、读序与标点\\[3pt]
+MegaHan97K\cite{mega} & 97,455 类 & 历史、手写、合成材料的单字识别\\[3pt]
+AncientDoc\cite{ancient} & 2,973 页 & 整页转写、翻译与问答\\[3pt]
+KXZD\cite{release} & 6,772 张同版半叶 & 核对原图字格、行内格式和跨行延续\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{最接近的工作来自内府刻本}
+Bizais-Lillig 等已经把刻本数字化、注文读序与 TEI 版本相联系。其表 2 区分正文、注文、题名及边栏信息\cite{imperial}。题名行与释文中引书的小框在尺度上有别。前者可由一行的类别表达，后者可能始于行中、换行后才结束，同一行还可紧邻两个不同书名。因此最有辨别力的比较是保留行类后，能否恢复某一处框内的完整字序范围。
+
+\clearpage
+\section{模型的输出与评测为什么会错开}
+\subsection{读序决定下一个字，框线决定是否继续同一标记}
+Ma 等于 2024 年直接利用原图的视觉线索判断读序\cite{order}，随后讨论以块为单位排序并串联块内文字\cite{block}。把版面压缩成阅读路径对 OCR 很有效。若给出一条从第五大字行末尾通向第六行开头的正确路径，下一行既可以续接前一行的书名，也可以开始另一个书名。读序提供先后关系，书名框提供范围关系。
+
+这也说明为什么页级评测值得保留。Bizais-Lillig 等以 412 行为分母，有 9 行排错，报告行级正确率 97.81\%。若任一行排错就将整页判错，正确率变为 93\%\cite{imperial}。这两种数字分别适合估计局部错误与整页复核工作量。对于跨行书名，逐个框片段命中并不保证整页所有书名都能正确重排。
+
+\subsection{版面感知能改善转写，输出仍取决于训练目标}
+HisDoc-OCR 用换行符区分列、用分隔符区分块、用括号表示双行夹注\cite{cao}。这类表示把空间信息写入序列，特别适合处理大字正文与小字夹注之间的切换。TongGuOCR 以局部识别块处理复杂版式，扩展罕见字词表，并用离散位移表示跨行转移\cite{tong}。这两项工作都反驳了“古籍模型只能输出无结构字符串”的概括。研究缺口应落在具体目标上：按所述输出，能否逐字指回扫描图，能否知道一条书名框在何处闭合？
+
+AncientDoc 将整页 OCR 与翻译、推理及语言变体问答相连\cite{ancient}。文字理解允许同义表达，而原页复原对位置、字形选择和格数敏感。正确理解“二十一”这个数，并不等于把它重排进原来带圈的一格。理解任务和复原任务对同一张图提出了不同要求。
+
+\subsection{多任务分数何时无法说明联合输出正确}
+EvaHan2026 的样例和评测细则清楚地区分了印本文字、版面与手写识别。版面任务的文本块、图像、书边和印章按区域匹配，转写任务则以字符错误等指标衡量\cite{eva}。Zhou 与 Shu 报告的同一适配实验中，版面 mAP 达 0.2802，印本 CER 却从 0.0618 升至 0.1100\cite{multi}。这是特定训练配置下的取舍，不能据此推断多任务学习必然有害。
+
+\topic{一项最小检验}
+固定两个系统的文字、所有框的几何和读序，只改动两个框片段之间是否相连。凡评分函数只读取字符串和独立检测框，分数必然相同。要测出这个差异，可以按页、起点、终点匹配书名范围，也可以直接评测片段延续关系。范围还原得分和整页全对率建议同时报告。
+
+\begin{table}[ht]\small\centering
+\caption{三组固定部分输出、只改变一项关系的检验。每一行都给出一个先前指标不敏感的反例。}\medskip
+\begin{tabular}{@{}p{.26\linewidth}p{.30\linewidth}p{.36\linewidth}@{}}
+\toprule
+保持正确 & 仍可发生的错误 & 可辨别的指标\\\midrule
+全部单字和字框 & 夹注被读到下一字头之后 & 有序相邻对、整页读序全对率\\[3pt]
+正文及书名框片段 & 跨行的同一框被拆成两组 & 完整范围 F1、整页分组全对率\\[3pt]
+正文及版心位置 & 叶码漏读或混入正文 & 分区转写错误率与有效样本数\\
+\bottomrule\end{tabular}
+\end{table}
+
+\clearpage
+\section{《康熙字典》适合检验什么}
+\subsection{字种丰富、格式反复、版次可定位}
+选择武英殿本的依据是三项条件同时存在。高清原图中小字格宽度的中位数约为 96 像素，足以查看图示中的细线。字典汇集大量罕见字形，释文又反复引用一批相同书名。6,419 张半叶兼有两种字号，既有同一字在框内外的多次出现，也有字号切换与跨行书名。版式相对稳定便于比较这些现象，但检验跨版迁移仍须其他印本。
+
+MegaHan97K 已明确展示《康熙字典》单字材料\cite{mega}。字种数、码位覆盖率和字头完备性应分别论证。按 Unicode 17.0 的统一表意文字属性\cite{ucd}，KXZD 正文覆盖基本区的 82.03\%、扩展 A 的 86.65\%、扩展 B 的 60.05\%，在全部 101,996 字中覆盖 47.70\%。私用区 189 种码位应附带本地映射和原图证据，不能直接视为 189 个 Unicode 未收字\cite{pua}。专用字体使重排可见，字头是否穷尽须另有独立字头清单。
+
+\begin{figure}[ht]\centering\includegraphics[width=.97\linewidth]{../paper-zh/figures/cases.png}
+\caption{两种不同的校核单位。左图要回到一个字形，右图要同时保留书名与其后引文的不同范围。原图来自公开版\cite{release}，所比较的网络文本见“乑”“事”条\cite{entries}。}
+\end{figure}
+
+\subsection{版本学上的用途可以逐例核验}
+《康熙字典網上版》“乑”条用“〈亻下从人人〉”描述一处字形，第 349 页第二行的第 48 号字格提供原刻图像。“事”条将引文校改为“六府三事允治”，又在考证中明示旧读。第 362 页序号 74 至 81 为“三事正德利用後生”。这里须分清描述与字形、改文与原刻。两个实例来自同一站点，不能据此推断其他电子文本存在相同问题，也不能当成网站错误率的样本。
+
+\subsection{适合本数据集的研究命题}
+现有研究已经提供从图像到文字、读序与区域的多种路径。值得检验的命题是，明确监督同一处文字的字格和格式关系，是否使模型的输出更适合复原与查证。KXZD 的对照表明，给定正文与框内字，直接连并只在 12.58\% 的含书名页上全部分组正确。加入框的开口方向可重建记录中的分组。进一步给定转写和小字格，加入原图使局部上下文模型的框内字 F1 提高 1.41 个百分点。这些是本文配套研究的结果，不能当成其他模型的性能上限。
+
+下一步的关键证据是独立复核的整页测试集、缺失版心文字的分项处理，以及跨版本的外部检验。这样才能区分模型读对文字、输出足以重排、重排忠实于底本这三个层次。
+
+\clearpage
+\renewcommand{\baselinestretch}{1.04}\small
+\input{sources}
+\end{document}

@@ -1,0 +1,267 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,top=0.9in,bottom=0.96in]{geometry}
+\usepackage{booktabs,graphicx,xcolor,amsmath,array}
+\definecolor{link}{RGB}{0,82,95}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Jiao Wenjun},pdftitle={KXZD: Linking Text, Type, and Page Layout in the Wuyingdian Kangxi Dictionary}]{hyperref}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\newcommand{\kx}{\textsc{Kxzd}}
+\newcommand{\captext}[1]{\caption{\small #1}}
+\newcommand{\source}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title{\vspace{-3.2em}\textbf{KXZD: Linking Text, Type, and Page Layout\\in the Wuyingdian \emph{Kangxi Dictionary}}}
+\author{Jiao Wenjun\\[2pt]\small Independent Researcher\\[-1pt]\small\href{mailto:jwjzczy@163.com}{\texttt{jwjzczy@163.com}}}
+\date{\vspace{-1.6em}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A printed dictionary can stack three characters in a single circled cell or split one citation across two columns. A correct text string leaves both decisions unresolved. We present \kx{} v0.0.1, a corpus of 6,772 pages from the Wuyingdian edition of the \emph{Kangxi Dictionary}. It links 2,245,352 glyph records to 2,299,005 occupied or explicitly blank cells, reading order, inline marks, scan coordinates and a typesetting grid. The first-pass transcriptions contain 48,958 distinct code points. Only 297 account for 65.11\% of occurrences. We audit these links and test two uses. Sorting by vertical lane preserves 92.77\% of adjacent pairs but reproduces only 5.21\% of complete page orders. Splitting lanes at full-width glyphs recovers every stored order given the logical grid. On 4,259 large-type crops from the original scans of a held-out section, matching against a specialized font raises top-1 agreement from 60.60\% to 87.56\% relative to Song templates over the same 47,004 candidates. Both miss all 413 circled examples. These diagnostics use supplied geometry and edition-derived resources. Most geometry is machine-proposed, and independent transcription accuracy remains unmeasured.
+\end{abstract}
+
+\section{Introduction}
+On page 312, the reader reaches three characters at the foot of a narrow lane and continues at the top of the next main column. An open rule links the two pieces of a citation to the biographies of scholars in the \emph{Shiji} (Figure~\ref{fig:title}). A text-only edition can preserve the five characters while losing the evidence that they form one marked sequence. Conversely, counting visible boxes as independent citations introduces an extra citation. Both outcomes matter when comparing witnesses or checking a transcription against a scan.
+
+\begin{figure}[h]
+\centering\includegraphics[width=.95\linewidth]{figures/title.png}
+\captext{Two pieces of one title on page 312. The red overlay follows the open ends of the box. A shared page-local identifier joins glyph indices 93--95 and 96--97. The right panel retypesets the sequence horizontally for inspection. All scan details in this paper come from the released previews~\cite{release}.}
+\label{fig:title}
+\end{figure}
+
+Historical Chinese OCR already has datasets for joint localization, transcription and ordering~\cite{joint,m5}, fine-grained layout~\cite{cab}, and book-scale analysis~\cite{his}. The specific problem here is how to retain a reader's route from a text span to an identifiable place on the printed page, including exceptional typography. A dictionary makes this problem particularly acute. Rare head forms interrupt streams of smaller glosses, and the large type also carries headings and counting signs. A size change affects the path through a column even when a recognizer can identify every character.
+
+We contribute a page representation that joins scan proposals to a logical grid and explicit blanks, a release-wide audit of character and font coverage, and reproducible diagnostics for reading order and font-based recognition. We ask how much structure a simple sorting rule loses, how many types are absent from earlier sections, and which forms benefit from a specialized typeface. The last question requires separating visually distinct uses of large type.
+
+\section{Related work}
+\paragraph{From boxes to reading paths.}
+The TKH and MTH collections supported recognition-guided detection of tightly packed characters~\cite{rgd}. MTHv2 extended the unit of analysis to include lines, characters and their order~\cite{joint}. SCUT-CAB distinguishes the physical frame and text regions from logical roles, with reading order focused on the body~\cite{cab}. M5HisDoc combines character and line annotations with order across styles and degradations~\cite{m5}. Its authors selected 300 images from MTHv2 and 700 from SCUT-CAB, then produced degraded counterparts for its 4,000 source images. Image counts alone consequently overstate the number of independent witnesses. CHDAC further illustrates the value of mixed sources, from genealogies to medical books~\cite{chdac}. Table~\ref{tab:related} gives the relevant units of comparison.
+
+\begin{table}[ht]
+\centering\small
+\captext{Selected resources and the unit each makes available. Counts for other resources follow their papers or author documentation. A class, a page and a task image have different denominators.}
+\label{tab:related}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Resource & Reported scale & Main comparison with \kx{}\\
+\midrule
+MTHv2~\cite{joint,his} & 3,199 images & Character and line order\\
+SCUT-CAB~\cite{cab} & 4,000 pages & 4 physical and 27 logical classes\\
+M5HisDoc~\cite{m5} & 4,000 original + 4,000 altered & Multi-style text and geometry\\
+HisDoc1B~\cite{his} & 3,163,330 images & Book links and punctuation\\
+MegaHan97K~\cite{mega} & 97,455 classes & Isolated character coverage\\
+AncientDoc~\cite{ancient} & 2,973 pages & Transcription and reasoning\\
+EvaHan2026~\cite{eva} & 5,200 images per task & Recognition and layout tracks\\
+\kx{} v0.0.1 & 6,772 pages & Cells, type, order and marks\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Scale and fidelity.}
+HisDoc1B links more than a billion character instances to books and uses a separate 100-image expert check to assess its semi-automatic pipeline~\cite{his}. MegaHan97K combines handwriting, historical and synthetic character samples. Its project page explicitly illustrates \emph{Kangxi Dictionary} material~\cite{mega}. The potential overlap makes source tracing important for any future cross-dataset evaluation. The contribution of \kx{} lies in keeping the locations and functions of printed forms within one edition. Digital libraries such as the Chinese Text Project provide a complementary model for scholarly access to premodern texts~\cite{ctp}.
+
+\paragraph{What a metric rewards.}
+EvaHan2026 separates printed OCR, layout and manuscript recognition, with strict and variant-aware scoring for transcription~\cite{eva}. AncientDoc connects OCR to translation and reasoning~\cite{ancient}. Chronicles-OCR and Ancient-Bench widen the range of scripts and media and make normalization policy part of the task~\cite{chron,ancientb}. For a dictionary, reducing a rare form to its common equivalent can erase the distinction a reader came to examine. We retain the original sequence and report exact code-point agreement. Image-based order prediction~\cite{order,block}, visual grounding in HisDoc-OCR~\cite{cao}, and displacement tokens in TongGuOCR~\cite{tong} address the inference problem. Here we first measure how much order can be recovered when the page structure is already known.
+
+\section{Corpus construction}
+\subsection{Selection and provenance}
+The project indexes 7,738 logical page numbers. The body release examines identifiers 312 through 7,738 inclusive, beginning with the opening radical of the first main section. It skips 655 records whose transcription contains only a page marker. They may include paper, framing, or material outside the transcription scope. The remaining 6,772 records include 35 separately exported title leaves, contents pages, short pages and supplementary material. The last included identifier is 7,731. We use the project's Wuyingdian attribution. Establishing the particular impression and its holding institution would require further bibliographical evidence.
+
+The preparation workflow matches page numbers from the online dictionary~\cite{dict} to the ordered right and left halves of a separate scan collection. It combines indexed entry materials with inspection of the page image to prepare editable drafts. Editors record changes in a line-oriented transcription format, \source{.gj}, which distinguishes large type, small runs, blanks, stacked strings and marks. The exporter parses this source into text and overlay records, flows them through the edition's grid, and associates the resulting objects with scan positions. Every released transcription carries the first-pass status. No double-keyed reference or estimate of inter-annotator agreement accompanies this version.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/page.png}
+\captext{Page 312, cropped to the body. The center shows projected small cells (teal), large cells (blue), explicit blanks (violet) and title fragments (red). The right panel was generated from grid coordinates and released fonts, with outlines fitted to their cells. It preserves the nested layout while regularizing shape and spacing.}
+\label{fig:page}
+\end{figure}
+
+\subsection{Two coordinate systems}
+A document names its source image, original dimensions, SHA-256 digest, and the transcription and layout inputs by their digests. Pixel boxes use half-open coordinates from the top left. The downloadable WebP preview is at most 830 pixels wide. For an original of size $(W,H)$ and preview $(w,h)$ the correct point transform is $(xw/W,yh/H)$. Independent factors account for rounding. We verified the dimensions and SHA-256 of all previews and checked that the original image metadata agree across the manifest and annotations. For our experiments we also use the original JPEGs (median width 1,875 and median height 3,275 pixels). We verify each against the manifest before use. A separate high-resolution release is planned.
+
+On 411 pages the frame polygon combines four human-verified edge polylines. Its corners take horizontal position from a vertical edge and vertical position from a horizontal edge. The polygon retains the four middle edge points. On 6,361 pages an algorithm supplies a frame box. The scan grid estimates the column and row positions used to project typeset cells. All cell geometry is tagged as proposed, including cells inside frames derived from human edges. A proposed cell defines the allotted space for a glyph. No tight ink boxes or verified semantic roles are present.
+
+The logical body has eight main columns of two small lanes each and 24 vertical units. A large cell spans $2\times2$ units. A centered small run may start at a half-unit horizontal offset. The renderer supports a raised cell above the grid, used once, on page 3466 (Figure~\ref{fig:examples}). Short pages need only the columns they use. The fold-side strip, or \emph{fish-tail column}, has a separate record. Its candidate region is unreviewed on all pages. Only 3,452 have a recorded strip transcription, which we exclude from body counts and order.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/examples.png}
+\captext{Four exceptions to a one-character, one-square model. Each pair shows a scan crop and a normalized rendering. Indices are zero-based within the page. Spans index code points in body text. Page 540 stacks the three characters for twenty-one under one circle. The raised honorific on page 3466 occupies rows $[-2,0)$.}
+\label{fig:examples}
+\end{figure}
+
+\subsection{Text, cells and marks}
+Let $C$ be the recorded cells and $G$ the glyph records on a page. The map $G\rightarrow C$ is one-to-one onto nonempty cells. Each $g$ has a nonempty string $s_g$, a size class and a span $[a_g,b_g)$ in body text. The stored order $\pi$ reconstructs the body by concatenating $s_{\pi(i)}$. The separate layout transcription preserves explicit spacing and column breaks. A blank cell has no glyph. An unoccupied portion of the page need not have an explicit blank. Thus neither a character count nor the nominal grid area predicts the cell count.
+
+A circle points to its glyph. A title fragment points to a list of glyphs and records which ends remain open. Treating the pair (page ID, source overlay ID) as a grouping key yields 219,032 page-local title groups from 238,049 fragments. Of these groups, 18,717 have multiple pieces and 5,682 cross main columns. A local key does not identify a work across pages. Editorial review is needed to link citations, nested titles or continuations across a page turn.
+
+\section{Release audit}
+We decoded every compressed annotation in manifest order. We checked unique page-local glyph and cell IDs, reciprocal links, permutations, contiguous spans, agreement between ordered glyph strings and body text, and the equivalence of the layout transcription after whitespace removal. We checked both coordinate systems against their permitted bounds, mark target membership and circle flags. All records pass these structural checks, including the raised exception. A consistent but erroneous transcription can pass every check.
+
+\begin{table}[ht]
+\centering\small
+\captext{Inventory of the released body. The two halves enumerate different layers. A mark does not lengthen the text, and a stacked glyph counts once on the left.}
+\label{tab:counts}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{\qquad}lr@{}}
+\toprule
+Layout object & Count & Text or mark & Count\\
+\midrule
+Main columns & 53,333 & Body code points & 2,247,098\\
+Small-type runs & 186,585 & Distinct code points & 48,958\\
+Small glyphs & 2,187,685 & Two-code-point glyphs & 1,306\\
+Large glyphs & 57,667 & Three-code-point glyphs & 220\\
+Explicit blanks & 53,653 & Circled glyphs & 5,348\\
+All cells & 2,299,005 & Title fragments & 238,049\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{A dictionary has two frequency distributions.}
+The body contains 2,245,352 glyphs. The excess of 1,746 code points follows exactly from $1,306+2(220)$. The more consequential difference concerns frequency. Singletons account for 37.11\% of types but only 0.81\% of tokens (Figure~\ref{fig:freq}). Among the 47,021 types appearing in large glyph strings, 44,609 occur just once in that size. A model can recognize nearly all frequent gloss characters and still fail to index the distinctive vocabulary of the dictionary.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.96\linewidth]{figures/frequency.pdf}
+\captext{Frequency by exact code point, before normalization. Both bar columns use a common 0--70\% scale. A type contributes once to the left distribution and its number of occurrences to the right.}
+\label{fig:freq}
+\end{figure}
+
+\paragraph{Code points and glyph coverage.}
+Planes 0, 2, 3 and 15 contain 23,122, 25,787, 25 and 24 distinct body code points respectively. Supplementary planes account for 52.77\% of types and 3.52\% of tokens. We count 189 private-use types in 234 positions, including 165 types in the Basic Multilingual Plane. Private-use assignments depend on a shared convention~\cite{pua}. An assignment alone cannot establish whether the corresponding historical form has a standardized encoding. Our occurrence index links each assignment to its page, glyph ID and type size.
+
+The large typeface extends an existing Kangxi-style font with corrections and additional outlines. For the Wuyingdian small face the project traces selected scan instances into vector outlines, removing rule fragments where possible and reviewing ambiguous shapes. The Song family provides a second rendering. The figures use the specialized large face and Wuyingdian small type.
+
+We inspected the Unicode maps and nonempty TrueType outlines of all 40 released WOFF2 subsets. Each small-type family, Song and Wuyingdian, covers all 31,227 types used in small text. The specialized large face covers 47,007 of 47,021 types used in large text. Fourteen require fallback. Conversely, three compatibility characters in large text (U+FA9B, U+FACE and U+FAD3) lack an outline in the small families. The combined fonts cover the observed body inventory. This test establishes outline availability only. Individual designs may differ from particular impressions, and identical code points can suppress meaningful allography.
+
+\section{Experiments}
+\subsection{Recovering order from cell geometry}
+Given the occupied logical boxes and main column membership, can we determine the glyph order without the text, run labels or sequence indices? Within each main column, a \emph{row} baseline sorts by top coordinate, breaking ties from right to left. A \emph{lane} baseline sorts by decreasing horizontal center, breaking ties from top to bottom. Both visit main columns from right to left.
+
+Our third rule treats each full-width glyph as a boundary. For a cell with top coordinate $y$, let $D$ contain the top coordinates of the width-two glyphs in its main column. Assign the cell a band index
+\[
+ b(y)=|\{d\in D:d<y\}|+|\{d\in D:d\leq y\}|.
+\]
+The odd indices isolate the spanning glyphs. Within each even band, read by lane, restarting on the right after a spanning glyph. Sort keys are unique within each page. No tie is resolved by a source sequence index.
+
+For a reference permutation of $n$ glyph IDs, let $E$ be the set of its $n-1$ consecutive directed pairs. We measure pooled adjacency recall $\sum_p|E_p\cap\widehat E_p|/\sum_p|E_p|$ and the fraction of pages with the complete permutation correct. Because each candidate is also a permutation, pooled adjacency precision equals recall.
+
+\begin{table}[ht]
+\centering\small
+\captext{Order agreement on all 6,772 pages using logical cells. There are 2,238,580 reference transitions. The last column restricts exact agreement to the 6,419 mixed-size pages.}
+\label{tab:order}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Rule & Correct pairs & Pair recall & Exact pages & Exact mixed pages\\
+\midrule
+Row first & 173,408 & 7.75\% & 104 (1.54\%) & 0\\
+Lane first & 2,076,733 & 92.77\% & 353 (5.21\%) & 0\\
+Restart at full width & 2,238,580 & 100.00\% & 6,772 (100\%) & 6,419\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:order} illustrates why adjacency alone can be misleading. Moving a long, intact string changes few edges while moving many characters to the wrong position. The lane baseline reconstructs every single-size page and fails on every mixed-size page. Its pair recall falls to 65.68\% in the supplements, where large glyphs frequently interrupt glosses. Restarting at full width exactly inverts the stored arrangement. The grid and reference sequence share a source, so this is a consistency result for the representation. Recovering either the boundaries or the reading order directly from pixels remains a separate problem.
+
+\subsection{Testing the cost of an unseen inventory}
+The release assigns all pages to one development group. For this study we introduce a section split based on the numeric prefix of the source scan directory (Table~\ref{tab:split}). Fitting uses sections 01--10. Section 11 is reserved for development, section 12 (\emph{Hai}) for testing, and directory 13 for a second, supplementary distribution. We found no shared original image digest between partitions. This guards against exact duplicate scans across partitions. Material from the same edition shares typography and stock phrases.
+
+\begin{table}[ht]
+\centering\small
+\captext{Section split introduced here. Unseen types and tokens are absent from the combined training text across both sizes. A type may occur in several partitions.}
+\label{tab:split}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Partition & Section & Pages & Tokens & Types & Unseen types & Unseen tokens\\
+\midrule
+Train & 01--10 & 5,370 & 1,826,321 & 37,522 & --- & ---\\
+Development & 11 & 602 & 206,328 & 10,187 & 2,830 & 5,798\\
+Test & 12 & 473 & 156,142 & 9,007 & 2,895 & 6,582\\
+Supplement & 13 & 327 & 58,307 & 11,368 & 6,324 & 6,915\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We fit a deliberately simple classifier to single-code-point glyphs separately by size. In each proposed box we bilinearly sample the central 86\% of each dimension on a $16\times16$ grid. We subtract intensities from the crop mean and normalize the resulting vector to unit length. The predictor selects the most similar normalized training class mean by cosine similarity, breaking ties by increasing code point. A second baseline always predicts the most frequent training label for that size. A prediction is correct only if it matches the released scalar. Stacked strings are outside this task.
+
+Training supplies 27,155 small and 33,445 large labels from 1,784,285 and 39,468 crops respectively. On the original section 12 scans, small-type accuracy is 7.11\% (10,775/151,484), above the 5.04\% frequency baseline. Large-type accuracy is 8.78\% (374/4,260), above 4.79\%. The similar aggregate scores hide opposite limitations. The small-type vocabulary covers 97.37\% of queries, but the centroid identifies only 7.31\% of covered queries. In large type, vocabulary coverage falls to 13.97\% (595/4,260), of which 62.86\% are identified correctly. Even perfect classification within that inventory would miss most large forms. The calculation motivates examining the type resources already tied to the edition.
+
+\subsection{Font retrieval with fixed candidates}
+We now allow the recognizer to use the \emph{full release inventory}, including forms absent from the training sections. This is a transductive retrieval experiment. Candidate selection benefits from the complete transcription, and specialized outlines may share a source with the query images. We compare two template families while holding the candidate labels, features and queries fixed. The experiment measures the utility of these resources inside the edition. It cannot establish transfer to a new witness or independent zero-shot recognition.
+
+The intersection of the large face and the Song family contains 47,004 nonblank renderable types. We render each at 80 pixels, binarize by Otsu's method, crop to foreground bounds, resize to $32\times32$ and pad by two pixels per side. Original and preview crops use the same procedure after a 7\% inset on each edge and intensity inversion. We use an 800-dimensional histogram of oriented gradients~\cite{hog} with eight unsigned bins, $6\times6$ cells and $2\times2$-cell blocks at one-cell stride. The nearest unit-normalized template wins. One of 4,260 test queries falls outside the intersection. All 8,135 supplementary queries are retained.
+
+\begin{table}[ht]
+\centering\small
+\captext{Paired template retrieval on original single-code-point large cells. All rows use the same 47,004 labels. The difference is specialized minus Song top-1 agreement in percentage points. Intervals resample pages in pairs.}
+\label{tab:templates}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrl@{}}
+\toprule
+Queries & Count & Song & Specialized & Difference & 95\% interval\\
+\midrule
+Section 12 & 4,259 & 60.60\% & 87.56\% & 26.95 & [25.21, 28.64]\\
+\quad Uncircled & 3,846 & 67.11\% & 96.96\% & 29.85 & [28.04, 31.71]\\
+\quad Circled & 413 & 0.00\% & 0.00\% & 0.00 & ---\\
+Supplement & 8,135 & 54.49\% & 94.33\% & 39.84 & [38.30, 41.36]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On section 12 the specialized face wins 1,187 disagreements and Song wins 39 (Table~\ref{tab:templates}). The specialized face retrieves 3,729 correct labels, versus 2,581 for Song. Giving each of the 3,665 query types equal weight yields 97.24\% and 68.26\%, respectively. For each comparison we drew 10,000 paired bootstrap replicates of contributing pages with replacement, recomputed the pooled difference and took its 2.5th and 97.5th percentiles. The intervals describe variation across sampled pages within this edition. They omit uncertainty about the transcription and dependence between adjacent leaves.
+
+\paragraph{A concentrated failure.}
+All 413 circled test cells belong to just ten types. Both recognizers fail on all of them. These account for 77.92\% of the specialized face's 530 errors and explain the unusually large gap between type- and token-weighted scores. In a post-hoc test using the known circle flag, we retained only pixels in a centered disk of radius 0.40 in unit crop coordinates, setting the rest to background before binarization. This recovered 28/413 original-image matches (6.78\%) and 17/413 preview matches (4.12\%). Miscentering, scale and contact between the rule and the strokes remain plausible causes. The test does not isolate their individual effects. No circled single-code-point queries occur in the supplementary partition, which limits direct comparison of the two aggregate scores.
+
+\subsection{Does the public preview change the result?}
+We repeat both procedures with the released WebP images, including recomputing the training centroids. The public images were downsampled with bicubic interpolation and encoded at WebP quality 41. Each query retains its page, glyph index, label and underlying coordinate box across views. Each centroid comparison uses identical class inventories. Each template comparison holds the font bank fixed.
+
+\begin{table}[ht]
+\centering\small
+\captext{Top-1 agreement by image view. Differences are original minus preview in percentage points. Percentile intervals use 10,000 paired page resamples. Each row uses all eligible queries for that method, including circled forms.}
+\label{tab:views}
+\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrl@{}}
+\toprule
+Section & Method & Queries & Original & Preview & Diff. & 95\% interval\\
+\midrule
+12 & Small centroid & 151,484 & 7.11\% & 10.39\% & $-3.28$ & [$-3.44,-3.11$]\\
+12 & Large centroid & 4,260 & 8.78\% & 9.44\% & $-0.66$ & [$-1.03,-0.29$]\\
+12 & Song template & 4,259 & 60.60\% & 62.29\% & $-1.69$ & [$-2.58,-0.83$]\\
+12 & Large template & 4,259 & 87.56\% & 88.05\% & $-0.49$ & [$-0.81,-0.18$]\\
+13 & Small centroid & 50,172 & 6.17\% & 9.74\% & $-3.57$ & [$-3.83,-3.31$]\\
+13 & Large centroid & 8,135 & 6.27\% & 6.45\% & $-0.18$ & [$-0.42,0.05$]\\
+13 & Song template & 8,135 & 54.49\% & 56.59\% & $-2.10$ & [$-2.87,-1.33$]\\
+13 & Large template & 8,135 & 94.33\% & 95.57\% & $-1.24$ & [$-1.62,-0.88$]\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The specialized face remains ahead in both views (Table~\ref{tab:views}). On section 12 the preview yields 21 additional correct matches in aggregate with this face. The small centroid shows a larger shift. Directly sampling a fine, high-contrast original onto 16 points per axis may skip thin strokes, whereas preliminary downsampling mixes neighboring pixels. Resampling and compression change together, so this comparison cannot identify the cause or predict the effect on a learned recognizer. The original remains essential for checking ambiguous stroke detail.
+
+\section{Uses and limitations}
+The strongest supported use is to move between a transcription and the corresponding portion of a page. For instance, an editor can retrieve both pieces of the \emph{Shiji} citation, inspect how the rules open, and record a correction to the grouped span without changing the reading path. A second witness could then be aligned by text and compared at the level of breaks and marks. A difference would still require a reader to distinguish a printing variant from damage, a projection error or an editorial choice. We have not measured the accuracy of cross-edition collation.
+
+The annotations support different kinds of evaluation. Frame experiments can withhold the verified edges and measure boundary displacement. Column and cell detectors can use projected boxes for weak supervision, but a credible localization test needs separately traced regions. For inline marks, evaluate both fragment detection and correct grouping by target glyphs. For reading order, report exact page agreement alongside adjacency. For OCR, preserve private assignments and report strict code-point edit distance before any variant-tolerant score. For reconstruction, compare occupancy, width, offsets and title continuity separately from pixel similarity. A rendering using one outline per code point necessarily discards some variation between impressions.
+
+The source has three further constraints. First, initial copy text, editorial markup and projected geometry may contain correlated errors. Independent, stratified double transcription should oversample stacked, circled and private-use cases and include unmarked negatives. Second, the preview resolution and compression affect stroke visibility. A recognition score on these files should name the image view. Third, one dictionary cannot cover the range of manuscript hands, marginalia and page designs represented in broader historical collections. No comparison here ranks general-purpose OCR systems.
+
+\section{Conclusion}
+The Wuyingdian dictionary offers two distinct tests of what an OCR corpus preserves. A rule as small as restarting a pair of lanes at a spanning glyph explains the complete stored reading sequence. A separate experiment shows that an edition-specific large face helps retrieve rare forms, while ten frequently repeated circled types account for most remaining errors. Keeping type, marks, text spans and cell positions together makes both findings visible. The next independent check is to measure how often these internally consistent records agree with the printed witness.
+
+\paragraph{Replication details.}
+We use Python 3.13, OpenCV 4.12.0, NumPy 2.2.6, Pillow 13.0.0 and FontTools 4.69.1. In each page JSON, the directory prefix of \source{source\_image\_path} defines the split. Reserve the order field for scoring. Scale original boxes before extracting preview crops. Template crop edges round to the nearest integer after the inset. We use seed 312 for font comparisons and 6772 for image-view comparisons. The versioned annotation archive has SHA-256 prefix \source{a11a4130a6869899}.
+
+\paragraph{Data and rights.}
+The \href{https://jiaowenjun.github.io/kxzd-dataset/}{viewer} and \href{https://github.com/jiaowenjun/kxzd-dataset/releases/tag/v0.0.1}{versioned download} provide previews, compressed annotations and subset fonts~\cite{release}. The scan and font rights remain with their respective holders. Access confers no additional redistribution license. The split and analyses in this paper are derived from v0.0.1 and are separate from its original files.
+
+\paragraph{Preparation note.}
+Generative AI assisted with literature retrieval, drafting, analysis code and figure preparation. The visual examples use released scan crops and font renderings. No simulated scan data were used.
+
+\input{references}
+\end{document}
