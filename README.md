@@ -211,5 +211,5 @@ data/子集/
 
 扫描图、转写标注和字体的公开再分发条件尚未完成核验，仓库记录为 unverified。使用前请核对来源和许可条件。该状态不构成内容可以自由再分发的声明。
 
-查看器和桌面应用由独立的 [kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer) 仓库维护。数据更新流程见[数据集版本更新流程规范](docs/standards/version-update.md)。
+论文与基准工作稿见 [KXZD v5 研究目录](docs/research/v5/README.md)，其中记录两阶段页面复原、人工审核边界和分层 benchmark。查看器和桌面应用由独立的 [kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer) 仓库维护。数据更新流程见[数据集版本更新流程规范](docs/standards/version-update.md)。
 

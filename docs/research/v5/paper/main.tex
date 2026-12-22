@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=23mm,right=23mm,top=20mm,bottom=21mm,headheight=15pt,headsep=12pt]{geometry}
+\usepackage{xeCJK,booktabs,graphicx,xcolor,amsmath,array,url,longtable}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont[BoldFont={Songti SC Bold}]{Songti SC}}{\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
+\IfFontExistsTF{Heiti SC Light}{\setCJKsansfont[BoldFont={Heiti SC Medium}]{Heiti SC Light}}{\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}}
+\definecolor{ink}{RGB}{24,53,75}\definecolor{link}{RGB}{0,95,91}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Jiao Wenjun},pdftitle={KXZD v5}]{hyperref}
+\setlength{\parskip}{3pt}\setlength{\parindent}{1.2em}\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\plate}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#1\linewidth]{figures/#2.png}\par\smallskip\begin{minipage}{.975\linewidth}\small #3\end{minipage}\end{minipage}\par\medskip}
+\newcommand{\byline}{Jiao Wenjun\quad\href{mailto:jwjzczy@163.com}{\texttt{jwjzczy@163.com}}}
+\newcommand{\paperhead}[1]{\begin{center}{\fontsize{17}{22}\selectfont\bfseries\color{ink}#1\par}\vspace{10pt}\byline\end{center}}
+\newcommand{\sub}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\quad}
+\newcommand{\kxnext}{\clearpage}
+\raggedbottom
+\begin{document}
+\paperhead{KXZD: A Page-Linked Dataset for Hierarchical Reconstruction of the Wuyingdian \emph{Kangxi Dictionary}}
+\begin{abstract}
+Searchable text is useful for discovery, yet a textual correction or rare character often needs to be checked against its original printed position. KXZD is a page-linked dataset for the Wuyingdian edition of the \emph{Kangxi Dictionary}. It links 6,824 half-leaves to body and fold transcription, reading order, large and small type, logical cells, physical frame evidence, explicit blanks, circles and framed sequences. One annotator prepared each page and a second reviewer checked the text, layout, proposed frames and grids before first-pass acceptance. The release contains 6,823 accepted pages and one draft page. We describe a two-stage reconstruction workflow that first renders the logical page from a corrected `.gj` source and then calibrates its frame and grid to the scan. A benchmark evaluates image alignment, editable composition and text reconstruction separately. On 160 panel pages, occupied logical-slot F1 is 0.934 in two independent runs, while pixel-box F1 at IoU 0.50 is 0.102--0.103 and joint text-and-slot F1 is 0.386--0.390. These numbers show why logical agreement cannot be used as a proxy for physical reconstruction. A separate retrospective cached OCR evaluation is reported as diagnostic evidence, not as a strict held-out model result. KXZD also preserves Unicode, private-use and font evidence for page-linked textual criticism and display of rare characters.
+\end{abstract}
+
+\section{Introduction}
+A corrected quotation can be easy to search yet difficult to locate on the printed page. A scholar may need to know where an entry begins, whether two adjacent title-like strings belong to the same quoted work and which printed cells were replaced by a later editorial correction. If a correction is inserted into a continuous transcription, every later address shifts. If a rare character is replaced by a descriptive placeholder, the original glyph becomes difficult to inspect. A useful digital edition therefore needs a page-linked relation between what the page says, where it is printed and how its typography organizes it.
+
+This requirement matters for one-to-one digitization. A one-to-one digital reconstruction should preserve the original reading order and the editable structure of the page, while also retaining the observed physical evidence needed to compare editions. Text-only OCR can support search. It cannot by itself distinguish a large headword from two small explanatory lines, preserve a reserved blank, recover a circle or determine whether a frame continues across a column break. A layout detector can return boxes, yet boxes without a linked transcription do not explain which occurrence a frame contains. KXZD addresses this gap as a dataset problem.
+
+The Wuyingdian edition is a suitable test case because its scans show fine ruling and repeated paired-small-line structures, its character repertoire is unusually broad and its pages combine large type, small type, circles, framed text, fold registers and explicit spacing. These regularities provide a useful logical prior. They also make it possible to study the difference between an ideal grid address and an observed glyph position. The same regularity limits claims about other editions, so all generalization statements in this paper are collection-level statements within this source.
+
+We make four contributions. First, we release page-linked annotations for page structure, line and cell geometry, reading order, text, special marks and fold text. Second, we formalize an evidence model that separates a printed occurrence, its logical cell and its visible glyph. Third, we document the actual two-stage proofreading workflow implemented in guji-ocr. Fourth, we provide a hierarchical benchmark that reports logical composition, physical localization, text recovery and foreground-shape similarity as separate outcomes. The paper is a dataset description and benchmark study. It does not claim a new OCR architecture.
+
+\section{Related work and evaluation scope}
+Historical document recognition increasingly combines text recognition with layout analysis. Joint character and layout models have been used for Chinese historical documents \cite{mth,m5}. SCUT-CAB provides complex ancient-book layouts \cite{cab}, while imperial-edition work studies reading order and few-shot HTR \cite{imperial}. HisDoc-OCR and TongGuOCR emphasize visual grounding and layout-aware recognition \cite{cao,tong}. Large recognition resources such as HisDoc1B and MegaHan97K broaden work and character coverage \cite{his,mega}. EvaHan treats ancient Chinese OCR and layout analysis as related evaluation tasks \cite{eva}.
+
+These resources show that character recognition, region detection and reading order should be evaluated together. They do not by themselves provide the KXZD combination of cell identity, physical frame evidence, cross-column frame groups, circle targets, fold text and edition-specific font records. We therefore use a task table rather than a single score.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.20\linewidth}p{.28\linewidth}p{.23\linewidth}p{.20\linewidth}@{}}
+\toprule Layer & Question & Supervision & Metrics\\\midrule
+Image alignment & Where is the printed object? & frame and pixel boxes & IoU, edge MAE, pixel-box F1\\
+Editable composition & How are objects organized? & cells, grid, order and marks & slot F1, Kendall $\tau$, group F1\\
+Text reconstruction & What is printed? & Unicode, PUA and spans & CER, joint text-and-slot F1\\
+Visual reconstruction & How does the page look? & fonts, rules and marks & foreground shape and structure metrics\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Page-linked evidence model}
+A printed half-leaf has several identities. A catalog record identifies the dataset page, a filename identifies its scan, and a carved leaf number belongs to the book. KXZD retains these identifiers without treating missing scans as missing catalog pages. The fold register is a separate text channel from the body.
+
+\plate{1}{ontology}{\textbf{Figure 1.} Evidence layers on a half-leaf. Body occurrences traverse logical cells in reading order. A frame group can cross columns, while the fold remains a separate channel.}
+
+\sub{Objects and relations} Let $C$ be recorded cells, $B$ explicit blanks, $G$ printed occurrences and $T$ the body scalar sequence after whitespace removal. For the annotated objects, each occupied cell corresponds to one recorded occurrence and each recorded occurrence corresponds to one occupied cell, written $C\setminus B\leftrightarrow G$. This relation is about annotation units. An occurrence may contain more than one Unicode scalar. It is not a claim that every scalar has its own cell or that a glyph variant is a different character identity.
+
+Each occurrence has a nonempty span in $T$. The reading order $\pi$ concatenates these spans into the body transcription. A cell has a logical grid box and, where available, an observed physical box. We call the former an \emph{ideal grid position} and the latter an \emph{observed glyph position}. The scan remains the witness for paper texture, broken strokes and local distortion.
+
+A frame group stores visible fragments and their ordered target occurrences. The label `book-title-box` describes a visual convention. It does not by itself identify a bibliographical work. A circle targets a large occurrence. An explicit blank reserves a logical location. Unrecorded scan areas are not silently converted into blanks.
+
+\sub{Evidence layers} KXZD can be read as five linked layers. The original witness is the scan, page number, fold and frame. The text layer stores body and fold strings with Unicode and private-use values. The layout layer stores cells, line sizes, order, marks and frame groups. The editorial layer stores corrections and construction descriptions. The traceable digital edition stores `.gj` sources, hashes and commit history. PAGE XML or TEI can describe parts of these relations, but the release keeps the complete grid and provenance in JSON and has not claimed a lossless conversion to either standard \cite{page,tei}.
+
+\section{Dataset and annotation coverage}
+KXZD uses scans of the Wuyingdian edition. The source is useful for three reasons. The images are sufficiently clear to expose fine inner rules. The dictionary contains a broad range of unified ideographs and many rare forms that are difficult to display. The page design combines large headwords, paired small explanations, circled large type, framed title-like text, fold registers and explicit spaces. This diversity supports OCR in historical reading order, layout analysis, page composition and font reconstruction.
+
+Annotations cover page frame and fold regions, large and small line structure, large and small cell boxes, ordinary body text, fold text, circles and framed sequences. The release has 7,738 catalog records, 7,658 scans and 6,824 annotation files. Page 26 is the single draft page. The remaining 6,823 pages passed first-pass review. Counts below use the annotation release and do not treat later blank-page registration as a change to these denominators.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}\toprule
+Object & Count & Pages & Object & Count & Pages\\\midrule
+Body frames & 6,824 & 6,824 & Fold regions & 6,824 & 6,824\\
+Large cells & 58,356 & 6,556 & Small cells & 2,188,268 & 6,690\\
+Explicit blanks & 54,243 & 6,679 & Circled occurrences & 5,348 & 2,251\\
+Frame groups & 219,032 & 6,663 & Frame fragments & 238,049 & 6,663\\
+Cross-column groups & 5,682 & 3,924 & Multi-scalar cells & 1,526 & 858\\
+\bottomrule\end{tabular}
+\end{center}
+
+The two type sizes yield 2,246,624 occupied cells and 2,300,867 cells including explicit blanks. There are 2,248,370 body scalars after expanding multi-scalar cells. A page has a median of 349 occupied cells. The annotations are deliberately diverse. A model can learn ordinary body recognition, the right-to-left reading order, large and small type, reserved spaces, circles, framed sequences and fold text from the same page-linked record.
+
+\plate{1}{sheet}{\textbf{Figure 2.} A page with scan, annotation and label-driven composition. The example contains the fold, two type sizes, circles, framed text and explicit blanks.}
+
+\section{Logical layout and the two-stage proofreading workflow}
+\sub{The logical layout rules} The accompanying `.gj` syntax uses a large-column flow and an equalized small-group flow. A page has eight large columns. Each large column has twelve large cells. One large cell occupies the height of two small cells, so each large column can be represented as two small rows. Small groups are divided between the available subcolumns. Reading proceeds from the right column to the left, with each small group returning to the top of its partner line after a headword or large cell. `*` records an explicit empty cell. `\#` changes the large-type scope. `\$` and `¥` force a large-column break. Brackets render a visible title-like frame. `@` marks a page number and `//` is a nonprinting comment.
+
+The implementation in `auto-flow.ts` first flushes small groups, computes their heights with the configured row capacity and records a source-to-render mapping. Large objects flush the current small group, occupy two small heights and may force a new column. Circle and framed spans are remapped after flow. `page-frame.ts` then keeps the visible frame fixed, leaves missing columns blank and allows over-wide content to overflow without changing its logical coordinates.
+
+\sub{Stage one: logical composition} In first-pass proofreading, the reviewer uses a corrected `.gj` draft and renders it with the layout engine. The resulting image answers which characters should occupy which logical cells and in what reading order. It is a composition hypothesis. It does not yet claim that the rendered glyph touches the same pixels as the scan.
+
+\sub{Stage two: physical calibration} The rendered image and scan are placed side by side. The scale and dimensions of the rendered page are adjusted until its frame agrees with the fine inner rules of the scan. The grid is then aligned. `scan-grid.ts` maps a grid point through the observed quadrilateral frame, so skew and non-rectangular borders are retained. `use-page-previews.ts` links the rendered page to the scan, grid, circles and blank cells. The frame-recognition tools use homography and perspective transforms to map normalized editing coordinates back to the original image. This is the physical recovery of an observed glyph position.
+
+The source files supporting this abstraction are `docs/guides/gj-syntax-guide.md`, `apps/guji-preview-grid/src/ir/auto-flow.ts`, `page-frame.ts`, `scan-grid.ts`, `use-page-previews.ts`, \url{apps/kangxi-frame-recognition/scripts/build_samples.py} and `src/spine-editor.js`. The two-stage workflow is a description of the existing proofreading implementation. It is not presented as a newly trained end-to-end model.
+
+This hierarchy matters for a composite OCR model. Logical rules reduce the space of possible page organizations. Physical calibration accounts for skew, frame drift and local geometry. The dataset supervises both while keeping their errors visible. It can therefore support reading-order OCR, layout recognition, editable composition and 1:1 page restoration.
+
+\section{Human review and quality boundaries}
+One person prepared a page and another reviewer checked the text, structure, machine-proposed frame and machine-proposed grid. Only a page that passed this review was marked first-pass. Later `.gj` changes and commits in guji-ocr record additional human review and correction. The release distinguishes four statuses. `machine-proposed` describes the origin of generated geometry. `human-reviewed` describes first-pass review of text and layout. `human-corrected` is used where a later submission contains an explicit correction. `human-verified` is reserved for independent coordinate evidence.
+
+There are four human-verified frame edges on 411 pages. The other 6,413 frame boxes remain machine proposals even though their pages passed first-pass content and layout review. The fold region retains a separate unreviewed state. A set of 119 pages has a reannotation plan, but no blind second annotation and adjudicated error rate are claimed in this release. The workflow is a review process, not two independent transcripts from which inter-annotator agreement can be calculated.
+
+The guji-ocr history records, among other repairs, selection of an inner frame rule on page 1270, recovery of the upper inner rule on page 1345, rightward grid drift on page 5803, bottom drift on page 5810 and leftward drift on page 6575. These commits are traceable evidence of human correction. They are not counts of independent reviewers or page-level error rates. A separate projection check on the 411 frame-evidence pages gives mean frame IoU 0.927 and mean edge MAE 32.34 pixels. This measures locator agreement with human-derived lines. It does not certify the remaining annotation geometry.
+
+\section{Character repertoire and font evidence}
+Using Unicode 18.0.0 `Unified\_Ideograph` properties, the body contains 48,656 unified ideograph scalars among 48,961 distinct body scalars. There are 189 private-use values, occurring 235 times. The union of body values covers 47.70\% of the Unicode unified-ideograph property set under the stated denominator. Coverage is uneven. The basic block contributes 22,936 body types and Extension B contributes 25,695. Extension D contributes none. The result describes this dictionary and should not be extrapolated to all historical Chinese.
+
+Private-use values are recorded with page, index, cell, size and crop coordinates. One hundred and fifty-three types have local construction records and 36 have source locators only. A PUA value has no universal character semantics, so the release does not claim that all 189 values are proven to be absent from Unicode. It makes the printed evidence available for later encoding decisions.
+
+We compare the scan crop in each selected cell with base Song and the Wuyingdian small face. The sample contains 1,421 paired unframed single-scalar cells from 143 test pages. Shared Otsu binarization, foreground cropping and 64 by 64 resizing yield mean foreground Dice 0.253 for Song and 0.350 for the edition face. The paired mean delta is 0.0971, the paired median is 0.0877 and the page-mean bootstrap 95\% interval is [0.0909, 0.1033]. A Wilcoxon signed-rank test gives $p=8.50\times10^{-163}$ and a sign test gives $p=4.53\times10^{-151}$. These are foreground-shape comparisons under a fixed preprocessing pipeline. They are not general font-quality scores. Crop, threshold, ink thickness and possible use of the same scans during font construction remain limitations.
+
+\plate{.44}{font-band}{\textbf{Figure 3.} Scan crop, base Song rendering and Wuyingdian rendering for five sampled cells. All examples come from the dataset sample.}
+
+\section{Benchmark design and results}
+\sub{Split} The first ten collections, Zi through You, provide 5,421 training pages. Xu provides 602 validation pages. Hai and the supplement provide 473 and 327 test pages. This split tests collection-level generalization within one edition. It is not cross-version generalization. The image panel uses 400 fixed-hash training pages, 48 validation pages and 80 pages from each test collection. The larger training inventory is available but was not the image model's training panel.
+
+\sub{Reconstruction baseline} The scan baseline first projects the inner frame, scales the image to the calibrated frame and creates 760 candidate cells. There are 384 aligned half-width small candidates, 192 centered half-width candidates and 184 full-width large candidates, with 95 candidates per large column. A compact CNN predicts absence, blank, ordinary, frame start, continuation and circled roles together with the 1,024 most frequent training strings. Decoding follows the right-to-left logical order and retains an unknown placeholder for out-of-vocabulary strings. Two TITAN Xp devices ran independent seeds 17 and 29 for 12 epochs. These are two independent runs, not a stability study across seeds or data sizes.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}\toprule
+160 test pages & Seed 17 & Seed 29 & Layer\\\midrule
+Occupied logical-slot F1 & .934 & .934 & Editable composition\\
+Pixel-box F1, IoU $\ge .50$ & .102 & .103 & Image alignment\\
+Normalized center error & .510 & .508 & Image alignment\\
+Large-cell F1 & .765 & .776 & Editable composition\\
+Blank-cell F1 & .313 & .306 & Editable composition\\
+Circle F1 & .783 & .742 & Editable composition\\
+Frame-boundary F1 & .534 & .527 & Editable composition\\
+Exact frame-group F1 & .370 & .359 & Editable composition\\
+Kendall $\tau$ & .995 & .996 & Shared logical slots\\
+Joint text-and-slot F1 & .390 & .386 & Text plus composition\\
+Body CER & 63.25\% & 63.16\% & Text reconstruction\\\bottomrule
+\end{tabular}
+\end{center}
+
+The separation is the main result. Seed 17 matches 38,443 of 41,181 reference occurrences at a logical slot, but only 4,209 boxes at pixel IoU 0.50. The high logical F1 is compatible with a low pixel F1 because the candidate inventory supplies a strong regular-grid prior and the baseline subdivides a calibrated frame uniformly. Frame IoU can be 0.924 on the 160 panel while the mean edge deviation remains 33.65 pixels. Logical order is therefore not a pixel accuracy measure.
+
+Exploratory page-level correlations are consistent across seeds. The share of scalars outside the frozen top-1,024 vocabulary is positively related to page CER and negatively related to joint F1. Mean frame-group complexity has the same direction. Scalar density and small-glyph ratio show the reverse relation in this panel. These correlations have $n=160$ per seed and are not causal analyses.
+
+\plate{1}{comparison}{\textbf{Figure 6.} One character can have the same logical slot while its predicted pixel box is displaced. The panel keeps logical and physical errors visible separately.}
+
+\sub{Retrospective OCR diagnostic} A separate fixed cache gives a body CER of 13.38\% over 800 pages, with 28,701 edits over 214,449 reference scalars and a page bootstrap 95\% interval of [12.91\%, 13.86\%]. Fifty-three pages were rejected by the cached pipeline and remain empty outputs. The 747 pages with output have CER 13.04\%. A given-fold crop on 72 nonempty fold regions has CER 56.96\%. We call this a retrospective cached OCR evaluation. The cache may have participated in manuscript preparation and the exposure history of the model cannot be reconstructed from the release. It is not merged with the scan-CNN result and it is not a strict held-out claim.
+
+\section{Page-linked evidence for textual criticism}
+Page restoration is equally important for edition comparison. At page 312, adjacent title-like fragments can belong to different frame groups, while a group can continue across a column break. A continuous string alone loses this distinction. A page-linked frame group preserves both the text and the boundary evidence.
+
+At page 362, the printed eight-cell sequence in the ``事'' entry can remain fixed while a later editorial reading is attached as an annotation. The correction can be searched without moving ``詩小雅'' in the following cells. This allows a scholar to distinguish a textual emendation from a change in the printed layout. At page 349, a rare form can be linked to its scan crop, PUA value, construction description and edition font. A description such as a component-based gloss can coexist with the original one-cell witness.
+
+These cases define a practical evidence model for textual criticism. A comparison with another edition can separately align character identity, printed occurrence, logical cell, frame group, circle, fold text and page address. A change in a string with an unchanged group boundary suggests one kind of editorial difference. A changed frame boundary or cross-column continuation requires a separate layout interpretation. KXZD does not decide the bibliographical identity of a framed sequence. It preserves the evidence needed to make that decision traceable.
+
+\plate{1}{titles}{\textbf{Figure 4.} Page-linked frame groups distinguish adjacent framed fragments from a group that continues across a column break.}
+\plate{1}{cases}{\textbf{Figure 5.} A construction description and an editorial correction remain linked to the original cells instead of shifting later page addresses.}
+
+\section{Availability, rights and limitations}
+The release follows KXZD v0.0.2 and its fixed data snapshot \cite{release}. Scans, transcriptions and fonts have separate rights conditions that remain subject to verification. The age of the printed book does not by itself establish rights to each digital file. The code follows the licenses of its repositories and dependencies.
+
+The current benchmark has four important limits. It does not include an independent blind reannotation rate. It does not test another edition. The image model uses a 400-page panel rather than all 5,421 available training pages. The font sample may share source scans with font construction. The reconstruction baseline does not predict the fold as an end-to-end page object and does not produce a pixel-perfect paper and ink simulation. Future work should add independent reannotation, training-size ablations, cross-edition tests and a visual metric that respects skew and local glyph contours.
+
+\section{Conclusion}
+KXZD treats the printed page as linked evidence. Its annotations support text recognition in historical reading order, layout recognition, editable page composition and font-assisted recovery of rare characters. The guji-ocr proofreading workflow shows why a hierarchical reconstruction is natural. Logical composition can be recovered from `.gj` and edition rules. Physical positions can then be calibrated to the scan through its inner frame and grid. The benchmark makes the distinction measurable. Logical slot agreement is strong, pixel localization remains difficult and joint text recovery is harder still. Preserving all three layers gives digital editions a stable address for search, reconstruction and textual criticism.
+
+\clearpage\input{references}
+\end{document}

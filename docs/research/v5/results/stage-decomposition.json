@@ -1,0 +1,147 @@
+{
+  "protocol": "frame calibration -> logical grid decoding -> text and relation scoring",
+  "stages": {
+    "image_alignment": {
+      "frame_reference": "human-derived frame evidence on 411 pages and exported frame boxes on 160 held-out panel pages",
+      "metrics": [
+        "frame IoU",
+        "edge MAE",
+        "pixel box F1 at IoU >= 0.50"
+      ],
+      "human_evidence_411": {
+        "frame_iou": 0.927,
+        "edge_mae_px": 32.34
+      },
+      "heldout_frame_160": {
+        "frame_iou": 0.924,
+        "edge_mae_px": 33.65
+      }
+    },
+    "editable_composition": {
+      "metrics": [
+        "occupied logical slot F1",
+        "order Kendall tau",
+        "circle F1",
+        "frame-boundary F1",
+        "exact group F1"
+      ]
+    },
+    "text_reconstruction": {
+      "metrics": [
+        "joint text and slot F1",
+        "body CER"
+      ]
+    }
+  },
+  "runs": {
+    "17": {
+      "pages": 160,
+      "logical_slot": {
+        "tp": 38443,
+        "ref": 41181,
+        "pred": 41164,
+        "f1": 0.9337057501973405
+      },
+      "pixel_box": {
+        "tp": 4209,
+        "ref": 41181,
+        "pred": 41164,
+        "f1": 0.10222842916995567
+      },
+      "large": {
+        "tp": 1705,
+        "ref": 2658,
+        "pred": 1802,
+        "f1": 0.7645739910313901
+      },
+      "blank": {
+        "tp": 350,
+        "ref": 852,
+        "pred": 1383,
+        "f1": 0.3131991051454139
+      },
+      "circle": {
+        "tp": 63,
+        "ref": 89,
+        "pred": 72,
+        "f1": 0.782608695652174
+      },
+      "frame_boundary": {
+        "tp": 6235,
+        "ref": 8382,
+        "pred": 14966,
+        "f1": 0.5340928559191366
+      },
+      "exact_group": {
+        "tp": 2161,
+        "ref": 4191,
+        "pred": 7483,
+        "f1": 0.37022443035806063
+      },
+      "joint_text_slot": {
+        "tp": 16054,
+        "ref": 41181,
+        "pred": 41164,
+        "f1": 0.3899204566154593
+      },
+      "mean_center_error": 0.5095177481874655,
+      "mean_page_kendall_tau": 0.9949676547347414,
+      "body_cer": 0.6325114066595476
+    },
+    "29": {
+      "pages": 160,
+      "logical_slot": {
+        "tp": 38287,
+        "ref": 41181,
+        "pred": 40843,
+        "f1": 0.9335560323807666
+      },
+      "pixel_box": {
+        "tp": 4212,
+        "ref": 41181,
+        "pred": 40843,
+        "f1": 0.1027016482980591
+      },
+      "large": {
+        "tp": 1756,
+        "ref": 2658,
+        "pred": 1869,
+        "f1": 0.7757897062072012
+      },
+      "blank": {
+        "tp": 380,
+        "ref": 852,
+        "pred": 1630,
+        "f1": 0.30620467365028203
+      },
+      "circle": {
+        "tp": 56,
+        "ref": 89,
+        "pred": 62,
+        "f1": 0.7417218543046358
+      },
+      "frame_boundary": {
+        "tp": 6057,
+        "ref": 8382,
+        "pred": 14604,
+        "f1": 0.5270164447924823
+      },
+      "exact_group": {
+        "tp": 2061,
+        "ref": 4191,
+        "pred": 7302,
+        "f1": 0.3586530931871574
+      },
+      "joint_text_slot": {
+        "tp": 15849,
+        "ref": 41181,
+        "pred": 40843,
+        "f1": 0.3864478689164147
+      },
+      "mean_center_error": 0.5081809635844659,
+      "mean_page_kendall_tau": 0.9956390846306619,
+      "body_cer": 0.6315648966119795
+    }
+  },
+  "interpretation": "The frame and grid stages are evaluated separately. A high logical-slot score is compatible with a low pixel-box score because the candidate inventory supplies a regular grid prior."
+}

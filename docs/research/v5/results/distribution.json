@@ -1,0 +1,115 @@
+{
+  "definition": {
+    "rare_scalar_ratio": "share of body scalars outside the frozen top-1,024 training vocabulary",
+    "scalar_density_per_mpx": "body scalars per million pixels inside the annotated frame",
+    "frame_group_complexity": "mean target glyphs per visible frame group",
+    "metrics": "page CER and joint text plus logical-slot F1 from the existing two independent runs"
+  },
+  "correlations": {
+    "17": {
+      "scalar_density_per_mpx_vs_cer": {
+        "rho": -0.5089746193255149,
+        "p": 6.3221462215335715e-12,
+        "n": 160
+      },
+      "scalar_density_per_mpx_vs_joint_f1": {
+        "rho": 0.26492206343538577,
+        "p": 0.0007106149011775789,
+        "n": 160
+      },
+      "small_ratio_vs_cer": {
+        "rho": -0.568619902368211,
+        "p": 4.379679098596378e-15,
+        "n": 160
+      },
+      "small_ratio_vs_joint_f1": {
+        "rho": 0.3216485019378097,
+        "p": 3.3623488857876034e-05,
+        "n": 160
+      },
+      "rare_scalar_ratio_vs_cer": {
+        "rho": 0.5484268639938688,
+        "p": 6.047720202100701e-14,
+        "n": 160
+      },
+      "rare_scalar_ratio_vs_joint_f1": {
+        "rho": -0.4746187670816307,
+        "p": 2.2902579225828729e-10,
+        "n": 160
+      },
+      "frame_group_complexity_vs_cer": {
+        "rho": 0.46101419136202193,
+        "p": 8.530624498898351e-10,
+        "n": 160
+      },
+      "frame_group_complexity_vs_joint_f1": {
+        "rho": -0.5128927092158828,
+        "p": 4.0905816128911044e-12,
+        "n": 160
+      },
+      "multi_scalar_cell_ratio_vs_cer": {
+        "rho": -0.14213785383948124,
+        "p": 0.07298333287958163,
+        "n": 160
+      },
+      "multi_scalar_cell_ratio_vs_joint_f1": {
+        "rho": 0.12058057763975565,
+        "p": 0.12880645385102932,
+        "n": 160
+      }
+    },
+    "29": {
+      "scalar_density_per_mpx_vs_cer": {
+        "rho": -0.49457829041232426,
+        "p": 2.987480623140937e-11,
+        "n": 160
+      },
+      "scalar_density_per_mpx_vs_joint_f1": {
+        "rho": 0.2887370108783431,
+        "p": 0.0002132230248107722,
+        "n": 160
+      },
+      "small_ratio_vs_cer": {
+        "rho": -0.5528040461180892,
+        "p": 3.4748383786772997e-14,
+        "n": 160
+      },
+      "small_ratio_vs_joint_f1": {
+        "rho": 0.34918361305910645,
+        "p": 6.025053673733636e-06,
+        "n": 160
+      },
+      "rare_scalar_ratio_vs_cer": {
+        "rho": 0.5520730785552912,
+        "p": 3.8138828084866816e-14,
+        "n": 160
+      },
+      "rare_scalar_ratio_vs_joint_f1": {
+        "rho": -0.5002193753333681,
+        "p": 1.639744520954471e-11,
+        "n": 160
+      },
+      "frame_group_complexity_vs_cer": {
+        "rho": 0.4687173406789684,
+        "p": 4.0803370713447484e-10,
+        "n": 160
+      },
+      "frame_group_complexity_vs_joint_f1": {
+        "rho": -0.508194238291444,
+        "p": 6.890287169962657e-12,
+        "n": 160
+      },
+      "multi_scalar_cell_ratio_vs_cer": {
+        "rho": -0.13481110049498285,
+        "p": 0.08919905548414225,
+        "n": 160
+      },
+      "multi_scalar_cell_ratio_vs_joint_f1": {
+        "rho": 0.12608325580278604,
+        "p": 0.11213198162115742,
+        "n": 160
+      }
+    }
+  },
+  "pages": 160
+}
