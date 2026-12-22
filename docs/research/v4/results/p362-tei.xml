@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader>
+    <fileDesc>
+      <titleStmt>
+        <title>KXZD 362, framed sequence</title>
+      </titleStmt>
+      <publicationStmt>
+        <p>Research example</p>
+      </publicationStmt>
+      <sourceDesc>
+        <p>KXZD v0.0.2, kwyd-00362</p>
+      </sourceDesc>
+    </fileDesc>
+  </teiHeader>
+  <facsimile>
+    <surface xml:id="p362">
+      <graphic url="images/01_0031_L.jpg" />
+      <zone xml:id="o6-fragment-6" ulx="1280" uly="2833" lrx="1374" lry="2924" />
+      <zone xml:id="o6-fragment-7" ulx="1177" uly="747" lrx="1280" lry="929" />
+    </surface>
+  </facsimile>
+  <text>
+    <body>
+      <p>
+        <seg type="framed" n="o6" facs="#o6-fragment-6" rend="open-bottom">詩</seg>
+        <seg type="framed" n="o6" facs="#o6-fragment-7" rend="open-top">小雅</seg>
+      </p>
+    </body>
+  </text>
+</TEI>

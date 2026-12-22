@@ -1,0 +1,163 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.88in,top=0.72in,bottom=0.74in]{geometry}
+\usepackage{booktabs,graphicx,xcolor,amsmath,array,url,xeCJK}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont[BoldFont={Songti SC Bold}]{Songti SC}}{\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}}
+\definecolor{ink}{RGB}{24,53,75}
+\definecolor{link}{RGB}{0,95,91}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Jiao Wenjun},pdftitle={KXZD: A Dataset for One-to-One Reconstruction of the Wuyingdian Kangxi Dictionary}]{hyperref}
+\setlength{\parindent}{1.15em}\setlength{\parskip}{2pt}\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.92}\renewcommand{\bottomfraction}{.85}\renewcommand{\textfraction}{.07}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\kx}{\textsc{Kxzd}}
+\newcommand{\captext}[1]{\caption{\small #1}}
+\newcommand{\panel}[3]{\begin{figure}[ht]\centering\includegraphics[width=#1\linewidth]{figures/#2.png}\captext{#3}\label{fig:#2}\end{figure}}
+\raggedbottom
+\title{\vspace{-3em}\Large\bfseries KXZD: A Dataset for One-to-One Reconstruction of the Wuyingdian \emph{Kangxi Dictionary}}
+\author{Jiao Wenjun\\[-1pt]\small Independent Researcher\quad \href{mailto:jwjzczy@163.com}{\texttt{jwjzczy@163.com}}}
+\date{\vspace{-1.7em}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ancient-book recognition should preserve more than a character string. A reader checking a quotation needs to know which marks belong to a title, where a line starts and ends, and where a character was printed on the page. We release \kx{}, a dataset built from half-leaf scans of the Wuyingdian edition of the \emph{Kangxi Dictionary}. Version 0.0.2 catalogs 7,738 page records, 7,658 scans, and 6,824 JSON annotations. The annotations connect page and fold regions, large- and small-type line structure, occupied and blank cells, reading-order transcription, fold text, circled large type, and framed small-type titles. The annotated pages contain 58,356 large-type cells, 2,188,268 small-type cells, 219,032 title groups, 238,049 visible frame fragments, 5,348 circled large glyphs, and 54,243 explicit blank cells. The body transcription contains 48,656 distinct Unicode unified ideographs, covering 47.70\% of the Unicode 18.0 repertoire. It also records 189 project private-use code points used 235 times for forms whose independent standard encoding has not been established. We provide Wuyingdian-specific fonts, statistics by Unicode plane, and page-linked examples for edition study. The release is intended as a training and evaluation resource for joint layout and text recognition, and as a reproducible bridge between searchable text and the printed witness.
+\end{abstract}
+
+\section{Introduction}
+A digital edition of an ancient book can be easy to search while remaining difficult to check against the page. A transcription says that characters occur in an order. It does not by itself say where the inner rule is, whether a small character belongs to a framed book title, or whether a fold-side leaf number was mistaken for body text. These distinctions matter when a reader identifies a cited source, reconstructs a typographic page, or checks a later editorial change against the witness.
+
+We use \emph{one-to-one reconstruction} for a modest, testable goal. Every recorded occurrence has an address in the scan and a corresponding place in an editable setting. The setting preserves the recorded reading order, size hierarchy, cell positions, explicit blanks, and special marks. It does not claim to recreate paper texture, every damaged stroke, or the complete history of an edition.
+
+This paper introduces a dataset rather than a new recognizer. Its central contribution is the combination of relations on one half-leaf. The same sample connects the body frame and the fold, line-level layout, cell-level boxes, ordered text, framed titles, circled large type, and fold transcription. Existing formats such as TEI and PAGE XML provide useful ways to express links between text and facsimile \cite{tei,page}. Existing historical-document datasets provide important layout, line, glyph, or reading-order supervision \cite{mth,m5,cab,imperial,his}. KXZD adds a stable setting in which these relations recur together in a dictionary page and can be used for reconstruction and edition comparison.
+
+The diversity of the labels supports three related uses in ancient-book OCR. Ordered body glyphs and a separate fold channel support transcription in the book's reading order. Frames, columns, line regions, and cells support layout recognition. Pixel boxes linked to logical cells, sizes, blanks, circles, and title frames support typeset-page reconstruction. These uses build on the distinct layout, reading-order, and recognition directions represented in earlier work \cite{mth,cab,imperial,his,eva}, while keeping their supervision on the same half-leaf.
+
+The Wuyingdian \emph{Kangxi Dictionary} is a useful source for three reasons. Its scans give a clear view of the inner rules and type hierarchy. Its dictionary entries place rare forms beside repeated explanatory text and citations. Its pages combine large headwords, small commentary, framed book titles, circled forms, and fold-side registers. The source therefore offers both a broad character inventory and varied typographic evidence without changing books between examples.
+
+\section{Dataset scope and annotation ontology}
+\subsection{Release and source}
+Version 0.0.2 contains 13 cataloged collections. The catalog has 7,738 page records and 7,658 available JPEG scans. A page record remains in the catalog when an image or formal annotation is absent, so page identity does not depend on the current annotation subset. The release contains 6,824 single-page JSON annotations. Their image references, pixel dimensions, and SHA-256 digests are recorded in the collection manifests \cite{release}.
+
+The annotated scans are half-leaves of the Wuyingdian edition. Image coordinates use a top-left origin and half-open $x,y$ boxes. The median scan is 1,875 by 3,275 pixels. The median large cell width is 191.242 pixels and the median small cell width is 95.712 pixels. These measurements describe the released images and are not claims about every copy of the edition.
+
+\subsection{What each page records}
+The annotation is organized as linked layers.
+
+\begin{table}[ht]\centering\small
+\caption{Annotation layers in version 0.0.2. Counts are instances unless a row says pages or code points.}\medskip
+\begin{tabular}{@{}p{.24\linewidth}p{.48\linewidth}r@{}}
+\toprule
+Layer & Recorded object & Count\\ \midrule
+Page & Inner body frame and fold-column box & 6,824 each\\
+Page & Fold-side register text & 3,469 pages\\
+Layout & Columns and small-type runs & 53,620 / 186,645\\
+Cells & Large-type / small-type cells & 58,356 / 2,188,268\\
+Cells & Explicit blank cells & 54,243\\
+Text & Ordered body scalar values & 2,248,370\\
+Marks & Circled large glyphs & 5,348\\
+Marks & Framed title groups / visible fragments & 219,032 / 238,049\\
+Marks & Glyphs inside title frames & 558,461\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The body transcription is stored in historical reading order. Each glyph points to a cell, a region, a column, and a span in that transcription. A cell is a typesetting position, not an assertion that ink fills its entire rectangle. Explicit blank cells retain positions where the page layout occupies a slot without a body character. Cells containing multiple scalar values preserve the fact that a single printed position can hold a stacked or combined form.
+
+The page frame separates the inner-rule body from the fold-side column. The fold column stores a register or leaf-code transcription when one is present. It remains a separate channel even when it lies close to the body text. Large and small lines are recorded as regions, while each occupied cell retains its own pixel box and grid box.
+
+A circle mark points to a large glyph. A title mark points to small glyphs and to one or more visible frame fragments. Open frame edges are retained where a title continues across a line or a column. This relation is important because adjacency in the transcription does not always equal a title boundary. It also makes a title that crosses a line recoverable without treating the two pieces as separate books.
+
+\panel{.99}{sheet}{Page 362 as a linked sample. The left panel shows the scan. The middle overlays the body frame, fold column, line regions, cell boxes, circles, and title frames. The right resets the body by its recorded cells. The reset is a rendering of labels, not a model prediction.}
+
+\section{Corpus statistics}
+The release has 6,824 annotated half-leaves. Every annotated page has a body frame, columns, cells, glyph records, and ordered body text. Small-type runs occur on 6,690 pages and large-type cells on 6,556 pages. Framed title marks occur on 6,663 pages. The 11 circle marks without a geometric circle box remain linked to their target glyphs and are counted separately from the 5,337 circles with a box.
+
+\begin{table}[ht]\centering\small
+\caption{Page coverage and annotation totals.}\medskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Object & Instances & Pages with object\\ \midrule
+Annotated half-leaves & 6,824 & 6,824\\
+Body columns, excluding fold columns & 46,796 & 6,824\\
+Small-type runs & 186,645 & 6,690\\
+Large-type cells & 58,356 & 6,556\\
+Small-type cells & 2,188,268 & 6,690\\
+Title groups & 219,032 & 6,663\\
+Title groups crossing columns & 5,682 & 3,924\\
+Circled large glyphs & 5,348 & 2,251\\
+Explicit blank cells & 54,243 & 6,679\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\panel{.99}{inventory}{Inventory of the released labels and Unicode Han coverage. Counts are based on the 6,824 annotations. Unicode plane coverage uses the Unified\_Ideograph property in Unicode 18.0.0.}
+
+The distribution shows why the dataset is more than a page-level transcription. A single annotated page can contain a large headword, many small explanatory cells, one or more framed citations, circled forms, and a fold register. The relations are recorded in one coordinate system, so a user can train a detector, reconstruct a reading order, or open the exact source crop without joining unrelated datasets.
+
+\section{Character coverage and Wuyingdian fonts}
+\subsection{Unicode repertoire}
+We count Unicode Han coverage against the 101,997 code points with the \texttt{Unified\_Ideograph} property in Unicode 18.0.0, including the 12 compatibility ideographs that have that property \cite{ucd}. The body contains 48,656 distinct standard unified ideographs, or 47.70\% of that repertoire.
+
+\begin{table}[ht]\centering\small
+\caption{Distinct body ideographs by Unicode block. The denominator is the Unicode 18.0 Unified\_Ideograph set.}\medskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Plane or block & Repertoire & In body & Coverage\\ \midrule
+Plane 0 & 27,596 & 22,936 & 83.11\%\\
+Plane 2 & 60,972 & 25,695 & 42.14\%\\
+Plane 3 & 13,429 & 25 & 0.19\%\\
+Total & 101,997 & 48,656 & 47.70\%\\ \midrule
+Extension A & 6,592 & 5,712 & 86.65\%\\
+Unified Ideographs & 20,992 & 17,223 & 82.05\%\\
+Extension B & 42,720 & 25,655 & 60.05\%\\
+Extension C & 4,160 & 4 & 0.10\%\\
+Extension D & 223 & 0 & 0.00\%\\
+Extension E & 5,774 & 12 & 0.21\%\\
+Extension F & 7,473 & 23 & 0.31\%\\
+Extension I & 622 & 1 & 0.16\%\\
+Extension G--J & 13,439 & 25 & 0.19\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These percentages describe distinct code points in the body, not font glyph quality and not the number of character occurrences. The body also contains 116 non-Han code-point types, including punctuation-like and other recorded forms. The dataset keeps the original project mappings in the text so that a page can be reconstructed even when a receiving system lacks a glyph.
+
+\subsection{Project-private forms and font package}
+The body uses 189 project private-use code points in 235 occurrences. They are distributed across plane 0 and plane 15. They are stable project mappings, not a claim that Unicode will never encode the corresponding printed forms. Three examples are U+E701 on page 349, U+E704 on page 373, and U+E705 on page 407. Each is tied to an original cell, a page, and a research record. An IDS or descriptive placeholder can accompany the private-use character when text is exchanged without the project font.
+
+The released font package includes a large Wuyingdian face and small-type faces for planes 0, 2, and 15. The supplied Wuyingdian faces map 49,457 large-face code points, 30,861 plane-0 code points, 61,255 plane-2 code points, and 42,620 plane-15 code points. A comparison with the corresponding general small-type faces finds 19,443 changed plane-0 mappings, 11,816 changed plane-2 mappings, and 23 changed plane-15 mappings. These numbers report changed outlines in the two supplied font families, not the number of characters in the book.
+
+Font coverage alone does not establish a character identity. For that reason, font files are distributed with their checksums, source records, and private-use registry. The project records 189 private-use body types, rather than silently replacing them with a visually similar Unicode character.
+
+\section{From searchable text back to the witness}
+\subsection{A page with every relation}
+Page 362 contains a fold register, large headwords, small commentary, circled large forms, framed source titles, single-cell multi-scalar forms, and explicit blank positions. It is therefore a compact demonstration of the dataset ontology. The ordered body begins with the entry for 事. The page also includes the framed sequence \emph{書大禹謨} and the following phrase \emph{三事正德利用後生}. The register is stored separately as ``子集上 亅部 三畫至十五畫 二十六''.
+
+\panel{.99}{cells}{Examples of cell-level formatting. A circled large form, a multi-scalar cell, and a raised form are shown with the source crop and the recorded cell index.}
+
+\subsection{Title boundaries and edition checking}
+Page 312 shows two complementary title decisions. ``唐韻'' and ``韻會'' are adjacent but separated by a frame boundary. ``史記儒林傳'' is split across two columns while its frame relation continues. The title annotations let a reader retain both the text and the typographic evidence that establishes those groupings.
+
+\panel{.99}{titles}{Two title relations on page 312. The first pair is adjacent text with a boundary between the two framed titles. The second title continues from one column to the next. Numbers are zero-based glyph indices.}
+
+These links also support edition research. On page 349, the online \emph{Kangxi Zidian} entry for 乑 writes the later form as a descriptive placeholder ``〈亻下从人人〉'', while the scan has one printed cell recorded as U+E701. On page 362, the online entry for 事 states an editorial correction and gives ``六府三事允治'' as the corrected reading. The dataset does not decide whether the correction is right. It makes the source location and the printed reading available for direct comparison.
+
+\panel{.99}{cases}{Two page-linked edition examples. The left crop is the private-use form on page 349. The right row returns the corrected passage on page 362 to the source cells.}
+
+A searchable text service finds a phrase. KXZD records its printed occurrence, cell, title frame, and source scan. In edition research, page-faithful reconstruction lets a scholar distinguish a change to a character, title boundary, line transition, or fold register. This is useful for collation, quotation checking, font authoring, and page-faithful digital reading.
+
+\section{Data quality, access, and limitations}
+The release is intentionally explicit about annotation status. All 6,824 annotated pages have layout geometry marked as a machine proposal. Frame geometry is marked human-derived on 411 pages and machine-proposed on 6,413. Frame edges are human-verified on 411 pages and unannotated on 6,413. The fold-column status is unreviewed on all annotated pages. One page has a draft transcription status. These fields allow users to select a subset instead of treating every coordinate as an independent gold judgment.
+
+The image and font rights status in the release metadata is unverified. Users should confirm the applicable scan, font, and publication permissions before redistribution or commercial use. The project fonts are reconstruction resources and do not imply that every original carving has been recovered. Private-use mappings require the accompanying registry and font.
+
+KXZD is a dataset release. It reports no learned-model benchmark and no claim that a future recognizer will recover every relation. The intended evaluations are separate and should score page regions, line structure, glyph boxes, reading order, title membership, frame extent, circles, fold transcription, and Unicode or project-private text independently. A model that obtains a good character error rate can still put a citation in the wrong column or lose a title boundary.
+
+\section{Conclusion}
+KXZD treats a printed half-leaf as linked evidence. The page frame, fold register, lines, cells, text order, circles, title frames, and source fonts are released as a single annotation unit. The Wuyingdian \emph{Kangxi Dictionary} contributes a large and unusual character inventory, while its repeated dictionary layout makes formatting relations visible and testable. With 6,824 annotated scans, 48,656 distinct Unicode Han characters, and explicit records for 189 project-private forms, the dataset supports training for layout-plus-text recognition and gives edition researchers a direct path from a searchable reading back to the printed witness.
+
+\section*{Data and code availability}
+The release, collection manifests, annotations, and font checksums are available in the KXZD repository \cite{release}. The statistics in this paper are generated from the repository's version 0.0.2 data and Unicode Character Database 18.0.0. The paper figures are included with the source archive.
+
+\bibliographystyle{plain}\input{references}
+\end{document}
