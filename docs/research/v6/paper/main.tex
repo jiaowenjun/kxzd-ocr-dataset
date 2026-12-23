@@ -1,0 +1,265 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=23mm,right=23mm,top=20mm,bottom=21mm,headheight=15pt,headsep=12pt]{geometry}
+\usepackage{xeCJK,booktabs,graphicx,xcolor,amsmath,array,url}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont[BoldFont={Songti SC Bold}]{Songti SC}\setCJKmonofont{Songti SC}}{\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}\setCJKmonofont{FandolSong-Regular.otf}}
+\IfFontExistsTF{Heiti SC Light}{\setCJKsansfont[BoldFont={Heiti SC Medium}]{Heiti SC Light}}{\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}}
+\definecolor{ink}{RGB}{24,53,75}\definecolor{link}{RGB}{0,95,91}
+\usepackage[colorlinks=true,allcolors=link,pdfauthor={Jiao Wenjun},pdftitle={KXZD v6}]{hyperref}
+\setlength{\parskip}{3pt}\setlength{\parindent}{1.2em}\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\plate}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#1\linewidth]{figures/#2.png}\par\smallskip\begin{minipage}{.975\linewidth}\small #3\end{minipage}\end{minipage}\par\medskip}
+\newcommand{\byline}{Jiao Wenjun\quad\href{mailto:jwjzczy@163.com}{\texttt{jwjzczy@163.com}}}
+\newcommand{\paperhead}[1]{\begin{center}{\fontsize{17}{22}\selectfont\bfseries\color{ink}#1\par}\vspace{10pt}\byline\end{center}}
+\newcommand{\sub}[1]{\par\medskip\noindent\textbf{\color{ink}#1}\quad}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tcap}[1]{\par\medskip\noindent{\small\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\starttab}{\begingroup\small\centering\setlength{\tabcolsep}{7pt}}
+\newcommand{\stoptab}{\par\endgroup\medskip}
+\newcommand{\nextpage}{\clearpage}
+\renewcommand{\thesection}{\arabic{section}}
+\raggedbottom
+\begin{document}
+\paperhead{KXZD: A Page-Linked Dataset for Hierarchical Reconstruction of the Wuyingdian \emph{Kangxi Dictionary}}
+\begin{abstract}
+A search for a corrected quotation can miss the very passage a reader wants to check. In the Wuyingdian \emph{Kangxi Dictionary}, eight printed cells on page 362 correspond to a six-character reading in an online transcription. KXZD links the printed sequence to the scan while preserving the arrangement of the page. Of 6,824 annotated half-leaves, 6,823 passed first review and one remains a draft. The records contain 2,246,624 occupied cells, 54,243 explicit blanks and 219,032 framed groups. Text, reading order, type size, marks and fold inscriptions can be examined together. We describe the proofreading workflow and evaluate logical addresses, registration to exported cells and recognition separately. On 160 test pages a fixed occupancy pattern reaches F1 0.750. A scan-based baseline reaches 0.934 in two runs, but its address-constrained cell-box F1 is only 0.076 and 0.077. All 41,181 test occurrences lack ink boxes. The geometric results therefore measure agreement with a proposed grid. Three case studies show how page links preserve evidence for comparing readings, identifying frame boundaries and inspecting rare printed forms.
+\end{abstract}
+
+\section{Introduction}
+A dictionary page tells its reader where an entry begins, how an explanation continues and which characters a frame encloses. A transcription can preserve every character while losing these distinctions. In a double line of commentary, for example, the reader must know where to return to the top of the adjoining line. In a critical edition, replacing a quotation with a shorter reading changes subsequent string offsets even though no type has moved on the page.
+
+We treat one-to-one digitization as a goal for \emph{correspondence}. A reader should be able to move from a transcription to an occurrence, inspect its cell in the scan and reconstruct the surrounding layout. This supports two uses of equal importance. An OCR system can learn how to order and arrange text. A scholar can compare readings while retaining the printed context of each intervention. The original scan remains necessary for judging stroke details.
+
+The Wuyingdian scans show fine inner rules, large headwords, paired small lines, circled forms and framed references. Repeated columns make a layout prior explicit. The broad character repertoire also exposes cases where ordinary fonts fail. We contribute the linked records, a description of how reviewers constructed them, and a benchmark that separates errors in layout, coordinates and text.
+
+\section{Related work and scope}
+Joint analysis and historical layout datasets support region and character recognition \cite{mth,m5,cab}. Research on imperial editions addresses reading order \cite{imperial}. HisDoc-OCR and TongGuOCR examine grounding and layout-aware recognition \cite{cao,tong}, while HisDoc1B, MegaHan97K and EvaHan expand coverage and evaluation \cite{his,mega,eva}. KXZD also records the cells and frame boundaries that a reader needs to recover a passage after a change in its transcription. This task connects recognition with digital libraries and scholarly transcription \cite{ctp,tei}.
+
+\nextpage
+
+\section{From an occurrence to a page}
+The catalog page, the scan filename and the leaf number carved in the fold are distinct identifiers. On page 362 the file is \code{01\_0031\_L.jpg} and the fold inscription ends in 二十六. Fold text is transcribed separately. Appending it to the body would create an artificial transition between a dictionary entry and a leaf number.
+
+\plate{1}{ontology}{\textbf{Figure 1.} Relations on a half-leaf. A recorded blank reserves a cell but contributes no occurrence. An occurrence can supply several scalars to the body.}
+
+\sub{Units of transcription} Let $C$ be the cells of a page, $B$ its recorded blanks and $G$ its printed occurrences. The annotation pairs $C\setminus B$ with $G$ one to one. Each occurrence has a nonempty span $[a,b)$ in the whitespace-stripped body, indexed from zero in Unicode scalars. Following \code{reading\_order} reconstructs that body. On page 362 the circled numeral 十一 occupies one large cell and spans $[297,299)$. Counting scalars as cells would shift all subsequent assignments.
+
+\sub{Addresses and marks} A cell links a logical rectangle to an exported scan rectangle. Its address includes the page and all four logical coordinates. A circle targets an occurrence. For a \code{book-title-box}, fragments sharing a page-local overlay ID form a group. Their open edges and ordered targets encode continuation. The mark records visible framing. Identifying the cited work requires bibliographical interpretation.
+
+\plate{1}{sheet}{\textbf{Figure 2.} Page 362. The scan, overlaid regions and cells, and body reset from the labels show both sizes, circles, framed text and spacing. The reset illustrates editable composition.}
+
+\sub{Evidence retained} A local private-use value records a rendering choice. The scan preserves the carved form. A proposed editorial reading may point back to the same span without replacing it. Section~9 demonstrates this last relation in a separate index. The page JSON contains the original transcription and layout. It does not contain a history of external emendations.
+
+\nextpage
+
+\section{Coverage and release contract}
+KXZD v0.0.3 \cite{release} lists 7,738 half-leaves in 13 collections. Of 7,658 available scans, 6,824 have page annotations. The other 834 scans carry coverage codes for blank (580), unannotated (250) or pending (4). The 80 catalog entries without an image retain a null image field and a coverage code of blank (75) or unannotated (5). A coverage code alone cannot establish what was printed on a missing scan. Page 26 is a draft and is included only in corpus counts. The other 6,823 annotated pages passed first review.
+
+\tcap{Table 1. Annotation units across 6,824 pages}
+\starttab\begin{tabular}{@{}lr@{\qquad}lr@{}}\toprule
+Object & Count & Object & Count\\\midrule
+Body frames & 6,824 & Fold regions & 6,824\\
+Body columns & 53,620 & Small-text runs & 186,645\\
+Large occurrences & 58,356 & Small occurrences & 2,188,268\\
+Explicit blanks & 54,243 & Multi-scalar cells & 1,526\\
+Circled targets & 5,348 & Circles with boxes & 5,337\\
+Framed groups & 219,032 & Visible fragments & 238,049\\
+Cross-column groups & 5,682 & Nonempty folds & 3,469\\
+\bottomrule\end{tabular}\stoptab
+
+Together the two sizes yield 2,246,624 occupied cells and 2,248,370 body scalars. Adding explicit blanks brings the cell count to 2,300,867. The median page contains 349 occupied cells. The 11 circles without a box still have a target, so counting marks and counting detectable boxes give different denominators.
+
+\sub{Joining the files} Follow \code{data/catalog.json} to a collection's \code{manifest.json}. The source page padded to five digits gives \code{kwyd-NNNNN}. This page key survives changes of filename under the same numbering convention. Resolve the image path from the collection directory and check its SHA-256. Read \code{labels/annotations/<page\_id>.json} for annotated pages and \code{labels/coverage.json} for other records. Missing scans have \code{image\_status} set to \code{not\_available}.
+
+\sub{Field semantics} In \code{kangxi-page-annotation/2.0}, a glyph references its cell by ID. The logical \code{grid\_bbox} uses small-cell units. The exported \code{bbox\_xyxy} gives a half-open rectangle in pixels from the upper left. An independent ink rectangle would use \code{ink\_bbox\_xyxy}. The excerpt preserves the actual field names and page offsets. The companion file \code{minimal-page-362.json} includes the image hash and full records for this pair.
+
+\begingroup\small
+\begin{verbatim}
+{"page_id":"kwyd-00362",
+ "glyphs":[{"id":"p0362-b1-l1-run-0-g14","text":"事",
+            "text_span_cp":[75,76],"cell_id":"cell-p0362-b1-l1-run-0-g14",
+            "ink_bbox_xyxy":null}],
+ "cells":[{"id":"cell-p0362-b1-l1-run-0-g14","grid_bbox":[12,14,13,15],
+           "bbox_xyxy":[1280.069,2017.221,1374.22,2107.904],
+           "geometry_status":"machine_proposal"}]}
+\end{verbatim}
+\endgroup
+
+\sub{Versioning} The benchmark froze v0.0.2. The v0.0.3 changes under \code{data/} affect manifests and coverage, leaving image bytes and individual annotations unchanged. Occurrence and cell IDs are local to a page snapshot. A new segmentation requires a versioned correspondence between old and new IDs. The excerpt is a projection of the original fields, not a complete input to the validator.
+
+\sub{Frozen split} The benchmark reads \code{v5/results/split.csv} in the research directory. The following SHA-256 digest identifies the file.
+\par\noindent{\small\code{93d7f0f62f111ba4f273afe074e9a802b372f114b3bcac60d3d39f49fba09fd3}}
+
+\nextpage
+
+\section{How reviewers reconstruct the layout}
+\sub{Stage 1. Compose the text} In the \code{guji-ocr} proofreader \cite{font}, an annotator corrects a \code{.gj} draft and renders it beside the scan. A regular half-leaf has eight large columns of twelve large positions. A large position occupies two small-cell heights. Each column can therefore hold two small lines of up to 24 positions. Within a small group, reading proceeds down the right line, then down the left, before the next large item. The available height determines how the text is divided.
+
+The layout module \code{auto-flow.ts} closes a small group at a large item, maps source spans to cells and carries circles and frames forward. An explicit asterisk reserves a blank. The frame module \code{page-frame.ts} keeps the visible frame fixed even if the last columns are unused. These rules make the order inspectable before coordinates enter the comparison.
+
+\sub{Stage 2. Register the grid} A reviewer rescales the rendering to align its frame with the fine inner rules of the scan, then compares the grids. In \code{scan-grid.ts}, grid points follow a quadrilateral so that opposite edges need not be parallel. The preview component \code{use-page-previews.ts} links the scan and rendering. This locates a cell on the scan. A broken stroke, an off-center glyph or ink crossing a rule still requires inspection. The benchmark in Section~8 uses a simpler rectangular estimate from the scan.
+
+\plate{.96}{cells}{\textbf{Figure 3.} A circled occurrence, a stacked numeral and a raised form. The last starts above the usual grid. The fixed benchmark candidates cover only the regular grid.}
+
+\section{What the review establishes}
+One person annotated each page submitted for review. A second reviewer had to accept the transcription, layout, proposed frame and proposed grid before marking the page \code{first}. The reviewer saw the proposal. The status documents human review and cannot give an independent error rate. Subsequent \code{.gj} revisions document further checks. At \code{guji-ocr} revision \code{f486dcfe}, all 6,824 source hashes matched. Of these files, 3,742 appeared in more than one commit. Repairs include the inner rule on page 1270 and grid drift on pages 5803 and 5810.
+
+The corpus audit checks that every recorded occurrence links to an occupied cell and that reading-order spans reconstruct the transcription. These tests detect broken links even when they cannot detect a consistently misread character. All 6,824 layout geometries retain their machine origin. Fold regions have a separate unreviewed status. Only 411 pages have four human-verified frame edges. We found no populated ink box across the corpus.
+
+\nextpage
+
+\sub{Geometric references} We joined \code{frame\_edges} to the frozen split. The 411 pages marked \code{human\_verified} have frame geometry derived from those lines. The remaining 6,413 frames are machine proposals. None of the 160 test pages belongs to the first set. The 41,181 occupied test cells all carry \code{machine\_proposal} and every corresponding ink box is null.
+
+\tcap{Table 2. Rectangular locator versus recorded frames. Edge errors in scan pixels}
+\starttab\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Reference & Pages & Mean IoU & Mean MAE & Median & P90 & Max\\\midrule
+Verified edges & 411 & 0.927 & 32.34 & 30.18 & 34.38 & 134.78\\
+Proposed test frames & 160 & 0.924 & 33.65 & 31.31 & 48.95 & 145.56\\
+\bottomrule\end{tabular}\stoptab
+
+Edge MAE averages absolute left, top, right and bottom deviations per page. The rows use different page populations and references. The first three collections account for 410 of the 411 verified pages. The second row tests agreement with proposals. Neither row estimates the accuracy of unsampled pages.
+
+\sub{Independent audit still needed} The original list of 119 pages targets specific features. We separately drew 105 pages without replacement from 17 nonempty collection-by-frame strata, retaining inclusion probabilities. The feature list can supplement rare phenomena. Neither set has been independently relabeled. Two annotators would see only the scan, then a third would adjudicate disagreements. Only after locking these records would we compare text edits, missed cells, links and edge deviations, reporting denominators and page-level intervals. We have no such estimates yet.
+
+\section{Characters and edition fonts}
+Of 48,961 distinct body scalars, 48,656 have the Unicode 18.0.0 property \code{Unified\_Ideograph} \cite{ucd}. The denominator in each row is the number with this property in that range. A plane contains multiple blocks. The 22,936 on plane 0 include 17,223 in the basic block, 5,712 in Extension A and one in the compatibility block.
+
+\tcap{Table 3. Distinct unified ideographs by plane and selected block}
+\starttab\begin{tabular}{@{}lrrr@{}}\toprule
+Range & Property values & Body values & Coverage\\\midrule
+All planes & 101,997 & 48,656 & 47.70\%\\
+Plane 0 & 27,596 & 22,936 & 83.11\%\\
+Plane 2 & 60,972 & 25,695 & 42.14\%\\
+Plane 3 & 13,429 & 25 & 0.19\%\\
+\midrule Basic CJK block & 20,992 & 17,223 & 82.05\%\\
+Extension A & 6,592 & 5,712 & 86.65\%\\
+Extension B & 42,720 & 25,655 & 60.05\%\\
+\bottomrule\end{tabular}\stoptab
+
+\sub{Private-use policy} The body contains 189 private-use values in 235 occurrences. A local registry gives construction notes for 153 types and only source locations for 36. Rendering the intended form requires the matching project font \cite{pua,font}. Exchange without that font should include a locator and, if available, a description. The count cannot establish how many distinct forms lack a standard encoding. Section~9 traces U+E701 to its source.
+
+\nextpage
+
+\sub{What the fonts recover} A character map enables display even when a system font lacks a glyph. This says little about the shape of the printed form. We separately compared two renderings with the same scan crop for up to ten hash-selected, unframed, single-scalar small cells per test page. Both fonts had to map the scalar. After Otsu binarization, cropping to the foreground and resizing to $64\times64$, we measured foreground Dice, twice the intersection area divided by the sum of the two foreground areas.
+
+\plate{.43}{font-band}{\textbf{Figure 4.} Top to bottom, scan crops, base Song and Wuyingdian small type. These five examples are from page 6863.}
+
+The 1,421 pairs came from 143 pages and only 657 distinct basic-block characters. Mean Dice was 0.253 for base Song and 0.350 for Wuyingdian small type. The mean paired difference was 0.0971 and the median 0.0877. We independently resampled pages and characters with replacement, weighting each pair by the product of the two multiplicities. The 95\% percentile interval for the paired mean over 10,000 draws was [0.0853, 0.1089]. Source scans may overlap with font production. This comparison is specific to these crops and gives no estimate for PUA or extension-block forms.
+
+\section{Benchmark design and results}
+\sub{Evaluation population} We reserve the first ten collections for training (5,421 pages), Xu for validation (602), and Hai and the Supplement for testing (473 and 327). A fixed hash selects 40 pages per training collection (400 total), 48 validation pages and 80 pages from each test collection. The split tests transfer between collections of one edition. The same frozen page IDs and predictions are used throughout.
+
+\sub{Layout prior} A baseline using no images assigns every page the positions occupied on more than half of the 400 training pages. This selects 384 of 760 candidates. For the scan baseline, projection peaks estimate a rectangular inner frame. The grid generates 384 aligned small, 192 centered small and 184 large candidates. A compact convolutional neural network (CNN) predicts cell roles and text. Decoding keeps confident nonoverlapping candidates in layout order. Two runs on TITAN Xp GPUs used 12 epochs each and validation-only checkpoint selection.
+
+\tcap{Table 4. Pooled and collection-specific results. Paired values follow seeds 17 / 29}
+\starttab\begin{tabular}{@{}lrrrr@{}}\toprule
+Collection & Fixed F1 & CNN slot F1 & Text + slot F1 & Body CER\\\midrule
+Hai & .897 & .976 / .976 & .441 / .439 & 57.56\% / 57.76\%\\
+Supplement & .567 & .858 / .857 & .299 / .292 & 73.44\% / 72.82\%\\
+Pooled & .750 & .934 / .934 & .390 / .386 & 63.25\% / 63.16\%\\
+\bottomrule\end{tabular}\stoptab
+
+The control predicts 30,720 slots per collection. Hai has 26,413 occupied reference cells and the Supplement only 14,768. A dense prior thus incurs many more false positives on the latter. The scan baseline improves both collections, with a larger gain on the sparser pages.
+
+\nextpage
+
+\sub{Addresses and exported cell boxes} For each metric we pool counts over pages and compute $F_1=2TP/(N_{\rm ref}+N_{\rm pred})$. An occupied slot matches on an identical logical rectangle within the same page. The free spatial score instead sorts all box pairs with intersection over union (IoU) of at least 0.50 by decreasing IoU and greedily accepts unused pairs. The address-constrained score requires both the logical address and the threshold. The joint recall also requires exact text and uses all 41,181 reference occurrences as its denominator.
+
+\tcap{Table 5. What changes when a match must point to the correct cell?}
+\starttab\begin{tabular}{@{}lrr@{}}\toprule
+Test criterion & Seed 17 & Seed 29\\\midrule
+Logical slot matches & 38,443 & 38,287\\
+Free cell-box F1 & .1022 & .1027\\
+Different address among free pairs & 1,068 / 4,209 & 1,040 / 4,212\\
+Same address and IoU threshold, F1 & .0763 & .0773\\
+Same address, box and text, recall & 3.45\% & 3.32\%\\
+\bottomrule\end{tabular}\stoptab
+
+In the free match, 25.4\% and 24.7\% of pairs point to a different address. Requiring all three conditions leaves 1,422 and 1,368 matches. A nearby cell can be an acceptable spatial overlap but a misleading link in a critical apparatus.
+
+\sub{Sensitivity to the coordinate transform} Keeping predictions fixed, we replaced the estimated frame by each test page's recorded rectangle. Address-constrained F1 rose to 0.9286 and 0.9285. Bilinear interpolation through its stored quadrilateral gave 0.9336 and 0.9335. These controls use reference geometry unavailable to a predictor. A translation or scale error shared by a whole page can depress the cell score despite high frame IoU. The controls demonstrate this sensitivity without identifying individual ink boundaries.
+
+\plate{1}{comparison}{\textbf{Figure 5.} Page 6863, seed 17. From left, scan, label rendering, prediction and logical errors. Pale green indicates matching text at the same slot, orange a text mismatch, red a missing slot and blue outlines extra slots. The colors encode logical outcomes only.}
+
+\sub{Structural matches} Circles are scored by target address. We score a framed group by its entire ordered list of target addresses, and its start and end separately by address and endpoint role. A cross-column link is an ordered pair of adjacent group members in different large columns. A correct link may survive an error at a distant endpoint. Kendall's $\tau$ compares order on shared occupied addresses only and is averaged across pages with at least two matches.
+
+\nextpage
+
+\tcap{Table 6. Composition metrics and the distribution of errors per page}
+\starttab\begin{tabular}{@{}lrr@{}}\toprule
+Metric & Seed 17 & Seed 29\\\midrule
+Large slot / explicit blank / circle F1 & .765 / .313 / .783 & .776 / .306 / .742\\
+Group boundary / exact group F1 & .534 / .370 & .527 / .359\\
+Cross-column link F1 & .568 & .523\\
+Order on shared slots, $\tau$ & .995 & .996\\
+\midrule Missing slots, median / P90 & 10 / 39.1 & 11 / 41.6\\
+Extra slots, median / P90 & 10 / 41.0 & 9.5 / 36.1\\
+Missing endpoints, median / P90 & 12 / 24.1 & 14 / 28.0\\
+Extra endpoints, median / P90 & 56 / 81.2 & 57 / 80.0\\
+Pages with missed / extra links & 42 / 20 & 48 / 24\\
+\bottomrule\end{tabular}\stoptab
+
+Only one of 160 pages per run had exactly the reference occupied set. This criterion ignores text. Of 106 reference cross-column links, 50 and 46 were recovered, with 20 and 24 extra links. Since such links are sparse, both median error counts are zero. The affected-page counts expose failures hidden by the median. The median numbers of missed groups were 12.5 and 13, with 35 extra groups in both runs. Splitting one group can generate both a miss and several extra groups, so these counts cannot be read as edit operations. We did not measure correction time.
+
+\sub{Text evaluation} The vocabulary contains the 1,024 most frequent complete occurrence strings in the 400 training pages. We compare exact scalars without folding variants, converting scripts or aliasing private-use characters. Character error rate (CER) sums page-level Levenshtein edits and divides by the number of reference scalars after removing whitespace. Explicit blanks add no text. A multi-scalar occurrence contributes its entire string. A predicted unknown emits one U+25A1 scalar, retained in edit distance. An out-of-vocabulary (OOV) target can also receive an incorrect known prediction.
+
+\tcap{Table 7. Recall and conditional accuracy by size and vocabulary, seeds 17 / 29}
+\starttab\begin{tabular}{@{}lrrrr@{}}\toprule
+Reference & Count & Slot recall & Text given slot & Joint recall\\\midrule
+Large, in vocabulary & 408 & .662 / .664 & .752 / .738 & .498 / .490\\
+Large, OOV & 2,250 & .638 / .660 & .000 / .000 & .000 / .000\\
+Small, in vocabulary & 31,101 & .954 / .949 & .534 / .530 & .510 / .503\\
+Small, OOV & 7,422 & .954 / .947 & .000 / .000 & .000 / .000\\
+\bottomrule\end{tabular}\stoptab
+
+The middle accuracy column divides exact strings by matched slots. Joint recall divides those same hits by \emph{all} reference occurrences in the stratum. For large in-vocabulary text, seed 17 matches 270 slots and reads 203 correctly, giving 203/270 versus 203/408. OOV rates reach 84.65\% for large and 19.27\% for small type. Zero exact OOV recall follows from the closed vocabulary. Overall CER combines coverage, visual errors, occupancy and order.
+
+\sub{Density and collection} Page density is the number of body scalars per million pixels of the recorded frame. Spearman correlations with page CER were $-.509/-.495$ pooled, $-.079/-.110$ in Hai and $+.041/+.036$ in the Supplement. The pooled trend largely disappears within collections. It provides little evidence that density itself makes pages easier to read.
+
+\nextpage
+
+\sub{Retrospective OCR diagnostic} A separate historical cache yields 28,701 edits over 214,449 body scalars on 800 pages, or 13.38\% CER (page bootstrap 95\% interval 12.91--13.86\%). The 53 rejected pages count as empty outputs. A separate test on 72 supplied nonempty fold crops gives 356/625 edits (56.96\%). Exposure and use of cached text during preparation cannot be ruled out. The cache does not provide a held-out comparison with the CNN.
+
+\section{Using layout in textual criticism}
+\sub{Which words share a frame?} Page 312 places 唐韻 and 韻會 next to each other in column 4. The IDs \code{o0} and \code{o1} separate the two groups. In contrast, the bottom opening after 史記儒 in column 5 connects to 林傳 at the top of column 6. The two pieces share \code{o10}. A split at every column would turn one citation into two. Joining adjacent framed strings would instead conflate the first pair. The grouping supports a check of citation boundaries before an editor identifies works.
+
+\plate{1}{titles}{\textbf{Figure 6.} Page 312. Target numbers follow zero-based reading order. Two adjacent groups on the left contrast with one continuing group on the right.}
+
+\sub{One rare form, one address} On page 349 the entry for 乑 contains a form after 獨攺作. The web entry uses a description \cite{entries}. KXZD records one small cell at index 48, \code{cell-p0349-b1-l0-run-0-g0}. The project font renders U+E701 there. The local description combines a person radical with two vertically stacked 人 forms. The companion record provides the construction string, scan coordinates and image hash. A description can serve as a search alias while the printed evidence stays attached to one cell.
+
+\plate{1}{cases}{\textbf{Figure 7.} Left, the scan and U+E701 rendering. Right, source crops from page 362 arranged horizontally. The framed source title occupies positions 70--73 and the quotation 74--81.}
+
+\nextpage
+
+\sub{Retrieving eight printed cells with a six-character reading} In the entry for 事 on page \code{kwyd-00362}, the reference to 書大禹謨 is followed by 三事正德利用後生. This reading is visible in Figure~7 and recorded in \code{0362.gj} (blob \code{451fac7b}). The online edition's 考證 note says that 後 was misprinted and that 三事 does not connect with the next six characters. It concludes “謹照原文改爲六府三事允治” \cite{entries}. This is the web note's reasoning. The responsible editor and date are unknown. We have not collated a second printed edition.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+Printed text & 三 & 事 & 正 & 德 & 利 & 用 & 後 & 生\\
+Body offset & 74 & 75 & 76 & 77 & 78 & 79 & 80 & 81\\
+Cell suffix & g13 & g14 & g15 & g16 & g17 & g18 & g19 & g20\\\bottomrule
+\end{tabular}
+\end{center}
+The cell prefix is \code{cell-p0362-b1-l1-run-0-}. An exact search in the original body finds the eight characters once and the six-character reading zero times. We indexed the latter as an alias for the entire span $[74,82)$. Both keys now retrieve the same eight cells. The following 詩小雅 still occupies $[83,86)$ in group \code{o6} across columns 2 and 3. We do not assign six characters to eight cells individually. This index is a demonstration in \code{case-362.json}. The release contains no such correction event.
+
+For example, 詩 retains \code{cell-p0362-b1-l1-run-0-g23}. Replacing the passage in a flat string would move 詩 from offset 83 to 81. Looking up the old offset 83 in that new string would retrieve 雅 instead.
+
+\section{Access, rights and limitations}
+The repository \cite{release} and its \href{https://huggingface.co/datasets/jiaowenjun/kxzd-ocr}{Hugging Face} and \href{https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr}{ModelScope} listings identify the files below. For a reproducible copy use the tagged repository. Access and permission to redistribute are separate.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Material & Repository location & Reuse license\\\midrule
+Scans & \code{data/*/images/*.jpg} & Unverified\\
+Transcriptions and labels & \code{data/*/labels/} & Unverified\\
+Font binaries & \code{fonts/*.ttf} & Unverified\\\bottomrule
+\end{tabular}
+\end{center}
+The manifests document missing scan authorizations. The repository also leaves label rights unresolved and the font notes prohibit a standalone public font package pending verification. No blanket redistribution permission can be inferred. The companion protocol documents \code{review\_audit.py}, which reads predictions, frames, vocabulary and page annotations and writes per-page counts and stratified summaries. PAGE XML and TEI can represent regions and references \cite{page,tei}. A lossless export would also need conventions for empty slots, grouped fragments, private mappings and versioned IDs.
+
+\section{Conclusion}
+The most useful result of linking text to cells is that a change of reading need not erase the arrangement that prompted it. KXZD supports reading-order OCR, editable layout and inspection of the original page. High local occupancy agreement coexists with frequent boundary errors and uncertain registration. Independent blind review, measured ink boxes and a second edition are needed to extend these findings to annotation accuracy, glyph localization and transfer across editions.
+
+\clearpage\input{references}
+\end{document}
