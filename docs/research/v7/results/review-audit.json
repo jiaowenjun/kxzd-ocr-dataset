@@ -1,0 +1,937 @@
+{
+  "geometry_status": {
+    "test_pages": 160,
+    "test_pages_overlapping_411_human_verified_frame_pages": 0,
+    "frame_status": {
+      "machine_proposal": 160
+    },
+    "occupied_cell_geometry_status": {
+      "machine_proposal": 41181
+    },
+    "glyph_ink_bbox_status": {
+      "ink_box_empty": 41181
+    },
+    "interpretation": "The current pixel-box reference is exported cell/grid geometry. It is not a set of independently annotated ink contours."
+  },
+  "fixed_grid_baseline": {
+    "train_pages": 400,
+    "decision_rule": "predict each logical candidate occupied if present in strictly more than half of the 400 training-panel pages",
+    "test": {
+      "pages": 160,
+      "fixed_predicted_slots_per_page": 384,
+      "pooled": {
+        "tp": 38505,
+        "ref": 41181,
+        "pred": 61440,
+        "precision": 0.626708984375,
+        "recall": 0.9350185765280105,
+        "f1": 0.7504311982927471
+      },
+      "by_collection": {
+        "亥集": {
+          "pages": 80,
+          "tp": 25615,
+          "ref": 26413,
+          "pred": 30720,
+          "precision": 0.8338216145833334,
+          "recall": 0.9697876045886495,
+          "f1": 0.8966796772443246
+        },
+        "補遺": {
+          "pages": 80,
+          "tp": 12890,
+          "ref": 14768,
+          "pred": 30720,
+          "precision": 0.4195963541666667,
+          "recall": 0.8728331527627302,
+          "f1": 0.5667428772423496
+        }
+      }
+    },
+    "training_occupancy_prevalence": 676,
+    "candidate_inventory": 760
+  },
+  "frame_error_quantiles": {
+    "411 human-derived edge pages": {
+      "pages": 411,
+      "mean_frame_iou": 0.9269831950577104,
+      "mean_edge_mae_px": 32.33722627737226,
+      "frame_iou_quantiles": {
+        "0": 0.7080990707031407,
+        "0.5": 0.9317858532220624,
+        "0.9": 0.9398202390235257,
+        "0.95": 0.9424606059488602,
+        "1": 0.9513613552567469
+      },
+      "edge_mae_px_quantiles": {
+        "0": 21.325000000000003,
+        "0.5": 30.175000000000058,
+        "0.9": 34.37500000000007,
+        "0.95": 39.675000000000026,
+        "1": 134.775
+      }
+    },
+    "160 held-out panel pages": {
+      "pages": 160,
+      "mean_frame_iou": 0.9235774391313024,
+      "mean_edge_mae_px": 33.645271875000006,
+      "frame_iou_quantiles": {
+        "0": 0.6762275157685151,
+        "0.5": 0.9286734730170069,
+        "0.9": 0.9694177044776693,
+        "0.95": 0.9752325752079801,
+        "1": 0.9833450444801909
+      },
+      "edge_mae_px_quantiles": {
+        "0": 9.259750000000068,
+        "0.5": 31.312499999999947,
+        "0.9": 48.95274999999998,
+        "0.95": 57.70861249999992,
+        "1": 145.55875000000003
+      }
+    }
+  },
+  "runs": {
+    "17": {
+      "seed": 17,
+      "pages": 160,
+      "logical_slot": {
+        "tp": 38443,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.9338985521329317,
+        "recall": 0.9335130278526504,
+        "f1": 0.9337057501973405
+      },
+      "address_constrained_cell_box_iou50": {
+        "tp": 3141,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.07630453794577786,
+        "recall": 0.07627303853718947,
+        "f1": 0.07628878498998118
+      },
+      "free_spatial_iou50": {
+        "tp": 4209,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.1022495384316393,
+        "recall": 0.10220732862242296,
+        "f1": 0.10222842916995567
+      },
+      "free_spatial_matches_with_different_logical_address": 1068,
+      "free_spatial_match_count": 4209,
+      "cross_address_fraction_of_free_matches": 0.25374198146828225,
+      "logical_slot_matched_pixel_iou50_rate": 0.08170538199412117,
+      "logical_slot_matched_pairs": 38443,
+      "joint_text_and_address_pixel_iou50": {
+        "tp": 1422,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.034544747837916626,
+        "recall": 0.03453048736067604,
+        "f1": 0.03453761612726942
+      },
+      "joint_text_and_logical_slot": {
+        "tp": 16054,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.39000097172286463,
+        "recall": 0.38983997474563514,
+        "f1": 0.3899204566154593
+      },
+      "reference_frame_bbox_projection_diagnostic": {
+        "tp": 38231,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.9287484209503449,
+        "recall": 0.9283650227046454,
+        "f1": 0.9285566822515028
+      },
+      "reference_frame_quadrilateral_projection_diagnostic": {
+        "tp": 38440,
+        "ref": 41181,
+        "pred": 41164,
+        "precision": 0.9338256729180837,
+        "recall": 0.9334401787231976,
+        "f1": 0.9336328860282956
+      },
+      "interpretation": "All pixel references are exported grid-cell boxes. The reference-frame projections use test reference geometry and are diagnostics only, not predictive scores or ink-boundary results.",
+      "by_collection": {
+        "亥集": {
+          "logical_slot": {
+            "tp": 25798,
+            "ref": 26413,
+            "pred": 26447,
+            "precision": 0.9754603546716074,
+            "recall": 0.9767160110551623,
+            "f1": 0.9760877790389708
+          },
+          "address_constrained_cell_box_iou50": {
+            "tp": 1908,
+            "ref": 26413,
+            "pred": 26447,
+            "precision": 0.07214428857715431,
+            "recall": 0.07223715594593572,
+            "f1": 0.07219069239500568
+          }
+        },
+        "補遺": {
+          "logical_slot": {
+            "tp": 12645,
+            "ref": 14768,
+            "pred": 14717,
+            "precision": 0.8592104369096962,
+            "recall": 0.8562432286023836,
+            "f1": 0.8577242665762252
+          },
+          "address_constrained_cell_box_iou50": {
+            "tp": 1233,
+            "ref": 14768,
+            "pred": 14717,
+            "precision": 0.08378066181966433,
+            "recall": 0.08349133261105092,
+            "f1": 0.08363574698999492
+          }
+        }
+      },
+      "page_diagnostics": {
+        "pooled": {
+          "pages": 160,
+          "body_cer": 0.6325114066595476,
+          "density_cer_spearman": -0.5089746193255149,
+          "slot_set_exact_pages": 1,
+          "cross_column_links": {
+            "tp": 50,
+            "ref": 106,
+            "pred": 70,
+            "precision": 0.7142857142857143,
+            "recall": 0.4716981132075472,
+            "f1": 0.5681818181818182
+          },
+          "page_errors": {
+            "missing_slots": {
+              "total": 2738,
+              "affected": 157,
+              "median_p90_max": [
+                10.0,
+                39.09999999999994,
+                115.0
+              ]
+            },
+            "extra_slots": {
+              "total": 2721,
+              "affected": 154,
+              "median_p90_max": [
+                10.0,
+                41.0,
+                108.0
+              ]
+            },
+            "missing_groups": {
+              "total": 2030,
+              "affected": 142,
+              "median_p90_max": [
+                12.5,
+                22.0,
+                36.0
+              ]
+            },
+            "extra_groups": {
+              "total": 5322,
+              "affected": 144,
+              "median_p90_max": [
+                35.0,
+                52.0,
+                68.0
+              ]
+            },
+            "missing_ends": {
+              "total": 2147,
+              "affected": 141,
+              "median_p90_max": [
+                12.0,
+                24.099999999999994,
+                59.0
+              ]
+            },
+            "extra_ends": {
+              "total": 8731,
+              "affected": 144,
+              "median_p90_max": [
+                56.0,
+                81.19999999999999,
+                120.0
+              ]
+            },
+            "missing_links": {
+              "total": 56,
+              "affected": 42,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                3.0
+              ]
+            },
+            "extra_links": {
+              "total": 20,
+              "affected": 20,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "亥集": {
+          "pages": 80,
+          "body_cer": 0.5755787562414889,
+          "density_cer_spearman": -0.07872945178754294,
+          "slot_set_exact_pages": 1,
+          "cross_column_links": {
+            "tp": 36,
+            "ref": 70,
+            "pred": 49,
+            "precision": 0.7346938775510204,
+            "recall": 0.5142857142857142,
+            "f1": 0.6050420168067226
+          },
+          "page_errors": {
+            "missing_slots": {
+              "total": 615,
+              "affected": 77,
+              "median_p90_max": [
+                6.0,
+                15.0,
+                26.0
+              ]
+            },
+            "extra_slots": {
+              "total": 649,
+              "affected": 76,
+              "median_p90_max": [
+                8.0,
+                14.100000000000009,
+                22.0
+              ]
+            },
+            "missing_groups": {
+              "total": 1038,
+              "affected": 77,
+              "median_p90_max": [
+                13.0,
+                20.10000000000001,
+                30.0
+              ]
+            },
+            "extra_groups": {
+              "total": 2786,
+              "affected": 79,
+              "median_p90_max": [
+                36.0,
+                47.0,
+                55.0
+              ]
+            },
+            "missing_ends": {
+              "total": 1047,
+              "affected": 77,
+              "median_p90_max": [
+                13.0,
+                22.0,
+                45.0
+              ]
+            },
+            "extra_ends": {
+              "total": 4543,
+              "affected": 79,
+              "median_p90_max": [
+                57.0,
+                77.0,
+                95.0
+              ]
+            },
+            "missing_links": {
+              "total": 34,
+              "affected": 26,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                3.0
+              ]
+            },
+            "extra_links": {
+              "total": 13,
+              "affected": 13,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "補遺": {
+          "pages": 80,
+          "body_cer": 0.7344257854821236,
+          "density_cer_spearman": 0.04098879464395284,
+          "slot_set_exact_pages": 0,
+          "cross_column_links": {
+            "tp": 14,
+            "ref": 36,
+            "pred": 21,
+            "precision": 0.6666666666666666,
+            "recall": 0.3888888888888889,
+            "f1": 0.49122807017543857
+          },
+          "page_errors": {
+            "missing_slots": {
+              "total": 2123,
+              "affected": 80,
+              "median_p90_max": [
+                16.5,
+                61.300000000000026,
+                115.0
+              ]
+            },
+            "extra_slots": {
+              "total": 2072,
+              "affected": 78,
+              "median_p90_max": [
+                18.0,
+                54.600000000000136,
+                108.0
+              ]
+            },
+            "missing_groups": {
+              "total": 992,
+              "affected": 65,
+              "median_p90_max": [
+                12.0,
+                24.10000000000001,
+                36.0
+              ]
+            },
+            "extra_groups": {
+              "total": 2536,
+              "affected": 65,
+              "median_p90_max": [
+                34.0,
+                57.0,
+                68.0
+              ]
+            },
+            "missing_ends": {
+              "total": 1100,
+              "affected": 64,
+              "median_p90_max": [
+                12.0,
+                30.200000000000017,
+                59.0
+              ]
+            },
+            "extra_ends": {
+              "total": 4188,
+              "affected": 65,
+              "median_p90_max": [
+                55.0,
+                98.10000000000001,
+                120.0
+              ]
+            },
+            "missing_links": {
+              "total": 22,
+              "affected": 16,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                2.0
+              ]
+            },
+            "extra_links": {
+              "total": 7,
+              "affected": 7,
+              "median_p90_max": [
+                0.0,
+                0.0,
+                1.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "29": {
+      "seed": 29,
+      "pages": 160,
+      "logical_slot": {
+        "tp": 38287,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.9374188967509732,
+        "recall": 0.9297248731210995,
+        "f1": 0.9335560323807666
+      },
+      "address_constrained_cell_box_iou50": {
+        "tp": 3172,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.07766324706804104,
+        "recall": 0.07702581287486948,
+        "f1": 0.07734321661952599
+      },
+      "free_spatial_iou50": {
+        "tp": 4212,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.10312660676248071,
+        "recall": 0.10228017775187587,
+        "f1": 0.1027016482980591
+      },
+      "free_spatial_matches_with_different_logical_address": 1040,
+      "free_spatial_match_count": 4212,
+      "cross_address_fraction_of_free_matches": 0.24691358024691357,
+      "logical_slot_matched_pixel_iou50_rate": 0.0828479640609084,
+      "logical_slot_matched_pairs": 38287,
+      "joint_text_and_address_pixel_iou50": {
+        "tp": 1368,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.03349411159807066,
+        "recall": 0.03321920303052379,
+        "f1": 0.033356090900224324
+      },
+      "joint_text_and_logical_slot": {
+        "tp": 15849,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.38804691134343705,
+        "recall": 0.3848619508996867,
+        "f1": 0.3864478689164147
+      },
+      "reference_frame_bbox_projection_diagnostic": {
+        "tp": 38079,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.9323262248120853,
+        "recall": 0.9246740001456982,
+        "f1": 0.92848434604506
+      },
+      "reference_frame_quadrilateral_projection_diagnostic": {
+        "tp": 38284,
+        "ref": 41181,
+        "pred": 40843,
+        "precision": 0.9373454447518547,
+        "recall": 0.9296520239916466,
+        "f1": 0.933482883058617
+      },
+      "interpretation": "All pixel references are exported grid-cell boxes. The reference-frame projections use test reference geometry and are diagnostics only, not predictive scores or ink-boundary results.",
+      "by_collection": {
+        "亥集": {
+          "logical_slot": {
+            "tp": 25752,
+            "ref": 26413,
+            "pred": 26362,
+            "precision": 0.976860632728928,
+            "recall": 0.9749744444023776,
+            "f1": 0.9759166271909048
+          },
+          "address_constrained_cell_box_iou50": {
+            "tp": 1914,
+            "ref": 26413,
+            "pred": 26362,
+            "precision": 0.07260450648660952,
+            "recall": 0.07246431681369023,
+            "f1": 0.07253434391283752
+          }
+        },
+        "補遺": {
+          "logical_slot": {
+            "tp": 12535,
+            "ref": 14768,
+            "pred": 14481,
+            "precision": 0.865617015399489,
+            "recall": 0.8487946912242686,
+            "f1": 0.8571233204554002
+          },
+          "address_constrained_cell_box_iou50": {
+            "tp": 1258,
+            "ref": 14768,
+            "pred": 14481,
+            "precision": 0.08687245355983703,
+            "recall": 0.08518418201516793,
+            "f1": 0.08602003487298711
+          }
+        }
+      },
+      "page_diagnostics": {
+        "pooled": {
+          "pages": 160,
+          "body_cer": 0.6315648966119795,
+          "density_cer_spearman": -0.49457829041232426,
+          "slot_set_exact_pages": 1,
+          "cross_column_links": {
+            "tp": 46,
+            "ref": 106,
+            "pred": 70,
+            "precision": 0.6571428571428571,
+            "recall": 0.4339622641509434,
+            "f1": 0.5227272727272727
+          },
+          "page_errors": {
+            "missing_slots": {
+              "total": 2894,
+              "affected": 159,
+              "median_p90_max": [
+                11.0,
+                41.599999999999966,
+                120.0
+              ]
+            },
+            "extra_slots": {
+              "total": 2556,
+              "affected": 155,
+              "median_p90_max": [
+                9.5,
+                36.099999999999994,
+                110.0
+              ]
+            },
+            "missing_groups": {
+              "total": 2130,
+              "affected": 142,
+              "median_p90_max": [
+                13.0,
+                23.0,
+                35.0
+              ]
+            },
+            "extra_groups": {
+              "total": 5241,
+              "affected": 145,
+              "median_p90_max": [
+                35.0,
+                51.0,
+                63.0
+              ]
+            },
+            "missing_ends": {
+              "total": 2325,
+              "affected": 142,
+              "median_p90_max": [
+                14.0,
+                28.0,
+                56.0
+              ]
+            },
+            "extra_ends": {
+              "total": 8547,
+              "affected": 145,
+              "median_p90_max": [
+                57.0,
+                80.0,
+                102.0
+              ]
+            },
+            "missing_links": {
+              "total": 60,
+              "affected": 48,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                3.0
+              ]
+            },
+            "extra_links": {
+              "total": 24,
+              "affected": 24,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "亥集": {
+          "pages": 80,
+          "body_cer": 0.5775835981237706,
+          "density_cer_spearman": -0.11008099017387821,
+          "slot_set_exact_pages": 1,
+          "cross_column_links": {
+            "tp": 35,
+            "ref": 70,
+            "pred": 51,
+            "precision": 0.6862745098039216,
+            "recall": 0.5,
+            "f1": 0.5785123966942148
+          },
+          "page_errors": {
+            "missing_slots": {
+              "total": 661,
+              "affected": 79,
+              "median_p90_max": [
+                7.0,
+                15.100000000000009,
+                22.0
+              ]
+            },
+            "extra_slots": {
+              "total": 610,
+              "affected": 76,
+              "median_p90_max": [
+                7.0,
+                14.100000000000009,
+                24.0
+              ]
+            },
+            "missing_groups": {
+              "total": 1063,
+              "affected": 77,
+              "median_p90_max": [
+                13.0,
+                22.0,
+                29.0
+              ]
+            },
+            "extra_groups": {
+              "total": 2806,
+              "affected": 79,
+              "median_p90_max": [
+                36.0,
+                46.300000000000026,
+                53.0
+              ]
+            },
+            "missing_ends": {
+              "total": 1090,
+              "affected": 77,
+              "median_p90_max": [
+                13.5,
+                23.0,
+                42.0
+              ]
+            },
+            "extra_ends": {
+              "total": 4576,
+              "affected": 79,
+              "median_p90_max": [
+                58.0,
+                75.40000000000003,
+                90.0
+              ]
+            },
+            "missing_links": {
+              "total": 35,
+              "affected": 28,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                3.0
+              ]
+            },
+            "extra_links": {
+              "total": 16,
+              "affected": 16,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "補遺": {
+          "pages": 80,
+          "body_cer": 0.7281960996749729,
+          "density_cer_spearman": 0.036465293008107004,
+          "slot_set_exact_pages": 0,
+          "cross_column_links": {
+            "tp": 11,
+            "ref": 36,
+            "pred": 19,
+            "precision": 0.5789473684210527,
+            "recall": 0.3055555555555556,
+            "f1": 0.4
+          },
+          "page_errors": {
+            "missing_slots": {
+              "total": 2233,
+              "affected": 80,
+              "median_p90_max": [
+                18.0,
+                62.0,
+                120.0
+              ]
+            },
+            "extra_slots": {
+              "total": 1946,
+              "affected": 79,
+              "median_p90_max": [
+                15.5,
+                52.80000000000015,
+                110.0
+              ]
+            },
+            "missing_groups": {
+              "total": 1067,
+              "affected": 65,
+              "median_p90_max": [
+                14.0,
+                24.10000000000001,
+                35.0
+              ]
+            },
+            "extra_groups": {
+              "total": 2435,
+              "affected": 66,
+              "median_p90_max": [
+                34.0,
+                54.0,
+                63.0
+              ]
+            },
+            "missing_ends": {
+              "total": 1235,
+              "affected": 65,
+              "median_p90_max": [
+                14.0,
+                35.400000000000034,
+                56.0
+              ]
+            },
+            "extra_ends": {
+              "total": 3971,
+              "affected": 66,
+              "median_p90_max": [
+                54.5,
+                89.0,
+                102.0
+              ]
+            },
+            "missing_links": {
+              "total": 25,
+              "affected": 20,
+              "median_p90_max": [
+                0.0,
+                1.0,
+                2.0
+              ]
+            },
+            "extra_links": {
+              "total": 8,
+              "affected": 8,
+              "median_p90_max": [
+                0.0,
+                0.10000000000000853,
+                1.0
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "size_and_vocabulary": {
+    "17": {
+      "large_in_vocab": {
+        "reference_occurrences": 408,
+        "reference_scalars": 408,
+        "logical_slot_matched": 270,
+        "exact_text_at_matched_slot": 203,
+        "unknown_placeholder_at_matched_slot": 52,
+        "logical_slot_missed": 138,
+        "slot_recall": 0.6617647058823529,
+        "exact_text_accuracy_given_matched_slot": 0.7518518518518519,
+        "joint_occurrence_recall": 0.49754901960784315
+      },
+      "large_out_of_vocab": {
+        "reference_occurrences": 2250,
+        "reference_scalars": 2273,
+        "logical_slot_matched": 1435,
+        "exact_text_at_matched_slot": 0,
+        "unknown_placeholder_at_matched_slot": 1388,
+        "logical_slot_missed": 815,
+        "slot_recall": 0.6377777777777778,
+        "exact_text_accuracy_given_matched_slot": 0.0,
+        "joint_occurrence_recall": 0.0
+      },
+      "small_in_vocab": {
+        "reference_occurrences": 31101,
+        "reference_scalars": 31101,
+        "logical_slot_matched": 29659,
+        "exact_text_at_matched_slot": 15851,
+        "unknown_placeholder_at_matched_slot": 1990,
+        "logical_slot_missed": 1442,
+        "slot_recall": 0.9536349313526896,
+        "exact_text_accuracy_given_matched_slot": 0.5344414848781146,
+        "joint_occurrence_recall": 0.5096620687437703
+      },
+      "small_out_of_vocab": {
+        "reference_occurrences": 7422,
+        "reference_scalars": 7422,
+        "logical_slot_matched": 7079,
+        "exact_text_at_matched_slot": 0,
+        "unknown_placeholder_at_matched_slot": 2187,
+        "logical_slot_missed": 343,
+        "slot_recall": 0.9537860414982484,
+        "exact_text_accuracy_given_matched_slot": 0.0,
+        "joint_occurrence_recall": 0.0
+      }
+    },
+    "29": {
+      "large_in_vocab": {
+        "reference_occurrences": 408,
+        "reference_scalars": 408,
+        "logical_slot_matched": 271,
+        "exact_text_at_matched_slot": 200,
+        "unknown_placeholder_at_matched_slot": 55,
+        "logical_slot_missed": 137,
+        "slot_recall": 0.6642156862745098,
+        "exact_text_accuracy_given_matched_slot": 0.7380073800738007,
+        "joint_occurrence_recall": 0.49019607843137253
+      },
+      "large_out_of_vocab": {
+        "reference_occurrences": 2250,
+        "reference_scalars": 2273,
+        "logical_slot_matched": 1485,
+        "exact_text_at_matched_slot": 0,
+        "unknown_placeholder_at_matched_slot": 1439,
+        "logical_slot_missed": 765,
+        "slot_recall": 0.66,
+        "exact_text_accuracy_given_matched_slot": 0.0,
+        "joint_occurrence_recall": 0.0
+      },
+      "small_in_vocab": {
+        "reference_occurrences": 31101,
+        "reference_scalars": 31101,
+        "logical_slot_matched": 29504,
+        "exact_text_at_matched_slot": 15649,
+        "unknown_placeholder_at_matched_slot": 2019,
+        "logical_slot_missed": 1597,
+        "slot_recall": 0.9486511687727083,
+        "exact_text_accuracy_given_matched_slot": 0.5304026572668112,
+        "joint_occurrence_recall": 0.5031671007363108
+      },
+      "small_out_of_vocab": {
+        "reference_occurrences": 7422,
+        "reference_scalars": 7422,
+        "logical_slot_matched": 7027,
+        "exact_text_at_matched_slot": 0,
+        "unknown_placeholder_at_matched_slot": 2237,
+        "logical_slot_missed": 395,
+        "slot_recall": 0.9467798437078955,
+        "exact_text_accuracy_given_matched_slot": 0.0,
+        "joint_occurrence_recall": 0.0
+      }
+    }
+  },
+  "method_notes": {
+    "pixel_box_reference": "the per-cell bbox_xyxy exported by the annotation pipeline",
+    "free_spatial_matching": "one-to-one greedy IoU matching without requiring equal logical grid address",
+    "address_constrained_matching": "IoU >= 0.50 only between prediction and reference with the same exact grid_bbox",
+    "size_vocab_accuracy": "exact occurrence string match conditional on logical slot being matched; denominators are reported, so this is not an end-to-end rate",
+    "oov_definition": "reference occurrence string is absent from the frozen top-1,024 training vocabulary"
+  }
+}

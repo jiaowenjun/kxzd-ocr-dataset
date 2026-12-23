@@ -1,0 +1,28 @@
+{
+  "pairs": 1421,
+  "pages": 143,
+  "distinct_characters": 657,
+  "distinct_character_range": [
+    "U+4E00",
+    "U+9F9C"
+  ],
+  "mean_paired_delta": 0.09708448089675323,
+  "median_paired_delta": 0.08768530237565286,
+  "positive_pairs": 1183,
+  "page_cluster_bootstrap_95": [
+    0.09093175434861174,
+    0.10310899648529194
+  ],
+  "character_cluster_bootstrap_95": [
+    0.09304890046378354,
+    0.10851526204924758
+  ],
+  "two_way_page_character_bootstrap_95": [
+    0.08533897095682962,
+    0.10891609011147561
+  ],
+  "bootstrap_replicates": 10000,
+  "method": "independent resampling of page and character clusters with multiplicative pair weights",
+  "interpretation": "foreground-shape similarity under the fixed scan crop, Otsu threshold, foreground crop and 64x64 resize pipeline",
+  "scope": "sample is limited to unframed single-scalar small cells in the basic CJK block"
+}
