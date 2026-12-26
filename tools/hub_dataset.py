@@ -127,7 +127,8 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
     return "\n".join(lines)
 
 
-def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf") -> dict[str, Path]:
+def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf",
+            hash_images: bool = True) -> dict[str, Path]:
     """Validate source files first. Generate platform metadata outside the source tree."""
     version = (root / "VERSION").read_text(encoding="utf8").strip()
     if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version):
@@ -150,7 +151,7 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf")
         manifest = read_json(folder / "manifest.json")
         if any(s["rights_status"] == "restricted" for s in manifest["sources"]):
             raise ValueError(f"{name} restricted")
-        pages, scans, labels = check_collection(root, entry, True)
+        pages, scans, labels = check_collection(root, entry, hash_images)
         for rel in ("manifest.json", "README.md", "labels/coverage.json"):
             paths[f"data/{name}/{rel}"] = folder / rel
         for row in manifest["pages"]:
@@ -269,6 +270,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare", choices=("hf", "ms"), help="只导出与指定平台不同的文件")
     mode.add_argument("--platform", choices=("hf", "ms"), help="按指定平台规则导出完整副本，默认 hf")
+    parser.add_argument("--skip-image-hash", action="store_true",
+                        help="原图未变更时跳过原图字节摘要读取，仍检查清单、路径和标注")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = args.output.resolve()
@@ -277,7 +280,8 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     entries = read_json(root / "data/catalog.json")["collections"]
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
-        paths = prepare(root, Path(work), entries, args.compare or args.platform or "hf")
+        paths = prepare(root, Path(work), entries, args.compare or args.platform or "hf",
+                        hash_images=not args.skip_image_hash)
         paths.update(support_files(root))
         remote = remote_files(args.compare) if args.compare else {}
         for name in sorted(remote.keys() - paths.keys() - {".gitattributes"}):

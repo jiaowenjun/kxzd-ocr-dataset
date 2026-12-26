@@ -12,7 +12,7 @@ python3 tools/check_collections.py
 (cd fonts && shasum -a 256 -c SHA256SUMS)
 ```
 
-校验失败时停止发布。`--skip-image-hash` 只适用于快速结构检查，正式发布必须运行默认的全量图片摘要校验。
+校验失败时停止发布。只有本次发布未修改原图时，才跳过原图字节摘要读取。清单中的图片摘要仍与对应单页 JSON 交叉核对，结构校验也会确认图片路径存在。运行 `python3 tools/check_collections.py --skip-image-hash`。若本次修改、替换或新增原图，只对变更图片核对 SHA-256 并记录范围。在线增量比较也可添加 `--skip-image-hash`，避免读取未变更原图字节。
 
 ## 在线原始数据发布
 
@@ -24,8 +24,8 @@ export HF_HUB_CACHE="$KXZD_WORK/var/hf-hub" HF_XET_CACHE="$KXZD_WORK/var/hf-xet"
 export HF_DATASETS_CACHE="$KXZD_WORK/var/hf-datasets"
 export MODELSCOPE_CACHE="$KXZD_WORK/var/modelscope"
 stage=$(mktemp -d "$TMPDIR/hubs.XXXXXXXX")
-python3 tools/hub_dataset.py --compare hf --output "$stage/hf"
-python3 tools/hub_dataset.py --compare ms --output "$stage/ms"
+python3 tools/hub_dataset.py --compare hf --skip-image-hash --output "$stage/hf"
+python3 tools/hub_dataset.py --compare ms --skip-image-hash --output "$stage/ms"
 ~~~
 
 每条命令先校验数据并生成卡片和分集索引，再比较远端文件大小和摘要。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。请使用新的输出目录，检查输出清单，只有确有变更时才上传。两个平台的卡片均从根目录 VERSION 读取全书版本并链接到相应的 Git 标签。
@@ -41,7 +41,7 @@ modelscope upload jiaowenjun/kxzd-ocr "$stage/ms" --repo-type dataset --revision
 
 首次上传或大批量修订时按分集分批执行，先传原图和标注，后传元数据、总目录和根目录卡片。恢复中断任务时重新导出差异。工具只添加或更新文件，不删除远端多余内容。不要对增量目录使用 `--sync` 或 `--delete`。
 
-验收时在新的暂存目录再次运行两条比较命令。输出目录应为空，并逐条确认仅远端存在的文件。核对平台许可字段与来源记录。按分集核对预览行数与原图数，分别抽查有标注和无标注的页面，并核对元数据指向的 JSON。以下示例使用 `datasets`、`Pillow` 和支持 `MsDataset` 的 `modelscope`，展示如何取出同一分集的首行。首次加载可能下载对应分集，请将数据缓存也设在工作卷。
+验收时在新的暂存目录再次运行两条比较命令，原图未变更时仍添加 `--skip-image-hash`。输出目录应为空，并逐条确认仅远端存在的文件。核对平台许可字段与来源记录。按分集核对预览行数与原图数，分别抽查有标注和无标注的页面，并核对元数据指向的 JSON。以下示例使用 `datasets`、`Pillow` 和支持 `MsDataset` 的 `modelscope`，展示如何取出同一分集的首行。首次加载可能下载对应分集，请将数据缓存也设在工作卷。
 
 ~~~python
 from datasets import load_dataset

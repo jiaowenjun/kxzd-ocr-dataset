@@ -6,7 +6,7 @@
 
 ## 数据集概况
 
-当前 v0.0.3 包含以下内容。
+当前 v0.0.4 包含以下内容。
 
 | 项目 | 数量 |
 | --- | ---: |
@@ -181,7 +181,7 @@ git clone --filter=blob:none --no-checkout \
 cd kxzd-ocr-dataset
 git sparse-checkout init --cone
 git sparse-checkout set data/子集 fonts
-git checkout v0.0.3
+git checkout v0.0.4
 ~~~
 
 完整仓库约 13 GiB。只需要一个分集时建议使用稀疏检出或在线平台下载。GitHub Releases 从 v0.0.2 起不再发布新的数据 ZIP。
