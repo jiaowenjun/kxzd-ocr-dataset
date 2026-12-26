@@ -2,6 +2,20 @@
 
 《康熙字典》武英殿本 OCR 数据集提供原始扫描图、页级 OCR 转写、字格位置和版面标注，适合古籍 OCR、版面分析、异体字研究和数字化阅读项目使用。
 
+### 第 312 页标注示例
+
+下图来自 `kxzd-dataset-viewer`。每张截图单独显示一类标注，点击图片可查看原尺寸。
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/images/page-0312-large-glyph.png"><img src="docs/images/page-0312-large-glyph.png" alt="第 312 页大字标注" width="220"></a><br>大字</td>
+    <td align="center"><a href="docs/images/page-0312-small-glyph.png"><img src="docs/images/page-0312-small-glyph.png" alt="第 312 页小字标注" width="220"></a><br>小字</td>
+    <td align="center"><a href="docs/images/page-0312-title.png"><img src="docs/images/page-0312-title.png" alt="第 312 页书名标注" width="220"></a><br>书名</td>
+  </tr>
+</table>
+
+更多标注类别及图层可在[在线查看器第 312 页](https://weimo.ink/kxzd-dataset/?page=312)交互查看。
+
 ## 项目入口
 
 | 用途 | 入口 |
@@ -31,6 +45,24 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 数据按子集、丑集、寅集、卯集、辰集、巳集、午集、未集、申集、酉集、戌集、亥集和補遺分集。備考目录已预留，当前没有纳入数据索引。
 
 每个分集都是一个独立的数据单元。分集清单保留完整页目，因此缺少扫描图或正式标注的页也能被准确识别。
+
+### 页面与文字统计
+
+页目、扫描图和标注页数量按 v0.0.4 分集清单统计。页目是目录记录数，扫描页是实际有 JPG 的页，二者不相等。字符与 Unicode 汇总采用 KXZD v7 论文所复算的 v0.0.3 正文快照。v0.0.4 修订了六页转写，因此这些文字指标应视为最近一次已发布的全量审计基线，不是 v0.0.4 的逐项重算值。正文字符数按 Unicode 标量计数，包含多码位字符的每个码位；它不是字格数或印刷字形实例数。
+
+| 指标 | 数量 | 口径 |
+| --- | ---: | --- |
+| 全部分集目录页目 | 7,738 | 13 个分集的完整目录记录 |
+| 有原始扫描图的页 | 7,658 | JPG 文件数 |
+| 有单页 JSON 标注的页 | 6,824 | 其中 6,823 页为初校，1 页为草稿 |
+| 正文占用字格 | 2,246,624 | v0.0.3 审计，大字格与小字格，不含显式空位 |
+| 正文 Unicode 标量总数 | 2,248,370 | v0.0.3 审计，按读序展开后的字符码位数 |
+| 正文不同 Unicode 标量 | 48,961 | v0.0.3 审计，去重后的码位数 |
+| 具有统一表意文字属性的不同码位 | 48,656 | 按 Unicode 18.0.0 `Unified_Ideograph` 属性 |
+| 统一表意文字属性覆盖率 | 47.70% | 48,656 / Unicode 18.0.0 的 101,997 个统一表意文字码位 |
+| 不同私用区码位 | 189 | v0.0.3 审计，共出现 235 次，见下方说明 |
+
+“Unicode 未收录字符数”不能由私用区字符数直接得出。189 个私用码位中，153 种有本地构形说明，36 种只有原页来源定位；私用区编码本身不证明对应字符没有 Unicode 正式编码。要研究未编码字形，请结合原图、页位、构形资料和 Unicode 字符数据库逐项核验。上述 Unicode 统计仅描述本数据集中已转写正文，不代表《康熙字典》全部字头或所有古籍的覆盖率。统计来源和复算材料见 [KXZD v7 论文与结果](docs/research/v7/README.md)。
 
 ## 标注内容
 
@@ -76,11 +108,7 @@ glyphs 保存页面中的字形记录。每条记录包含字符、字形类别�
 | marks | 书名框、圈注等特殊标记 |
 | reading_order | 古籍从右向左、列内从上向下的阅读顺序 |
 
-查看器可以独立显示这些图层。不同颜色用于区分版框、正文列、大小字区域和书名标记。
-
-![第 312 页原图与标注层示意](docs/images/viewer-annotation-example.png)
-
-图中左侧是原始扫描图，右侧是根据同一页 JSON 标注绘制的查看器标注层示意。它用于帮助理解字段和图层，实际使用时请以仓库中的原图和 JSON 为准。也可以直接打开[第 312 页在线查看器](https://weimo.ink/kxzd-dataset/?page=312)进行交互查看。
+可以直接打开[第 312 页在线查看器](https://weimo.ink/kxzd-dataset/?page=312)进行交互查看。
 
 ### 标注状态
 
@@ -209,6 +237,14 @@ data/子集/
 单页 JSON 中的 image.path 从分集根目录解析，例如 images/01_0006_L.jpg。不要把 data/子集/ 再拼接到这个字段前面。
 
 格式细节见[单页标注格式](docs/specs/kangxi-ocr-dataset-format.md)、[分集清单规范](docs/specs/collection-manifest.md)和[多平台分工规范](docs/standards/distribution.md)。
+
+## 配套字体
+
+`fonts/` 提供 7 份 TTF，包含常规古籍字体以及用于武英殿原刻风格显示的字体，覆盖 Unicode 基本区、扩展 A、扩展 B 和扩展 F。阅读或重排包含罕见字、扩展区字和项目私用码位的转写时，建议安装配套字体；否则系统可能显示缺字框，或由其他字体替代字形。字体负责显示，不是判断字符身份或校勘原图的证据。具体文件、覆盖说明和校验值见 [`fonts/README.md`](fonts/README.md) 与 [`fonts/SHA256SUMS`](fonts/SHA256SUMS)。字体的公开再分发许可仍待核验。
+
+## 与数据集查看器的关系
+
+数据仓库是扫描图、单页标注、分集清单和字体的维护来源。独立的 [`kxzd-dataset-viewer`](https://github.com/jiaowenjun/kxzd-dataset-viewer) 项目提供在线 Web 查看器及 macOS、Windows 客户端。查看器按数据仓库的目录和标注格式读取数据，联动显示原图、排版正文、OCR 转写和版面标注图层；它是浏览和下载入口，不是另一份标注源。可直接使用[在线查看器](https://weimo.ink/kxzd-dataset/?page=310)，或从 README 顶部的 GitHub/Gitee 链接获取客户端源码和说明。
 
 ## 版本和使用条件
 
