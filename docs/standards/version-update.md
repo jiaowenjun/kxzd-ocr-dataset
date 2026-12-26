@@ -34,22 +34,40 @@ git ls-remote origin refs/heads/main 'refs/tags/v*'
 
 ## 3. 从修订稿更新单页 JSON
 
-1. 逐页核对原书页码、分集、五位 `page_id` 和原图身份。用 [gj_updates.py](../../tools/gj_updates.py) 比较 `annotations/NNNN.gj` 原始字节的 SHA-256 与现有 JSON 的 `provenance.source_text_sha256`。保留空白、换行、异体字和私用区码位。仅凭上游 Git 差异无法判断数据集是否已收录某次修订。
-2. 下列命令只处理已有标注的过期页。无差异时跳过导出。大型批次可分批调用生成器，最终把同批所有输出放在同一全新目录。始终指定 `--output-dir`，避免写入旧数据仓库。
+日常校对同步只处理上次同步后新增或修改的 `.gj`。**不做全书摘要校验。** 选页、导出、暂存、写回和复查使用同一批候选页。正式发布验收另见第 5 节。
+
+1. 以最近一次已同步的 `guji-ocr` 提交为基线，合并后续提交、暂存区、工作区及未跟踪的新增稿。上批带入过未提交稿时，合并上批记录的页码，逐页排除已经同步的内容，并检查可能的回退。结合对应 `edit-history/NNNN.jsonl` 核对最后一次保存。删除、改名和覆盖状态变化单独核实。已知本批页码时直接设置 `candidates` 数组。
+2. 对候选页核对分集、原书页码、五位 `page_id` 和原图身份。仅对这些页用 [gj_updates.py](../../tools/gj_updates.py) 比较源稿原始字节的 SHA-256 与 `provenance.source_text_sha256`，保留换行、空白、异体字与私用码。空候选集直接结束，禁止省略 `--pages` 触发默认全书扫描。以下 Bash 示例中的 `GJ_BASE` 取自上次同步记录。
 
 ```bash
-python3 tools/gj_updates.py --gold "$gold" > "$run/pages"
-if test -s "$run/pages"; then
-  xargs -n 32 "$PY" "$GUJI/tools/dataset/generate_page_annotations.py" \
-    --pretty --output-dir "$run/generated" < "$run/pages"
-  python3 tools/gj_updates.py --gold "$gold" \
-    --generated "$run/generated" --output "$run/review" > "$run/confirmed"
-  cmp "$run/pages" "$run/confirmed"
+drafts=datasets/kangxi-gold/annotations
+git -C "$GUJI" diff --name-only --diff-filter=AM --no-renames "${GJ_BASE:?请设置上次同步的上游提交}" -- "$drafts" > "$run/paths"
+git -C "$GUJI" ls-files --others --exclude-standard -- "$drafts" >> "$run/paths"
+# 上批同步时尚未提交的稿页也要复查。PREVIOUS_DRAFT_PAGES 为可选的逐行页码文件。
+{
+  sed -nE 's|^.*/([0-9]+)\.gj$|\1|p' "$run/paths"
+  if [[ -n "${PREVIOUS_DRAFT_PAGES:-}" ]]; then
+    cat "$PREVIOUS_DRAFT_PAGES"
+  fi
+} | awk '/^[0-9]+$/ {print $1 + 0}' | sort -nu > "$run/candidates"
+candidates=()
+while IFS= read -r page; do
+  candidates+=("$page")
+done < "$run/candidates"
+if (( ${#candidates[@]} )); then
+  check=(python3 tools/gj_updates.py --gold "$gold" --pages "${candidates[@]}")
+  "${check[@]}" > "$run/pages"
+  if test -s "$run/pages"; then
+    xargs -n 32 "$PY" "$GUJI/tools/dataset/generate_page_annotations.py" \
+      --pretty --output-dir "$run/generated" < "$run/pages"
+    "${check[@]}" --generated "$run/generated" --output "$run/review" > "$run/confirmed"
+    cmp "$run/pages" "$run/confirmed"
+  fi
 fi
 ```
 
 3. `review/data/<集名>/labels/annotations/` 保存待复核结果。工具复查稿件摘要、页 ID、图片文件名、宽高、SHA-256 和原审核状态，将 `image.path` 统一到分集根相对路径。若人工框线发生变化、导出页集合不符或源稿再次修改，先核查并在新目录重做。
-4. 对每页差异检查正文、字形、字格、标记、读序、几何、鱼尾栏、人工框线和来源摘要。对纯换字，核实正文与对应 `glyphs[].text` 同步，检查位置和关联 ID。变动超出预期时返回源稿和原图核查。确认后逐个替换已复核的目标文件，再跑摘要检查，待更新页清单应为空。
+4. 对本批每页差异检查正文、字形、字格、标记、读序、几何、鱼尾栏、人工框线和来源摘要。对纯换字，核实正文与对应 `glyphs[].text` 同步，检查位置和关联 ID。`text_span_cp` 按去除空白后的码点定位，写回 `transcription` 时保留其空白和换行。若版面数据完全相同，保留原几何来源，只更新转写稿摘要。变动超出预期时返回源稿和原图核查。确认后逐个替换已复核的目标文件，重跑本批 `"${check[@]}"`，确认输出为空。记录本次上游提交、未提交源稿页码和摘要。勘误按查看器 UTF-16 选区、原文与每个标记字格逐一核对。仅部分字格修订时保留待处理状态。
 5. 新增或取消正式标注时，单独处理 `labels/coverage.json`。每页必须在正式 JSON 和覆盖记录之间二选一。保留待核页的原因，不能用缺少标注推断纸面空白。完成人工核验后可将覆盖状态更新为 `blank`，但不得把 `pending` 或尚未核实的 `unannotated` 自动转成 `blank`。工具不会把覆盖状态自动转成正式标注。不得擅自把初次转写或机器几何提升为人工终审。
 
 ## 4. 按人工 SVG 评选更新小字

@@ -40,6 +40,17 @@ class RevisionTests(unittest.TestCase):
         self.gj.write_bytes(self.gj.read_bytes().replace(b" ", b""))
         self.assertEqual(list(gj_updates.stale_pages(self.repo, self.gold)), [2051])
 
+    def test_page_selection_skips_unrelated_inputs_and_reports_missing_pages(self):
+        manifest = self.folder / "manifest.json"
+        other = dict(self.page, page=2052, page_id="kwyd-02052")
+        self.write(manifest, {"pages": [self.page, other]})
+        # The second page has neither a local label nor a source file.
+        selected = gj_updates.stale_pages(self.repo, self.gold, {2051})
+        self.assertEqual(list(selected), [2051])
+        self.assertEqual(gj_updates.stale_pages(self.repo, self.gold, set()), {})
+        with self.assertRaisesRegex(ValueError, "9999"):
+            gj_updates.stale_pages(self.repo, self.gold, {2051, 9999})
+
     def test_coverage_is_never_automatically_promoted(self):
         self.label.unlink()
         self.write(self.folder / "labels/coverage.json", {"pages": [{"page": 2051, "status": "pending"}]})

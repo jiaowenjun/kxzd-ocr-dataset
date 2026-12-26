@@ -19,7 +19,7 @@ def source_hash(doc: dict, page: dict) -> str:
     return digest
 
 
-def stale_pages(root: Path, gold: Path) -> dict[int, tuple[dict, Path, Path]]:
+def stale_pages(root: Path, gold: Path, pages: set[int] | None = None) -> dict[int, tuple[dict, Path, Path]]:
     result = {}
     seen = set()
     for entry in read_json(root / "data/catalog.json")["collections"]:
@@ -27,6 +27,8 @@ def stale_pages(root: Path, gold: Path) -> dict[int, tuple[dict, Path, Path]]:
         coverage = {p["page"]: p["status"] for p in read_json(folder / "labels/coverage.json")["pages"]}
         for page in read_json(folder / "manifest.json")["pages"]:
             number = page["page"]
+            if pages is not None and number not in pages:
+                continue
             if number in seen or page["page_id"] != f"kwyd-{number:05d}":
                 raise ValueError(f"页码错误或重复 {number}")
             seen.add(number)
@@ -40,6 +42,8 @@ def stale_pages(root: Path, gold: Path) -> dict[int, tuple[dict, Path, Path]]:
                 continue
             if source_hash(read_json(label), page) != sha256(gj):
                 result[number] = page, label, gj
+    if pages is not None and (missing := pages - seen):
+        raise ValueError(f"未在分集清单中找到指定页码 {sorted(missing)}")
     return result
 
 
@@ -83,11 +87,15 @@ def main():
     parser.add_argument("--gold", type=Path, required=True, help="guji-ocr 的 datasets/kangxi-gold 目录")
     parser.add_argument("--generated", type=Path, help="本批新导出的单页 JSON 所在目录")
     parser.add_argument("--output", type=Path, help="仓库外的全新目录，仅暂存待复核文件")
+    parser.add_argument("--pages", type=int, nargs="+", help="只检查指定页码，不扫描全书")
     args = parser.parse_args()
     if bool(args.generated) != bool(args.output):
         parser.error("--generated 和 --output 需同时指定")
     root = Path(__file__).resolve().parents[1]
-    changes = stale_pages(root, args.gold)
+    try:
+        changes = stale_pages(root, args.gold, set(args.pages) if args.pages else None)
+    except ValueError as error:
+        parser.error(str(error))
     if args.generated:
         stage(root, changes, args.generated, args.output.resolve())
     for page in changes:
