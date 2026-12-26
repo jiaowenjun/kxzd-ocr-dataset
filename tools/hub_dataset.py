@@ -164,7 +164,7 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf",
                 row.update(image=None, image_status="not_available", image_note=note)
                 notes.append(note)
                 continue
-            if row["image"]:
+            if row["image"] and hash_images:
                 rel = row["image"]["path"]
                 if checked_path(rel).parent.as_posix() != "images":
                     raise ValueError(f"图片必须直接位于 images/ 下 {rel}")
@@ -280,8 +280,9 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     entries = read_json(root / "data/catalog.json")["collections"]
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
+        skip_unchanged_images = bool(args.compare and args.skip_image_hash)
         paths = prepare(root, Path(work), entries, args.compare or args.platform or "hf",
-                        hash_images=not args.skip_image_hash)
+                        hash_images=not skip_unchanged_images)
         paths.update(support_files(root))
         remote = remote_files(args.compare) if args.compare else {}
         for name in sorted(remote.keys() - paths.keys() - {".gitattributes"}):

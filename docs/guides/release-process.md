@@ -12,7 +12,11 @@ python3 tools/check_collections.py
 (cd fonts && shasum -a 256 -c SHA256SUMS)
 ```
 
-校验失败时停止发布。只有本次发布未修改原图时，才跳过原图字节摘要读取。清单中的图片摘要仍与对应单页 JSON 交叉核对，结构校验也会确认图片路径存在。运行 `python3 tools/check_collections.py --skip-image-hash`。若本次修改、替换或新增原图，只对变更图片核对 SHA-256 并记录范围。在线增量比较也可添加 `--skip-image-hash`，避免读取未变更原图字节。
+校验失败时停止发布。清单、页码、覆盖关系、文件路径和文件集合按全书校验。单页 JSON 只解析和校验本次改动页，使用 `--pages` 明确指定页码。原图未变更时使用 `--skip-image-hash`，不读取图片字节。变更页 JSON 仍会交叉核对页面身份和图片字段。在线增量比较也可添加 `--skip-image-hash`，避免读取未变更原图字节。
+
+```sh
+python3 tools/check_collections.py --skip-image-hash --pages 348 349 1136 1355 3809 6385
+```
 
 ## 在线原始数据发布
 
@@ -28,7 +32,7 @@ python3 tools/hub_dataset.py --compare hf --skip-image-hash --output "$stage/hf"
 python3 tools/hub_dataset.py --compare ms --skip-image-hash --output "$stage/ms"
 ~~~
 
-每条命令先校验数据并生成卡片和分集索引，再比较远端文件大小和摘要。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。请使用新的输出目录，检查输出清单，只有确有变更时才上传。两个平台的卡片均从根目录 VERSION 读取全书版本并链接到相应的 Git 标签。
+每条命令先校验全书清单、文件布局、权利状态、字体摘要和本次改动页，再生成卡片及分集索引，并比较远端文件大小和摘要。预览索引会读取各页转写内容，不把这一步当作单页 JSON 结构校验。输出目录只包含新增或发生变化的文件。仅远端存在的文件单独列在标准错误中，平台管理的 `.gitattributes` 除外。请使用新的输出目录，检查输出清单，只有确有变更时才上传。两个平台的卡片均从根目录 VERSION 读取全书版本并链接到相应的 Git 标签。
 
 全量导出时把 `--compare hf` 或 `--compare ms` 分别替换为 `--platform hf` 或 `--platform ms`，并预留足够的外置空间。不同平台可能存在[可用性差异](../standards/distribution.md#平台可用性差异)，不可将一个平台的导出目录直接上传到另一个平台。
 

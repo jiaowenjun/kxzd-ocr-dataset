@@ -38,7 +38,8 @@ def checked_path(value: str) -> PurePosixPath:
     return path
 
 
-def check_collection(root: Path, entry: dict, hash_images: bool) -> tuple[int, int, int]:
+def check_collection(root: Path, entry: dict, hash_images: bool,
+                     validate_pages: set[int] | None = None) -> tuple[int, int, int]:
     name = entry["name"]
     collection_root = root / "data" / name
     manifest = read_json(collection_root / "manifest.json")
@@ -120,18 +121,19 @@ def check_collection(root: Path, entry: dict, hash_images: bool) -> tuple[int, i
         if page not in coverage_set:
             if not label_path.is_file():
                 raise FileNotFoundError(label_path)
-            document = read_json(label_path)
-            if document.get("page_id") != page_id:
-                raise ValueError(f"{name} 页 {page}: 标注 page_id 不符")
-            if document.get("source", {}).get("source_page") != page:
-                raise ValueError(f"{name} 页 {page}: 标注 source_page 不符")
-            if status == "available":
-                document_image = document.get("image", {})
-                if document_image.get("path") != image["path"]:
-                    raise ValueError(f"{name} 页 {page}: 标注图片路径不符")
-                for key in ("width", "height", "sha256"):
-                    if document_image.get(key) != image[key]:
-                        raise ValueError(f"{name} 页 {page}: 标注图片 {key} 不符")
+            if validate_pages is None or page in validate_pages:
+                document = read_json(label_path)
+                if document.get("page_id") != page_id:
+                    raise ValueError(f"{name} 页 {page}: 标注 page_id 不符")
+                if document.get("source", {}).get("source_page") != page:
+                    raise ValueError(f"{name} 页 {page}: 标注 source_page 不符")
+                if status == "available":
+                    document_image = document.get("image", {})
+                    if document_image.get("path") != image["path"]:
+                        raise ValueError(f"{name} 页 {page}: 标注图片路径不符")
+                    for key in ("width", "height", "sha256"):
+                        if document_image.get(key) != image[key]:
+                            raise ValueError(f"{name} 页 {page}: 标注图片 {key} 不符")
             expected_labels.add(label_path.name)
             label_count += 1
     if actual_labels != expected_labels:
@@ -143,6 +145,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--skip-image-hash", action="store_true")
+    parser.add_argument("--pages", type=int, nargs="+",
+                        help="只解析并校验指定页的单页 JSON，清单和覆盖结构仍按全书检查")
     args = parser.parse_args()
     root = args.root.resolve()
     catalog = read_json(root / "data/catalog.json")
@@ -152,12 +156,18 @@ def main() -> int:
     seen_ids = set()
     seen_pages = set()
     total_pages = total_images = total_labels = 0
+    selected_pages = set(args.pages) if args.pages else None
+    found_selected_pages = set()
     for entry in entries:
         if entry.get("id") in seen_ids:
             raise ValueError(f"重复分集 ID：{entry.get('id')}")
         seen_ids.add(entry.get("id"))
-        pages, images, labels = check_collection(root, entry, not args.skip_image_hash)
         manifest = read_json(root / "data" / entry["name"] / "manifest.json")
+        if selected_pages is not None:
+            found_selected_pages.update(row["page"] for row in manifest["pages"]
+                                        if row["page"] in selected_pages)
+        pages, images, labels = check_collection(root, entry, not args.skip_image_hash,
+                                                 selected_pages)
         for row in manifest["pages"]:
             if row["page_id"] in seen_pages:
                 raise ValueError(f"重复全局 page_id：{row['page_id']}")
@@ -166,6 +176,9 @@ def main() -> int:
         total_images += images
         total_labels += labels
         print(f"{entry['name']}: pages={pages} images={images} labels={labels}")
+    if selected_pages is not None and found_selected_pages != selected_pages:
+        missing = sorted(selected_pages - found_selected_pages)
+        raise ValueError(f"指定页码未出现在分集清单中：{missing}")
     print(f"total: pages={total_pages} images={total_images} labels={total_labels}")
     return 0
 

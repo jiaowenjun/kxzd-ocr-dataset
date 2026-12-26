@@ -66,6 +66,11 @@ class HubDatasetTests(unittest.TestCase):
         self.assertIn("data/補遺/images/*", paths["README.md"].read_text())
         self.assertFalse((self.folder / "images/metadata.jsonl").exists())
 
+    def test_incremental_export_skips_unchanged_image_files(self):
+        paths = hub.prepare(self.root, self.root / "build", [self.entry], hash_images=False)
+        self.assertFalse(any(name.endswith(".jpg") for name in paths))
+        self.assertIn("data/補遺/images/metadata.jsonl", paths)
+
     def test_restricted_source_is_blocked(self):
         self.manifest["sources"][0]["rights_status"] = "restricted"
         self.write("data/補遺/manifest.json", self.manifest)
