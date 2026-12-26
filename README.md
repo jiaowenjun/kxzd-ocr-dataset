@@ -2,7 +2,18 @@
 
 《康熙字典》武英殿本 OCR 数据集提供原始扫描图、页级 OCR 转写、字格位置和版面标注，适合古籍 OCR、版面分析、异体字研究和数字化阅读项目使用。
 
-在线查看可以打开 [康熙字典数据集查看器](https://weimo.ink/kxzd-dataset/?page=310)。查看器支持原图、排版正文、OCR 文本和标注图层之间的联动。
+## 项目入口
+
+| 用途 | 入口 |
+| --- | --- |
+| 数据集维护，包含扫描原图、标注、分集清单、字体和版本历史 | [GitHub · kxzd-ocr-dataset](https://github.com/jiaowenjun/kxzd-ocr-dataset) |
+| 数据集托管，提供预览和下载 | [Hugging Face](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr)（国外访问）、[ModelScope](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr)（国内访问） |
+| Web 查看器及 macOS、Windows 客户端源码 | [GitHub · kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer)（国外访问）、[Gitee · kxzd-dataset-viewer](https://gitee.com/jiaowenjun/kxzd-dataset-viewer)（国内访问） |
+| 在线浏览原图、排版正文、OCR 文本和标注图层 | [康熙字典数据集查看器](https://weimo.ink/kxzd-dataset/?page=310) |
+
+## 论文引用
+
+Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruction of the Kangxi Dictionary*. Zenodo. [记录](https://zenodo.org/records/25557155) · [概念 DOI 10.5281/zenodo.25557154](https://doi.org/10.5281/zenodo.25557154) · [v7 版本 DOI 10.5281/zenodo.25557155](https://doi.org/10.5281/zenodo.25557155)
 
 ## 数据集概况
 
@@ -109,12 +120,6 @@ frame_annotation、columns、regions、cells 和 marks 提供从版框到字格�
 
 ## 下载和读取
 
-### 在线查看
-
-- [Hugging Face 数据集](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr)
-- [ModelScope 数据集](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr)
-- [Web 查看器](https://weimo.ink/kxzd-dataset/?page=310)
-
 在线平台提供原始 JPG、JSON、元数据和字体。平台预览行以有扫描图的页为基础，缺图页仍保留在分集 manifest.json 中。
 
 ### Hugging Face CLI
@@ -207,9 +212,9 @@ data/子集/
 
 ## 版本和使用条件
 
-当前版本是 [v0.0.3](VERSION)。页面、字体和平台数据按同一版本来源维护。
+当前版本是 [v0.0.4](VERSION)。页面、字体和平台数据按同一版本来源维护。
 
 扫描图、转写标注和字体的公开再分发条件尚未完成核验，仓库记录为 unverified。使用前请核对来源和许可条件。该状态不构成内容可以自由再分发的声明。
 
-论文与基准工作稿见 [KXZD v6 研究目录](docs/research/v6/README.md)，其中记录两阶段校对、同址格框评测、原页校勘案例与主审逐条回应。查看器和桌面应用由独立的 [kxzd-dataset-viewer](https://github.com/jiaowenjun/kxzd-dataset-viewer) 仓库维护。数据更新流程见[数据集版本更新流程规范](docs/standards/version-update.md)。
+论文与基准资料见 [KXZD v7 研究目录](docs/research/v7/README.md)。数据修订按[数据集版本更新流程规范](docs/standards/version-update.md)发布。
 
