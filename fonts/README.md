@@ -1,6 +1,8 @@
 # 字体目录
 
-`fonts/` 保存数据集与 `guji-ocr` 共用的七份正式 TTF。`guji-ocr` 的 `make link-workdirs` 会建立指向此目录的链接。字体文件和摘要在此处维护。 [SHA256SUMS](SHA256SUMS)
+`fonts/` 保存数据集与 `guji-ocr` 共用的四份正式 TTF（大字与武英殿刻体小字）。`guji-ocr` 的 `make link-workdirs` 会建立指向此目录的链接。字体文件和摘要在此处维护。 [SHA256SUMS](SHA256SUMS)
+
+小字宋体三份（`guji-plane0.ttf`、`guji-plane2.ttf`、`guji-planef.ttf`）自 2026-12-28 起移入 `guji-ocr` 仓库的 `apps/guji-preview-grid/public/fonts/`，作为常规文件随该仓库 Git 保存，不再存放于本目录；下文涉及宋体的历史记录保留原样。
 
 字体文件的来源、版本或修订号、码位覆盖和再分发条件必须在发布前核对。当前旧仓库只说明这些字体的许可尚未核验，因此本仓库保留 `rights_status = unverified` 的来源状态，不据此宣称字体可以自由再分发。许可未核验的字体不得单独发布为公开字体包。
 
