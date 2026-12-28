@@ -68,7 +68,7 @@ ModelScope 的数据集介绍按分集提供原图和标注的直达链接，优
 
 如果平台明确撤回原图，在发布工具的 `UNAVAILABLE_IMAGES` 中按平台和稳定页 ID 登记原因。仅在对应平台的导出副本中将该页设为 `image_status=not_available`、`image=null`，填写 `image_note` 并跳过图片和预览行。保留页目与允许托管的标注，卡片列出差异和实际数量。校验时先验证未经改写的源清单，再与该平台的导出清单比对。其他未登记的缺失或摘要差异必须查明后再发布。
 
-ModelScope 在[平台提交 e26c239](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/e26c2390d35a06f110df2e2b7a06ad59164ba8dc)中撤回酉集 `kwyd-05781` 的原图。对应 `v0.0.1` 的在线数据中，ModelScope 有 7,657 张图，酉集 773 张。GitHub 和 Hugging Face 有 7,658 张图，酉集 774 张。两份在线数据均有 6,824 份单页标注。平台复核允许恢复后，再移除例外、重新导出并验收。
+ModelScope 在[平台提交 e26c239](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/e26c2390d35a06f110df2e2b7a06ad59164ba8dc)中撤回酉集 `kwyd-05781` 的原图。对应 `v0.0.1` 的在线数据中，ModelScope 有 7,657 张图，酉集 773 张。GitHub 和 Hugging Face 有 7,658 张图，酉集 774 张。两份在线数据均有 6,824 份单页标注。从 `v0.0.5` 起，ModelScope 的发布清单重新纳入该页原图和预览行。补传时单独校验原图 SHA-256，并核对远端文件、清单及索引。
 
 ## 更新与验收
 

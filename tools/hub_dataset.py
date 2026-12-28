@@ -16,8 +16,8 @@ from check_collections import check_collection, checked_path, read_json, sha256
 
 
 REPO_ID = "jiaowenjun/kxzd-ocr"
-# ModelScope reverted this scan in e26c239. Remove the exception only after review.
-UNAVAILABLE_IMAGES = {"ms": {"kwyd-05781": "ModelScope 已撤回酉集第 5781 页原图。该页保留单页标注，不生成图片预览行。"}}
+# Platform-specific omissions, keyed by platform and stable page ID.
+UNAVAILABLE_IMAGES: dict[str, dict[str, str]] = {}
 
 
 def metadata(folder: Path, manifest: dict | None = None):
