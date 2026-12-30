@@ -31,7 +31,7 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ## 数据集概况
 
-当前 v0.0.5 包含以下内容。
+当前 v0.0.6 包含以下内容。
 
 | 项目 | 数量 |
 | --- | ---: |
@@ -48,7 +48,7 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ### 页面与文字统计
 
-页目、扫描图和标注页数量按 v0.0.5 分集清单统计。页目是目录记录数，扫描页是实际有 JPG 的页，二者不相等。字符与 Unicode 汇总采用 KXZD v7 论文所复算的 v0.0.3 正文快照。v0.0.4 修订了六页转写，v0.0.5 沿用这批正文。正文字符数按 Unicode 标量计数，包含多码位字符的每个码位；它不是字格数或印刷字形实例数。
+页目、扫描图和标注页数量按 v0.0.6 分集清单统计。页目是目录记录数，扫描页是实际有 JPG 的页，二者不相等。字符与 Unicode 汇总采用 KXZD v7 论文所复算的 v0.0.3 正文快照。v0.0.4 修订了六页转写，v0.0.5 沿用这批正文，v0.0.6 进一步校订五页正文并同步两页校注的来源摘要。正文字符数按 Unicode 标量计数，包含多码位字符的每个码位；它不是字格数或印刷字形实例数。
 
 | 指标 | 数量 | 口径 |
 | --- | ---: | --- |
@@ -214,7 +214,7 @@ git clone --filter=blob:none --no-checkout \
 cd kxzd-ocr-dataset
 git sparse-checkout init --cone
 git sparse-checkout set data/子集 fonts
-git checkout v0.0.5
+git checkout v0.0.6
 ~~~
 
 完整仓库约 13 GiB。只需要一个分集时建议使用稀疏检出或在线平台下载。GitHub Releases 从 v0.0.2 起不再发布新的数据 ZIP。
@@ -248,7 +248,7 @@ data/子集/
 
 ## 版本和使用条件
 
-当前版本是 [v0.0.5](VERSION)。分集版本、鱼尾栏核验状态和字体调整见[更新记录](docs/changelog/v0.0.5.md)。
+当前版本是 [v0.0.6](VERSION)。本版转写校订、分集版本和武英殿小字字形修订见[更新记录](docs/changelog/v0.0.6.md)。
 
 扫描图、转写标注和字体的公开再分发条件尚未完成核验，仓库记录为 unverified。使用前请核对来源和许可条件。该状态不构成内容可以自由再分发的声明。
 
