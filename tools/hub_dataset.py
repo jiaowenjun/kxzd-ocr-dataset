@@ -123,7 +123,7 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "[数据源、格式规范与问题反馈](https://github.com/jiaowenjun/kxzd-ocr-dataset) · "
         "[标注查看器](https://github.com/jiaowenjun/kxzd-dataset-viewer)",
         "", "配套字体见 `fonts/`。大字为 `kxzd-wyd-large.ttf`，小字为 `kxzd-wyd-small.ttf`。"
-        "三分面小字及其独立校验清单见 `fonts/legacy/`。"
+        "小字请使用合并版。校验清单见 `fonts/SHA256SUMS`。"
         "本批扫描图、转写标注及配套字体的再分发条件尚未核实（`unverified`）。"
         "请在进一步使用和分发前核对来源与许可。", "",
     ])
@@ -206,18 +206,9 @@ def support_files(root: Path) -> dict[str, Path]:
     paths = {item: root / item for item in items}
     fonts = root / "fonts"
     paths.update({f"fonts/{name}": path for name, path in font_files(fonts).items()})
-    legacy = fonts / "legacy"
-    if legacy.exists():
-        paths.update({f"fonts/legacy/{name}": path for name, path in font_files(legacy).items()})
-        # Keep the four pre-v0.0.7 download URLs in sync on both hubs.
-        aliases = {"guji-large.ttf": "kxzd-wyd-large.ttf"}
-        for plane in ("0", "2", "f"):
-            name = f"guji-wuyingdian-plane{plane}.ttf"
-            aliases[name] = f"legacy/{name}"
-        for alias, target in aliases.items():
-            if f"fonts/{alias}" in paths or f"fonts/{target}" not in paths:
-                raise ValueError(f"兼容字体路径冲突或来源缺失 {alias}")
-            paths[f"fonts/{alias}"] = paths[f"fonts/{target}"]
+    # The existing large-font URL on both hubs points to the same bytes.
+    if "fonts/kxzd-wyd-large.ttf" in paths:
+        paths["fonts/guji-large.ttf"] = paths["fonts/kxzd-wyd-large.ttf"]
     return paths
 
 
@@ -234,6 +225,8 @@ def font_files(folder: Path) -> dict[str, Path]:
         digest, name = line.split(maxsplit=1)
         if checked_path(name).name != name or not name.endswith(".ttf") or name in paths:
             raise ValueError(f"无效或重复的字体路径 {name}")
+        if name.startswith("guji-wuyingdian-plane"):
+            raise ValueError(f"三分面小字不纳入数据集 {name}")
         path = folder / name
         if path.is_symlink() or sha256(path) != digest:
             raise ValueError(f"字体文件或摘要无效 {name}")
