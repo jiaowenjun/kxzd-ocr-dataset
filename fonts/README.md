@@ -7,6 +7,8 @@
 | `kxzd-wyd-large.ttf` | 49,457 | 大字，原 `guji-large.ttf` 仅改文件名 |
 | `kxzd-wyd-small.ttf` | 56,824 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
 
+另保留[三分面版小字](legacy/)，供使用原文件名的程序和字体重建使用。三个文件共用[独立校验清单](legacy/SHA256SUMS)，默认校对应用和查看器仍加载上表两份字体。
+
 小字宋体三份（`guji-plane0.ttf`、`guji-plane2.ttf`、`guji-planef.ttf`）自 2026-12-28 起移入 `guji-ocr` 仓库的 `apps/guji-preview-grid/public/fonts/`，作为常规文件随该仓库 Git 保存，不再存放于本目录；下文涉及宋体的历史记录保留原样。
 
 字体文件的来源、版本或修订号、码位覆盖和再分发条件必须在发布前核对。当前旧仓库只说明这些字体的许可尚未核验，因此本仓库保留 `rights_status = unverified` 的来源状态，不据此宣称字体可以自由再分发。许可未核验的字体不得单独发布为公开字体包。
@@ -15,6 +17,7 @@
 
 ```sh
 (cd fonts && shasum -a 256 -c SHA256SUMS)
+(cd fonts/legacy && shasum -a 256 -c SHA256SUMS)
 ```
 
 ## 从三份小字重建
@@ -39,6 +42,8 @@ git show 67fe01d:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 ## 合并后的小字修订
 
 2026-12-31 依据未集第 4661 页「石經攺作⺝」的小字裁片重描 U+2E9D。按「中二畫連左右」接通两道内横，并补齐顶横右端。小字摘要前缀由 `2097ad733520` 更新为 `ce4a93415886`，其余字形、进距和映射不变。未集仍为 1.0.2，已发布的 v0.0.6 不变。
+
+三分面版依照合并前提交 `72b5ec4` 恢复，沿用原码位分工。`guji-wuyingdian-plane0.ttf` 的 U+2E9D 使用同一份 SVG 与定位，摘要前缀由 `ee133cc8ec15` 更新为 `d6e9d2533741`。`guji-wuyingdian-plane2.ttf` 与 `guji-wuyingdian-planef.ttf` 均无此码位，文件字节不变。外置的 `var/font-sources/72b5ec4/` 保留合并前原件。
 
 复现本次修订时，以提交 `67fe01d` 的小字字体为基线，使用 `guji-ocr/tools/fonts/sources/2e9d-4661/` 的 SVG 和变换。详见 `guji-ocr/docs/research/2026-12-31-U+2E9D第4661页小字重描.md`。
 
