@@ -31,10 +31,16 @@ src=var/font-sources/72b5ec4
 # mkdir -p var/font-sources && mkdir "$src"
 # git archive 72b5ec4 fonts | tar -x -C "$src" --strip-components=1
 python3 tools/merge_small_font.py "$src" "${TMPDIR:?}/kxzd-wyd-small.ttf"
-cmp "$TMPDIR/kxzd-wyd-small.ttf" fonts/kxzd-wyd-small.ttf
+git show 67fe01d:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 ```
 
 这套流程复现本次合并基线。补字时可用 `--extra-text` 加入原字库已有的其他字。后续在合并字体中单独修订的字形应保留并核对，再更新摘要和应用缓存版本。
+
+## 合并后的小字修订
+
+2026-12-31 依据未集第 4661 页「石經攺作⺝」的小字裁片重描 U+2E9D。按「中二畫連左右」接通两道内横，并补齐顶横右端。小字摘要前缀由 `2097ad733520` 更新为 `ce4a93415886`，其余字形、进距和映射不变。未集仍为 1.0.2，已发布的 v0.0.6 不变。
+
+复现本次修订时，以提交 `67fe01d` 的小字字体为基线，使用 `guji-ocr/tools/fonts/sources/2e9d-4661/` 的 SVG 和变换。详见 `guji-ocr/docs/research/2026-12-31-U+2E9D第4661页小字重描.md`。
 
 ## 历史记录
 
