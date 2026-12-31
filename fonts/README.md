@@ -1,13 +1,13 @@
 # 字体目录
 
-当前工作树与 `guji-ocr` 共用两份武英殿刻体。校对应用运行 `make link-workdirs` 后通过符号链接读取。正式文件由本目录维护，摘要见 [SHA256SUMS](SHA256SUMS)。
+自 v0.0.7 起，数据集与 `guji-ocr` 共用两份武英殿刻体。校对应用运行 `make link-workdirs` 后通过符号链接读取。正式文件由本目录维护，摘要见 [SHA256SUMS](SHA256SUMS)。
 
 | 文件 | 码位数 | 用途 |
 | --- | ---: | --- |
 | `kxzd-wyd-large.ttf` | 49,457 | 大字，原 `guji-large.ttf` 仅改文件名 |
 | `kxzd-wyd-small.ttf` | 56,824 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
 
-另保留[三分面版小字](legacy/)，供使用原文件名的程序和字体重建使用。三个文件共用[独立校验清单](legacy/SHA256SUMS)，默认校对应用和查看器仍加载上表两份字体。
+另保留[三分面版小字](legacy/)，供使用原文件名的程序和字体重建使用。三个文件共用[独立校验清单](legacy/SHA256SUMS)，默认校对应用和查看器仍加载上表两份字体。Hugging Face 和 ModelScope 同时保留旧下载地址，`fonts/guji-large.ttf` 与新版大字相同，`fonts/guji-wuyingdian-plane*.ttf` 与 `fonts/legacy/` 下的同名文件相同。
 
 小字宋体三份（`guji-plane0.ttf`、`guji-plane2.ttf`、`guji-planef.ttf`）自 2026-12-28 起移入 `guji-ocr` 仓库的 `apps/guji-preview-grid/public/fonts/`，作为常规文件随该仓库 Git 保存，不再存放于本目录；下文涉及宋体的历史记录保留原样。
 
