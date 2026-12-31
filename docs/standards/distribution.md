@@ -37,13 +37,18 @@ data/
 fonts/
 ├── README.md
 ├── SHA256SUMS
-└── <字体名>.ttf
+├── kxzd-wyd-{large,small}.ttf
+├── legacy/
+│   ├── SHA256SUMS
+│   └── guji-wuyingdian-plane{0,2,f}.ttf
+├── guji-large.ttf
+└── guji-wuyingdian-plane{0,2,f}.ttf
 docs/specs/
 ~~~
 
 - 直接使用稳定路径。正式版本通过平台标签或提交号固定。默认分支不按版本号重复复制目录，不混入 ZIP、旧压缩包摘要、工作缓存、开发脚本或查看器。
 - 两个在线数据平台同步原图、标注、元数据、配套格式说明及字体。在线数据集的根目录卡片和每集的 `metadata.jsonl` 由发布工具生成，不写回源仓库。
-- 根目录 `fonts/` 只同步 `README.md`、`SHA256SUMS` 和清单内通过校验的 TTF 原件。所有分集共用同一份字体，不按集复制。字体原件由 GitHub 数据仓库维护，腾讯云按查看器需要部署字体。使用前请阅读字体来源和许可说明。
+- 同步 `fonts/README.md`、`fonts/` 和 `fonts/legacy/` 各自的 `SHA256SUMS` 及清单内通过校验的 TTF。两个在线平台保留旧版下载路径，`fonts/guji-large.ttf` 对应 `fonts/kxzd-wyd-large.ttf`，`fonts/guji-wuyingdian-plane*.ttf` 对应 `fonts/legacy/` 下的同名文件。所有分集共用同一份字体，不按集复制。字体原件由 GitHub 数据仓库维护，腾讯云按查看器需要部署字体。使用前请阅读字体来源和许可说明。
 - 每集使用 `catalog.json` 的稳定 ID 作为配置名，如 `zi`、`chou`、`buyi`。根目录 README 的 YAML `configs` 只选中对应的 `data/<集名>/images/*`，其中只放原图和 `metadata.jsonl`。首个分集为默认配置。单一 `train` 划分供平台加载，未划定训练、验证或测试样本。不得将标注文件、清单、说明、字体当作训练行。
 - 数据卡片标明全书版本和 GitHub 标签。离线使用可从对应标签检出需要的分集和字体。旧版 [v0.0.1 附件](https://github.com/jiaowenjun/kxzd-ocr-dataset/releases/tag/v0.0.1) 只对应当时的数据。
 

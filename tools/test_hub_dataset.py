@@ -164,6 +164,28 @@ class HubDatasetTests(unittest.TestCase):
                                       "docs/specs/collection-manifest.md",
                                       "docs/specs/kangxi-ocr-dataset-format.md"})
 
+    def test_legacy_fonts_and_old_download_urls_share_verified_sources(self):
+        folder = self.root / "fonts"
+        legacy = folder / "legacy"
+        legacy.mkdir(parents=True)
+        planes = [f"guji-wuyingdian-plane{p}.ttf" for p in ("0", "2", "f")]
+        for base, names in [(folder, ["kxzd-wyd-large.ttf", "kxzd-wyd-small.ttf"]), (legacy, planes)]:
+            with (base / "SHA256SUMS").open("w") as sums:
+                for name in names:
+                    (base / name).write_bytes(name.encode())
+                    print(hub.sha256(base / name), name, file=sums)
+        (legacy / "draft.ttf").write_bytes(b"private")
+        files = hub.support_files(self.root)
+        self.assertEqual(files["fonts/guji-large.ttf"], folder / "kxzd-wyd-large.ttf")
+        self.assertEqual(files["fonts/legacy/SHA256SUMS"], legacy / "SHA256SUMS")
+        self.assertNotIn("fonts/legacy/draft.ttf", files)
+        for name in planes:
+            self.assertEqual(files[f"fonts/legacy/{name}"], legacy / name)
+            self.assertEqual(files[f"fonts/{name}"], legacy / name)
+        (legacy / planes[0]).write_bytes(b"modified")
+        with self.assertRaisesRegex(ValueError, "字体文件或摘要无效"):
+            hub.support_files(self.root)
+
     def test_invalid_font_checksum_or_path_stops_export(self):
         folder = self.root / "fonts"
         folder.mkdir()
