@@ -10,7 +10,6 @@
 python3 -m unittest discover -s tools
 python3 tools/check_collections.py
 (cd fonts && shasum -a 256 -c SHA256SUMS)
-(cd fonts/legacy && shasum -a 256 -c SHA256SUMS)
 ```
 
 校验失败时停止发布。清单、页码、覆盖关系、文件路径和文件集合按全书校验。单页 JSON 只解析和校验本次改动页，使用 `--pages` 明确指定页码。原图未变更时使用 `--skip-image-hash`，不读取图片字节。变更页 JSON 仍会交叉核对页面身份和图片字段。在线增量比较也可添加 `--skip-image-hash`，避免读取未变更原图字节。
@@ -42,7 +41,7 @@ hf upload jiaowenjun/kxzd-ocr "$stage/hf" . --repo-type dataset
 modelscope upload jiaowenjun/kxzd-ocr "$stage/ms" --repo-type dataset --revision master
 ~~~
 
-日常修订使用上述增量方式。字体更新时一并维护 `fonts/README.md` 以及两份摘要清单 `fonts/SHA256SUMS`、`fonts/legacy/SHA256SUMS`。导出工具先按清单核对 TTF 摘要，再将字体原件、说明和清单纳入两平台的差异比较。未登记的字体和 ZIP 不会上传。
+日常修订使用上述增量方式。字体更新时一并维护 `fonts/README.md` 和 `fonts/SHA256SUMS`。三分面小字仅用作外置重建来源。导出工具先按清单核对 TTF 摘要，再将字体原件、说明和清单纳入两平台的差异比较。未登记的字体和 ZIP 不会上传。
 
 首次上传或大批量修订时按分集分批执行，先传原图和标注，后传元数据、总目录和根目录卡片。恢复中断任务时重新导出差异。工具只添加或更新文件，不删除远端多余内容。不要对增量目录使用 `--sync` 或 `--delete`。
 

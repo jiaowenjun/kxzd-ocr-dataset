@@ -90,6 +90,8 @@ class HubDatasetTests(unittest.TestCase):
             self.assertIn("## 下载", card)
             self.assertIn("viewer-annotation-example.png", card)
             self.assertIn("古籍 OCR", card)
+            self.assertIn("kxzd-wyd-small.ttf", card)
+            self.assertNotIn("fonts/legacy", card)
             self.assertNotIn("/releases", card)
             self.assertNotIn("ZIP", card)
 
@@ -164,7 +166,7 @@ class HubDatasetTests(unittest.TestCase):
                                       "docs/specs/collection-manifest.md",
                                       "docs/specs/kangxi-ocr-dataset-format.md"})
 
-    def test_legacy_fonts_and_old_download_urls_share_verified_sources(self):
+    def test_split_small_fonts_are_excluded_even_if_a_legacy_manifest_exists(self):
         folder = self.root / "fonts"
         legacy = folder / "legacy"
         legacy.mkdir(parents=True)
@@ -177,13 +179,14 @@ class HubDatasetTests(unittest.TestCase):
         (legacy / "draft.ttf").write_bytes(b"private")
         files = hub.support_files(self.root)
         self.assertEqual(files["fonts/guji-large.ttf"], folder / "kxzd-wyd-large.ttf")
-        self.assertEqual(files["fonts/legacy/SHA256SUMS"], legacy / "SHA256SUMS")
-        self.assertNotIn("fonts/legacy/draft.ttf", files)
+        self.assertFalse(any(k.startswith("fonts/legacy/") for k in files))
+        self.assertEqual([k for k in files if k.endswith(".ttf") and "large" not in k],
+                         ["fonts/kxzd-wyd-small.ttf"])
         for name in planes:
-            self.assertEqual(files[f"fonts/legacy/{name}"], legacy / name)
-            self.assertEqual(files[f"fonts/{name}"], legacy / name)
-        (legacy / planes[0]).write_bytes(b"modified")
-        with self.assertRaisesRegex(ValueError, "字体文件或摘要无效"):
+            (folder / name).write_bytes((legacy / name).read_bytes())
+            with (folder / "SHA256SUMS").open("a") as sums:
+                print(hub.sha256(folder / name), name, file=sums)
+        with self.assertRaisesRegex(ValueError, "三分面小字不纳入数据集"):
             hub.support_files(self.root)
 
     def test_invalid_font_checksum_or_path_stops_export(self):
