@@ -73,11 +73,12 @@ fi
 ## 4. 按人工 SVG 评选更新小字
 
 1. 在上游按 `docs/kangxi-svg-font-update-spec.md` 冻结完整选择。以频次表的 `frequencyRank ≤ N` 截止，列出非汉字空档，分别统计沿用、改选、新增、缺选。核对码位、候选号、原图页、裁框、候选包和图集摘要。缺选或摘要不符时停止构建，不用自动评分或后续字补位。
-2. 用上版数据字体、上版冻结选择和上游工作字体核对基线。如果上游应用安装进度与数据集不同，按数据集上版统计差异，核实基底、完整映射及非目标轮廓。保留三份武英殿小字基线。将冻结结果保存为 `$run/selections.json`，设置 `FONT_BATCH` 为本次唯一的字形批次名。
+2. 用上版数据字体、上版冻结选择和上游工作字体核对基线。如果上游应用安装进度与数据集不同，按数据集上版统计差异，核实基底、完整映射及非目标轮廓。分别留存合并小字和分平面工作字体基线。将冻结结果保存为 `$run/selections.json`，设置 `FONT_BATCH` 为本次唯一的字形批次名。
 
 ```bash
 mkdir "$run/base" "$run/versions"
-cp -L fonts/guji-wuyingdian-*.ttf "$run/base/"
+cp -L fonts/kxzd-wyd-small.ttf "$run/base/"
+cp -L "$GUJI"/var/experiments/kangxi-small-all/fonts/guji-plane*-kangxi-top31282.ttf "$run/base/"
 batch="${FONT_BATCH:?请设置本批字形版本}"
 (
   cd "$GUJI"
@@ -90,7 +91,7 @@ batch="${FONT_BATCH:?请设置本批字形版本}"
 ```
 
 3. 核对归档清单各项摘要、原图裁片、遮罩和 SVG，比较试验与独立重建 TTF 的 SHA-256。检查字符映射、字形顺序、非目标轮廓和度量，按上游规范复核跨码位同形、渲染及风险提示。区分已评选字数和实际修改轮廓数。安装前再次比对截止范围内的人工选择。
-4. 只替换验收通过且确有轮廓变化的 `fonts/guji-wuyingdian-<plane>.ttf`。更新 `fonts/README.md`、`fonts/SHA256SUMS`，确认清单覆盖所有正式 TTF。数据仓库的字体更新不改写上游应用的安装登记、系统字体或查看器。保留冻结选择、原始基线、重建记录和复核结论以便下一版比较。
+4. 将验收通过的改动按码位写入 `fonts/kxzd-wyd-small.ttf`，保留其余字形及度量。工作字体按平面分开，不能直接覆盖合并字体。更新 `fonts/README.md`、`fonts/SHA256SUMS`，确认清单覆盖所有正式 TTF。数据仓库的字体更新不改写上游应用的安装登记、系统字体或查看器。保留冻结选择、原始基线、重建记录和复核结论以便下一版比较。
 
 ## 5. 提交、合并和固定版本
 
