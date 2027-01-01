@@ -41,6 +41,8 @@ git show v0.0.8:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 
 ## 合并后的小字修订
 
+2027-01-01 未发布修订去除补遗第 7445 页「承𥓓𢄆薰著于」中 U+22106「𢄆」顶部误入的两段书名框底线，按小字标准比例重新居中。小字摘要前缀由 `fc2604cf036e` 更新为 `f4b4dc046c28`。其他字形、横竖进距和字符映射不变，已发布的 v0.0.8 不变。从提交 `353ccd3` 的小字字体重建时使用 `guji-ocr/tools/fonts/sources/22106-7445/`，详见 `guji-ocr/docs/research/2027-01-01-U+22106第7445页小字框线修复.md`。
+
 2026-12-31 依据未集第 4661 页「石經攺作⺝」的小字裁片重描 U+2E9D。按「中二畫連左右」接通两道内横，并补齐顶横右端。小字摘要前缀由 `2097ad733520` 更新为 `ce4a93415886`，其余字形、进距和映射不变。未集仍为 1.0.2，已发布的 v0.0.6 不变。
 
 v0.0.7 的三分面版依照合并前提交 `72b5ec4` 恢复，沿用原码位分工。`guji-wuyingdian-plane0.ttf` 的 U+2E9D 使用同一份 SVG 与定位，摘要前缀由 `ee133cc8ec15` 更新为 `d6e9d2533741`。`guji-wuyingdian-plane2.ttf` 与 `guji-wuyingdian-planef.ttf` 均无此码位，文件字节不变。外置的 `var/font-sources/72b5ec4/` 保留合并前原件。
