@@ -4,7 +4,7 @@
 
 | 文件 | 码位数 | 用途 |
 | --- | ---: | --- |
-| `kxzd-wyd-large.ttf` | 49,457 | 大字，沿用原 `guji-large.ttf` 字形 |
+| `kxzd-wyd-large.ttf` | 49,460 | 大字，含《檢字》第 87 页三个原刻偏旁 |
 | `kxzd-wyd-small.ttf` | 56,824 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
 
 自 v0.0.8 起，小字仅发布 `kxzd-wyd-small.ttf`。原先分别加载三个平面的程序应改用这一份文件。Hugging Face 和 ModelScope 的旧大字下载地址 `fonts/guji-large.ttf` 与 v0.0.8 大字内容相同。
@@ -38,6 +38,10 @@ git show v0.0.8:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 ```
 
 这套流程可复现 v0.0.8 的小字文件。后续补字时，可用 `--extra-text` 加入原字库已有的其他字。单独修订的字形应保留并核对，再更新摘要和应用缓存版本。
+
+## 大字修订
+
+2027-01-01 未发布修订按《檢字》第 87 页原图补入 ⺤（U+2EA4）、牜（U+725C）、⺼（U+2EBC）。大字摘要前缀由 `d714e0442dfe` 更新为 `75d950fb1b46`。原有 49,457 个字形及水平度量保持不变。重建时将提交 `3e2c27e` 的 `fonts/kxzd-wyd-large.ttf` 作为输入，使用 `guji-ocr/tools/fonts/sources/jianzi-0087/build.py` 与同目录的 SVG 和来源清单。已发布版本不变。
 
 ## 合并后的小字修订
 
