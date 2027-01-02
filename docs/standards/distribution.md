@@ -71,7 +71,7 @@ ModelScope 的数据集介绍按分集提供原图和标注的直达链接，优
 
 ModelScope 在[平台提交 e26c239](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/e26c2390d35a06f110df2e2b7a06ad59164ba8dc)中撤回酉集 `kwyd-05781` 的原图。对应 `v0.0.1` 的在线数据中，ModelScope 有 7,657 张图，酉集 773 张。GitHub 和 Hugging Face 有 7,658 张图，酉集 774 张。两份在线数据均有 6,824 份单页标注。
 
-`v0.0.5` 发布时已重新上传该图并核对公开下载的 SHA-256，随后 ModelScope 在[提交 d54ec2b](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/d54ec2b4f95c39d7db1749a0d618375e70ef9d3b) 中再次撤回原图。当前 ModelScope 导出保留该页标注，清单标为无图，不生成预览行。平台复核允许恢复后，再移除例外、补传原图并同步清单、预览索引和数据卡片。验收时核对默认分支的实际文件和公开下载摘要。
+`v0.0.5` 发布时已重新上传该图并核对公开下载的 SHA-256，随后 ModelScope 在[提交 d54ec2b](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/d54ec2b4f95c39d7db1749a0d618375e70ef9d3b) 中再次撤回原图。2026-12-31，ModelScope 管理员在[提交 924157b](https://www.modelscope.cn/datasets/jiaowenjun/kxzd-ocr/commit/924157b634ae633d96b0242d80289b04e5dd99ec) 中恢复第 5781 页原图。自 v0.1.0 起该页重新列入酉集清单和预览索引，两个平台均提供 7,658 张图和 7,658 份标注。发布前同时核对默认分支最新提交和数据卡片所在提交，注意两者之间仅涉及图像的变更。
 
 ## 更新与验收
 
