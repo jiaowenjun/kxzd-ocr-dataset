@@ -1,26 +1,119 @@
-# 康熙字典 OCR 标注格式
+# 康熙字典 OCR 单页标注格式
 
-当前单页格式沿用 kangxi-page-annotation/2.0。数据版本、标注格式版本和查看器版本分别维护。分集的 manifest.json 管理页码和原图身份，labels/annotations/ 下的单页 JSON 管理该页的转写、字形、读序、几何和核验状态。
+单页基础格式为 `kangxi-page-annotation/2.0`。卷首和《等韻》使用可选的 `kangxi-page-layout/1.0` 版面扩展。[JSON Schema](kangxi-page-layout-1.0.schema.json) 以完整单页文档为输入，校验扩展及其依赖项。基础格式、版面扩展、分集版本和全书发布版本分别维护。
 
-## 路径
+## 兼容性
 
-单页 JSON 以所属分集为根解析图片：
+2.0 已能表达不同列数、显式空位、圈注、同格多字和抬头。它的正文读序要求每个字形归属一列并占一个字格，无法直接表达两列共用的接缝字。旧导出器会漏掉这类文字。把接缝字插进正文会改变读序和后续字符偏移，把它写成圈注或书名框又会错误地要求一个正文目标字形。
+
+本次保留顶层 `schema_version` 和所有原字段的含义。新增的 `seams`、`page_layout.grid`、`page_layout.rhyme`、`glyphs[].composition` 由 `page_layout.schema_version` 标识。支持扩展的读取器应按下面的顺序处理。
+
+1. 检查顶层版本、页码、图像身份和坐标系。
+2. 没有 `page_layout.schema_version` 的旧页按原 2.0 规则读取，无需迁移。缺省 `seams` 等同空数组。
+3. 版本为 `kangxi-page-layout/1.0` 时读取网格和可选字段。未知扩展仍可读取基础正文和像素框。编辑时保留未知字段，无法保留时应停止写回。
+4. 需要全部可见文字时另外遍历 `seams`，通过列 ID 和位置关联。仅做正文统计时沿用 `reading_order`。只实现固定八列的阅读器仍需适配特殊版面。
+
+## 页码与文件
 
 ```text
 data/<集名>/
 ├── manifest.json
 ├── images/<原始文件名>.jpg
-└── labels/annotations/kwyd-NNNNN.json
+└── labels/
+    ├── coverage.json
+    └── annotations/kwyd-NNNNN.json
 ```
 
-单页 JSON 的 image.path 不含 data/<集名>/ 前缀，示例为 images/01_0006_L.jpg。它必须与同一分集 manifest.json 中的 pages[].image.path 一致。查看器、发布服务器和分桶目录不能写入数据路径。
+原书页码对应 `source.source_page`、清单 `pages[].page` 和五位数 `page_id`。页 ID 必须与文件名一致。每页只能有单页 JSON 或一条覆盖记录。未录入正文的页保留在 `coverage.json`，不能由缺标注推断纸面空白。
 
-## 迁移约束
+`view_id` 为 `original-scan`。有原图时，`image.path`、`width`、`height`、`sha256` 与所属分集清单逐项相同。图片相对于分集根解析，例如 `images/00_0098_R.jpg`。迁移只调整相对路径，保留原图字节、文件名、摘要和页 ID。不得写入本机绝对路径、工作目录、部署 URL 或旧站点分桶路径。另见[页面 ID](page-identity.md)和[分集清单](collection-manifest.md)。
 
-旧仓库的根 manifest.json 和 labels/annotations/ 已按分集迁移。迁移保留页 ID、原始文件名、图像字节和 SHA-256，只将图片路径改为分集根目录相对路径。旧版站点分桶路径、本机绝对路径和临时生成路径不得进入新标注。
+## 基础字段与计数
 
-## 标注关系
+| 字段 | 含义与约束 |
+| --- | --- |
+| `transcription` | 正文转写。按右至左的列序排列，每列从上到下，保留显式空格和换行。 |
+| `reading_order` | 按序列出每个正文字形 ID 一次。拼接关联的 `glyphs[].text` 应等于去除空白的正文。 |
+| `columns` | 正文大列为 `body-column`，`order` 从右起 0 开始，关联 `region_ids`。鱼尾栏为 `fish-tail-column`，不参与正文读序。 |
+| `regions` | 大字区域或小字行段。通过 `column_id`、`glyph_ids` 关联列和字形。 |
+| `cells` | 字格及像素位置。空位为 `empty: true`、`glyph_id: null`。空位参与排版，不能补成字符。 |
+| `glyphs` | 字形通过 `cell_id`、`region_id`、`column_id` 定位。一个多码点字形仍占一个字格。 |
+| `marks` | 圈注、书名框等通过 `target_glyph_ids` 指向正文。原刻的 ○、⊙、●、◐、◑、◒、◓ 本身可为正文字形。 |
+| `frame_annotation`、`frame_edges` | 版框及人工边线，保留实际来源和核验状态。 |
+| `layout_detection.fish_tail_column` | 鱼尾栏定位及版心原稿 `source_register`，独立于正文和列缝。 |
+| `annotation_status` | 转写、版面几何、版框、边线及鱼尾栏分别记录状态。`first` 仅表示转写已初校。 |
+| `provenance` | `source_text_sha256` 对原始 .gj 全部字节计算，包含空白、换行和列缝行。另记版面导出器、配置和识别算法摘要。 |
 
-page_id 必须与文件名及 source.source_page 对应。图像存在时，单页 JSON 的 image.path、width、height 和 sha256 必须与清单逐字一致。正式标注的覆盖状态由分集 labels/coverage.json 管理，未标注页不生成占位 JSON。
+`glyphs[].text_span_cp` 是去空白正文中的 Unicode 码点区间，零起算，左闭右开。保留异体字、扩展区字符和私用码位。字形数、占用字格数与码点数须分别统计。接缝文字不进入这些正文偏移。
 
-几何对象使用原图像素坐标，原点在左上角。标注字段和核验状态保持旧格式 2.0 的定义，新增字段要保持自包含、单一事实来源和应用部署解耦。
+## 版面扩展 1.0
+
+### 网格、字面和坐标
+
+`page_layout.grid_profile` 保留原版式标识。声明版面扩展时必须给出 `page_layout.grid`，其中 `width` 和 `height` 是全页逻辑格宽高，`large_cell_width` 和 `large_cell_height` 是一个整格字占用的逻辑单位。第 195 页的 14 大列对应 28 个横向单位，每个整格字占 2 × 1。
+
+- `grid_bbox` 使用逻辑坐标，左上为原点，向右和向下递增。列号按阅读方向从右起。先看各列的 `grid_bbox`，再解释列内位置。版框上方的抬头允许负纵坐标。
+- `bbox_xyxy` 是原图像素框，格式为 `[x0, y0, x1, y1]`，左闭右开、上闭下开。倾斜版面可同时记录 `geometry.points` 多边形。扫描图定位优先使用实际像素几何。手掌图题字、云头小题、署款和职名页按印刷位置调整像素框，逻辑占格保留源稿位置。
+- `size_class` 表示占格类别。`page_layout.rhyme.body_font` 为 `large` 或 `small`，表示《等韻》整格字默认刻体。行缝字、夹注与圈内字使用小字。圈内字仍由 `circled` 及圈注目标标明。
+- 第 200 页右起 7 列占右半幅，每列 18 行。其余 4 列占左半幅，每列 16 行。全页网格高为 18，各列高度分别见列框，不能按 11 列等宽投影。
+
+| `page_layout.rhyme.chart` | 版式 | 本批页码 |
+| --- | --- | --- |
+| `text` | 一般文字及分段列缝 | 190–192、201、227–243 |
+| `sounds` | 十四列字母表 | 193–199 |
+| `mixed` | 字母表与寄韻法左右混排 | 200 |
+| `palm` | 掌图与题字 | 202 |
+| `chapter` | 十九列章图 | 203–226 |
+| `guide` | 等韻切音指南 | 244 |
+| `table` | 十三列韵表，含版框上方的清浊符号 | 245–292 |
+| `end` | 卷末界栏 | 第 293 页只有空位，本批未生成单页 JSON |
+
+`glyphs[].composition` 细分 `ligature: true` 的同格排法。`diagonal-rl` 先右上、后左下，`horizontal-rl` 先右后左，两者均有两个码点。`two-columns` 共三或四个码点，右列由上到下排前两个，余字排左列。旧页可省略排法。图表类型与文字位置可用于版面分析，掌图轮廓、云纹和界线的绘图路径不在文字标注范围内。
+
+### 列缝文字
+
+顶层 `seams` 按右至左的列序记录。每组对应 .gj 中紧跟前一列结束符的独立一行。每个字只在组内 `text` 保存一次，位置记录用码点下标引用。不得为列缝字创建正文列、字格、字形或读序项。
+
+| 字段 | 约束 |
+| --- | --- |
+| `id` | 本页唯一的列缝 ID，不与读序 ID 混用。 |
+| `right_column_id`、`left_column_id` | 指向相邻正文列。左列的 `order` 比右列大 1，右列左界与左列右界重合。 |
+| `placement`、`start_row` | `run` 按从上起第几行放置，行号从 1 开始。`segments` 将全列等分，每段开头放一字，行号为 `null`。 |
+| `text` | 去除竖线、行号和结束符的原文。星号 `*` 表示空位，参与位置计算，不生成字框。 |
+| `source_range_utf16` | 在完整 .gj 原文中按 UTF-16 代码单元计数，零起算、左闭右开。包含竖线和结束符 `$`，不含换行。 |
+| `items[].index_cp` | 在本组 `text` 中按 Unicode 码点从 0 起算。按位置递增，每个非空字对应一项。 |
+| `items[].grid_anchor` | `[x, y]` 表示共享列界及字心的逻辑坐标。第 4 行单字的纵坐标为 3.5。 |
+| `items[].bbox_xyxy`、`geometry_status` | 原图像素中的候选字框及独立几何状态。本批均为 `machine_proposal`，不能当作人工描定的墨迹边界。 |
+
+[第 195 页](../../data/子集/labels/annotations/kwyd-00195.json) 的 `seams[0]` 对应 `|4:開$`。右侧为「疑◓牙業」列，左侧为「端○爹」列。
+
+```json
+{
+  "id": "seam-04",
+  "right_column_id": "col-04",
+  "left_column_id": "col-05",
+  "placement": "run",
+  "text": "開",
+  "start_row": 4,
+  "source_range_utf16": [122, 127],
+  "items": [
+    {
+      "index_cp": 0,
+      "grid_anchor": [20, 3.5],
+      "bbox_xyxy": [1323.319, 1070.608, 1403.638, 1150.927],
+      "geometry_status": "machine_proposal"
+    }
+  ]
+}
+```
+
+同页「口」在右起第 10、11 列之间。[第 199 页](../../data/子集/labels/annotations/kwyd-00199.json) 的第 4 行有三组列缝字，不能假设每页固定两组。[第 200 页](../../data/子集/labels/annotations/kwyd-00200.json) 的「韻」在右起第 2、3 列之间。
+
+[第 191 页](../../data/子集/labels/annotations/kwyd-00191.json) 的 `|開合$` 分上下两段。[第 283 页](../../data/子集/labels/annotations/kwyd-00283.json) 的 `|13:開口呼$` 从第 13 行起连排三个小字。第 284 页右起第三列的「合口呼」本身占正文格，另两组独立列缝字才进入 `seams`。应按原稿结构识别，不能按字面去重。
+
+## 验证与迁移
+
+1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。
+2. 在数据仓库运行 `python3 tools/check_collections.py --skip-image-hash --pages 191 195 199 200 283 284`，核对清单、覆盖、列引用、网格与像素范围。选页参数可替换为整批页码。
+3. 对新导出的页再用 `tools/gj_updates.py` 中的 `normalize` 对照原稿摘要、列缝数量、UTF-16 位置和扫描图身份。仅比较摘要无法发现旧导出器曾遗漏的列缝。
+4. 升级原有页须从对应 .gj 和原图重导，不能从正文反推列缝。保留未变化的人工核验结果。新增页从覆盖清单中逐一移除。详见[版本更新流程](../standards/version-update.md)和[子集本批记录](../../data/子集/README.md)。

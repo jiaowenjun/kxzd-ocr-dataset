@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "康熙字典单页标注 2.0 的可选版面扩展 1.0",
+  "description": "对整份单页 JSON 验证版面扩展。未使用扩展的旧页可直接读取。跨字段引用和坐标关系另由 check_collections.py 验证。",
+  "type": "object",
+  "required": ["schema_version", "page_layout", "columns", "cells", "glyphs", "transcription", "reading_order"],
+  "properties": {
+    "schema_version": {"const": "kangxi-page-annotation/2.0"},
+    "page_layout": {
+      "type": "object",
+      "required": ["grid_profile"],
+      "properties": {
+        "grid_profile": {"type": "string", "minLength": 1},
+        "schema_version": {"const": "kangxi-page-layout/1.0"},
+        "grid": {
+          "type": "object",
+          "required": ["width", "height", "large_cell_width", "large_cell_height"],
+          "properties": {
+            "width": {"$ref": "#/$defs/positive"},
+            "height": {"$ref": "#/$defs/positive"},
+            "large_cell_width": {"$ref": "#/$defs/positive"},
+            "large_cell_height": {"$ref": "#/$defs/positive"}
+          }
+        },
+        "rhyme": {
+          "type": "object",
+          "required": ["chart", "body_font"],
+          "properties": {
+            "chart": {"enum": ["text", "sounds", "mixed", "palm", "chapter", "guide", "table", "end"]},
+            "body_font": {"enum": ["small", "large"]}
+          }
+        }
+      },
+      "dependentRequired": {
+        "schema_version": ["grid"],
+        "grid": ["schema_version"],
+        "rhyme": ["schema_version"]
+      }
+    },
+    "columns": {"type": "array"},
+    "cells": {"type": "array"},
+    "transcription": {"type": "string"},
+    "reading_order": {"type": "array", "uniqueItems": true},
+    "glyphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "composition": {"enum": ["diagonal-rl", "horizontal-rl", "two-columns"]}
+        },
+        "if": {"required": ["composition"]},
+        "then": {
+          "required": ["ligature", "text"],
+          "properties": {"ligature": {"const": true}, "text": {"type": "string"}},
+          "if": {"properties": {"composition": {"const": "two-columns"}}},
+          "then": {"properties": {"text": {"minLength": 3, "maxLength": 4}}},
+          "else": {"properties": {"text": {"minLength": 2, "maxLength": 2}}}
+        }
+      }
+    },
+    "seams": {"type": "array", "items": {"$ref": "#/$defs/seam"}}
+  },
+  "if": {
+    "anyOf": [
+      {"required": ["seams"]},
+      {"properties": {"glyphs": {"contains": {"required": ["composition"]}}}}
+    ]
+  },
+  "then": {"properties": {"page_layout": {"required": ["schema_version"]}}},
+  "$defs": {
+    "positive": {"type": "integer", "minimum": 1},
+    "id": {"type": "string", "minLength": 1},
+    "seam": {
+      "type": "object",
+      "required": ["id", "right_column_id", "left_column_id", "placement", "text", "start_row", "source_range_utf16", "items"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "right_column_id": {"$ref": "#/$defs/id"},
+        "left_column_id": {"$ref": "#/$defs/id"},
+        "placement": {"enum": ["run", "segments"]},
+        "text": {"type": "string", "minLength": 1},
+        "source_range_utf16": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "items": {"type": "array", "items": {"$ref": "#/$defs/item"}}
+      },
+      "if": {"properties": {"placement": {"const": "run"}}},
+      "then": {"properties": {"start_row": {"$ref": "#/$defs/positive"}}},
+      "else": {"properties": {"start_row": {"type": "null"}}}
+    },
+    "item": {
+      "type": "object",
+      "required": ["index_cp", "grid_anchor", "bbox_xyxy", "geometry_status"],
+      "properties": {
+        "index_cp": {"type": "integer", "minimum": 0},
+        "grid_anchor": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "bbox_xyxy": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0}},
+        "geometry_status": {"enum": ["machine_proposal", "human_verified", "human_derived"]}
+      }
+    }
+  }
+}

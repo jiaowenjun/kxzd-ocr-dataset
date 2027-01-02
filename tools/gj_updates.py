@@ -2,12 +2,23 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 
-from check_collections import SHA256, checked_path, read_json, sha256
+from check_collections import SHA256, check_layout, checked_path, read_json, sha256
+
+
+def empty_draft(text: str, page: int) -> bool:
+    """A structural grid with only blank slots has no OCR text to promote."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines == [f"@{page}"]:
+        return True
+    header = re.fullmatch(rf"@{page} \[(\d+)列×\d+字 全大字\]", lines[0]) if lines else None
+    return bool(header and len(lines) - 1 == int(header[1]) and all(line == "*$" for line in lines[1:]))
 
 
 def source_hash(doc: dict, page: dict) -> str:
@@ -37,7 +48,7 @@ def stale_pages(root: Path, gold: Path, pages: set[int] | None = None) -> dict[i
             if number in coverage:
                 if label.exists():
                     raise ValueError(f"{number} 同时有标注和覆盖记录")
-                if coverage[number] == "unannotated" and gj.read_text(encoding="utf8").strip() != f"@{number}":
+                if coverage[number] == "unannotated" and not empty_draft(gj.read_text(encoding="utf8"), number):
                     print(f"{number} 未标注页已有转写，需单独核对覆盖状态", file=sys.stderr)
                 continue
             if source_hash(read_json(label), page) != sha256(gj):
@@ -50,11 +61,25 @@ def stale_pages(root: Path, gold: Path, pages: set[int] | None = None) -> dict[i
 def normalize(doc: dict, page: dict, gj: Path) -> dict:
     """Verify identity before mapping the exporter’s volume path to the collection."""
     scan, image = page["image"], doc["image"]
-    if source_hash(doc, page) != sha256(gj):
+    data = gj.read_bytes()
+    if source_hash(doc, page) != hashlib.sha256(data).hexdigest():
         raise ValueError(f"{gj.name} 已变更，请重新导出")
     if (not scan or any(scan[k] != image[k] for k in ("width", "height", "sha256"))
             or checked_path(image["path"]).name != checked_path(scan["path"]).name):
         raise ValueError(f"{page['page_id']} 原图不符")
+    check_layout(doc)
+    source = data.decode("utf8")
+    records = re.findall(r"(?m)^\|(?:[1-9]\d{0,2}:)?(?:[^\W_]|\*)+\$(?=[ \t]*\r?$)", source)
+    if len(records) != len(doc.get("seams", [])):
+        raise ValueError(f"{gj.name} 列缝标注数量不符")
+    if records:
+        utf16 = source.encode("utf-16-le")
+        for raw, seam in zip(records, doc["seams"]):
+            lo, hi = seam["source_range_utf16"]
+            prefix = f"{seam['start_row']}:" if seam["start_row"] else ""
+            if (not 0 <= lo < hi <= len(utf16) // 2 or raw != f"|{prefix}{seam['text']}$"
+                    or utf16[2*lo:2*hi] != raw.encode("utf-16-le")):
+                raise ValueError(f"{gj.name} 列缝字与源稿位置不符")
     return dict(doc, image=dict(image, path=scan["path"]))
 
 

@@ -38,6 +38,64 @@ def checked_path(value: str) -> PurePosixPath:
     return path
 
 
+def check_layout(doc: dict):
+    """Check optional layout data and its references into the base document."""
+    layout = doc.get("page_layout", {})
+    if ("seams" not in doc and not layout.keys() & {"schema_version", "grid", "rhyme"}
+            and not any("composition" in g for g in doc.get("glyphs", []))):
+        return
+    page = doc["page_id"]
+    if layout.get("schema_version") != "kangxi-page-layout/1.0":
+        raise ValueError(f"{page} 缺少或不支持的版面扩展版本")
+    grid = layout["grid"]
+    if any(type(grid[key]) is not int or grid[key] <= 0
+           for key in ("width", "height", "large_cell_width", "large_cell_height")):
+        raise ValueError(f"{page} 逻辑网格尺寸无效")
+    columns = {c["id"]: c for c in doc["columns"] if c["class"] == "body-column"}
+    for col in columns.values():
+        x, y, r, b = col["grid_bbox"]
+        if not (0 <= x < r <= grid["width"] and 0 <= y < b <= grid["height"]):
+            raise ValueError(f"{page} 正文列超出逻辑网格")
+    lengths = {"diagonal-rl": (2,), "horizontal-rl": (2,), "two-columns": (3, 4)}
+    for glyph in doc.get("glyphs", []):
+        if "composition" in glyph:
+            if not glyph["ligature"] or len(glyph["text"]) not in lengths.get(glyph["composition"], ()):
+                raise ValueError(f"{page} 同格字的排法与码点数不符")
+    if "seams" not in doc:
+        return
+    ids = set(doc["reading_order"])
+    if not isinstance(doc["seams"], list):
+        raise ValueError(f"{page} seams 必须是数组")
+    previous = -1
+    for seam in doc["seams"]:
+        right = columns.get(seam["right_column_id"])
+        left = columns.get(seam["left_column_id"])
+        if (not right or not left or right["order"] <= previous or left["order"] != right["order"] + 1
+                or right["grid_bbox"][0] != left["grid_bbox"][2]
+                or right["grid_bbox"][1::2] != left["grid_bbox"][1::2]):
+            raise ValueError(f"{page} 列缝两侧须为相邻的右列和左列")
+        previous = right["order"]
+        x, top, _, bottom = right["grid_bbox"]
+        start, text = seam["start_row"], seam["text"]
+        if (seam["id"] in ids or not isinstance(text, str) or not text
+                or seam["placement"] != ("segments" if start is None else "run")
+                or start is not None and (type(start) is not int or not 1 <= start <= bottom - top)):
+            raise ValueError(f"{page} 列缝标识、文本或起始行无效")
+        ids.add(seam["id"])
+        if [i["index_cp"] for i in seam["items"]] != [i for i, ch in enumerate(text) if ch != "*"]:
+            raise ValueError(f"{page} 列缝字与码点位置不符")
+        last_y = top
+        for item in seam["items"]:
+            gx, gy = item["grid_anchor"]
+            x0, y0, x1, y1 = item["bbox_xyxy"]
+            if (gx != x or not last_y < gy < bottom
+                    or start is not None and len(text) == 1 and gy != top + start - .5
+                    or not 0 <= x0 < x1 <= doc["image"]["width"]
+                    or not 0 <= y0 < y1 <= doc["image"]["height"]):
+                raise ValueError(f"{page} 列缝字锚点或像素框无效")
+            last_y = gy
+
+
 def check_collection(root: Path, entry: dict, hash_images: bool,
                      validate_pages: set[int] | None = None) -> tuple[int, int, int]:
     name = entry["name"]
@@ -127,6 +185,7 @@ def check_collection(root: Path, entry: dict, hash_images: bool,
                     raise ValueError(f"{name} 页 {page}: 标注 page_id 不符")
                 if document.get("source", {}).get("source_page") != page:
                     raise ValueError(f"{name} 页 {page}: 标注 source_page 不符")
+                check_layout(document)
                 if status == "available":
                     document_image = document.get("image", {})
                     if document_image.get("path") != image["path"]:

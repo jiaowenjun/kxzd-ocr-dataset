@@ -56,6 +56,36 @@ class RevisionTests(unittest.TestCase):
         self.write(self.folder / "labels/coverage.json", {"pages": [{"page": 2051, "status": "pending"}]})
         self.assertEqual(list(gj_updates.stale_pages(self.repo, self.gold)), [])
 
+    def test_empty_grid_distinguishes_blank_slots_from_labels(self):
+        empty = "@293 [2列×18字 全大字]\n\n*$\n*$\n"
+        self.assertTrue(gj_updates.empty_draft(empty, 293))
+        self.assertFalse(gj_updates.empty_draft(empty.replace("*", "字", 1), 293))
+        self.assertFalse(gj_updates.empty_draft(empty.replace("*$", "*$\n|4:口$", 1), 293))
+
+    def test_seams_require_neighbours_and_exact_utf16_source(self):
+        prefix = "@2051\r\n𦣛$\r\n"
+        self.gj.write_bytes((prefix + "|4:開$\r\n端$\r\n").encode())
+        start = len(prefix.encode("utf-16-le")) // 2
+        self.doc.update(
+            provenance={"source_text_sha256": hashlib.sha256(self.gj.read_bytes()).hexdigest()},
+            page_layout={"schema_version": "kangxi-page-layout/1.0",
+                         "grid": dict(width=4, height=8, large_cell_width=2, large_cell_height=1)},
+            columns=[{"id": "right", "order": 0, "grid_bbox": [2, 0, 4, 8], "class": "body-column"},
+                     {"id": "left", "order": 1, "grid_bbox": [0, 0, 2, 8], "class": "body-column"}],
+            reading_order=["g1", "g2"],
+        )
+        with self.assertRaisesRegex(ValueError, "数量"):
+            gj_updates.normalize(self.doc, self.page, self.gj)
+        seam = dict(id="seam-01", right_column_id="right", left_column_id="left", text="開",
+                    placement="run", start_row=4, source_range_utf16=[start, start + 5],
+                    items=[dict(index_cp=0, grid_anchor=[2, 3.5], bbox_xyxy=[4, 8, 6, 10])])
+        self.doc["seams"] = [seam]
+        self.assertEqual(gj_updates.normalize(self.doc, self.page, self.gj), self.doc)
+        for change in (dict(left_column_id="right"), dict(text="口"), dict(items=[]),
+                       dict(source_range_utf16=[start - 1, start + 4]), dict(id="g1")):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "列缝"):
+                gj_updates.normalize(dict(self.doc, seams=[dict(seam, **change)]), self.page, self.gj)
+
     def test_staging_protects_reviewed_frames_and_leaves_source_untouched(self):
         self.doc.update(schema_version="kangxi-page-annotation/2.0", view_id="original-scan",
                         annotation_status={"frame_edges": "human_verified"},
