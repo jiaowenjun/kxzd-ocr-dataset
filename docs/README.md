@@ -2,6 +2,7 @@
 
 - [单页标注格式 2.0 及其扩展](specs/kangxi-ocr-dataset-format.md)定义现行 JSON 和校验规则。
 - [2.0 只读查询视图](specs/annotation-view-2.0.md)说明信息保留评估、按位置与属性筛选的用法和全书验证结果。
+- [3.0 候选文件与迁移附件](specs/annotation-v3-migration.md)说明并行导出、独立读取、全书对账和恢复 2.0 原件的操作。
 - [单页 JSON 标注规范改进提案（3.0 讨论稿）](specs/kangxi-page-annotation-3.0-proposal.md)记录全书分类审计、卷首实例、下游任务与迁移验收方案。
 - [数据集版本更新流程规范](standards/version-update.md)覆盖来源冻结、单页重导、字体构建、版本和发布验收。
 - [v0.1.0 更新记录](changelog/v0.1.0.md)记录卷首特殊版式、非正文页、全书覆盖和字体更新。

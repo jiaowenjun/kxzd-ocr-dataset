@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "康熙字典单页标注 3.0 候选格式",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "page_id",
+    "view_id",
+    "source",
+    "image",
+    "provenance",
+    "annotation_status",
+    "coverage",
+    "layout",
+    "units",
+    "gaps",
+    "flows",
+    "marks"
+  ],
+  "properties": {
+    "schema_version": {"const": "kangxi-page-annotation/3.0"},
+    "page_id": {"type": "string","pattern": "^kwyd-[0-9]{5}$"},
+    "view_id": {"const": "original-scan"},
+    "source": {
+      "type": "object",
+      "required": ["work","edition","source_page"],
+      "properties": {
+        "work": {"type": "string","minLength": 1},
+        "edition": {"type": "string","minLength": 1},
+        "source_page": {"type": "integer","minimum": 1}
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": ["width","height","path","sha256","coordinate_system","bbox_convention"],
+      "properties": {
+        "width": {"type": "integer","minimum": 1},
+        "height": {"type": "integer","minimum": 1},
+        "path": {"type": "string","minLength": 1},
+        "sha256": {"type": "string","pattern": "^[0-9a-f]{64}$"},
+        "coordinate_system": {"const": "pixel-top-left"},
+        "bbox_convention": {"const": "xyxy-half-open"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_text_sha256"],
+      "properties": {
+        "source_text_sha256": {"type": "string","pattern": "^[0-9a-f]{64}$"},
+        "conversion": {
+          "type": "object",
+          "required": ["version","input_sha256"],
+          "properties": {"version": {"type": "string","minLength": 1},"input_sha256": {"type": "string","pattern": "^[0-9a-f]{64}$"}},
+          "additionalProperties": false
+        }
+      }
+    },
+    "annotation_status": {
+      "type": "object",
+      "required": ["transcription","layout_geometry","frame_geometry","frame_edges","fish_tail_column"],
+      "properties": {
+        "transcription": {"type": "string","minLength": 1},
+        "layout_geometry": {"enum": ["human_verified","human_corrected","human_derived","machine_proposal","unannotated"]},
+        "frame_geometry": {"enum": ["human_verified","human_corrected","human_derived","machine_proposal","unannotated"]},
+        "frame_edges": {"enum": ["human_verified","human_corrected","human_derived","machine_proposal","unannotated"]},
+        "fish_tail_column": {"type": "string","minLength": 1}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": {"enum": ["unknown","unannotated","partial","complete","explicit_none"]}
+    },
+    "layout": {"$ref": "#/$defs/layout"},
+    "units": {
+      "type": "object",
+      "propertyNames": {"type": "string","minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/unit"}
+    },
+    "gaps": {"type": "object","propertyNames": {"type": "string","minLength": 1},"additionalProperties": {"$ref": "#/$defs/gap"}},
+    "flows": {"type": "array","items": {"$ref": "#/$defs/flow"},"minItems": 1},
+    "marks": {"type": "array","items": {"$ref": "#/$defs/mark"}},
+    "frame": {"$ref": "#/$defs/frame"},
+    "rules": {"$ref": "#/$defs/rules"},
+    "figures": {"type": "array","items": {"$ref": "#/$defs/figure"}},
+    "page_content": {"$ref": "#/$defs/content"},
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type","from","to","source"],
+        "properties": {
+          "type": {"type": "string","minLength": 1},
+          "from": {
+            "type": "object",
+            "required": ["type","id"],
+            "properties": {
+              "type": {"type": "string","minLength": 1},
+              "id": {"type": "string","minLength": 1},
+              "page_id": {"type": "string","minLength": 1}
+            },
+            "additionalProperties": false
+          },
+          "to": {
+            "type": "object",
+            "required": ["type","id"],
+            "properties": {
+              "type": {"type": "string","minLength": 1},
+              "id": {"type": "string","minLength": 1},
+              "page_id": {"type": "string","minLength": 1}
+            },
+            "additionalProperties": false
+          },
+          "source": {"type": "object"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "indexes": {"type": "object"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "point": {"type": "array","items": {"type": "number"},"minItems": 2,"maxItems": 2},
+    "rect": {"type": "array","items": {"type": "number"},"minItems": 4,"maxItems": 4},
+    "scan": {
+      "type": "object",
+      "required": ["extent","status"],
+      "properties": {
+        "extent": {"enum": ["slot","ring","seam_estimate","outline","column","run","region","figure","ink"]},
+        "status": {"enum": ["human_verified","human_corrected","human_derived","machine_proposal","unannotated"]},
+        "polygon": {"type": "array","items": {"$ref": "#/$defs/point"},"minItems": 3},
+        "xyxy": {"$ref": "#/$defs/rect"},
+        "polyline": {"type": "array","items": {"$ref": "#/$defs/point"},"minItems": 2}
+      },
+      "additionalProperties": false,
+      "if": {"properties": {"status": {"const": "unannotated"}}},
+      "then": {"maxProperties": 2},
+      "else": {"oneOf": [{"required": ["xyxy"]},{"required": ["polygon"]},{"required": ["polyline"]}]}
+    },
+    "gridAnchor": {
+      "type": "object",
+      "required": ["kind","column","rect"],
+      "properties": {"kind": {"const": "grid"},"column": {"type": "string","minLength": 1},"rect": {"$ref": "#/$defs/rect"}},
+      "additionalProperties": false
+    },
+    "anchor": {
+      "oneOf": [
+        {"$ref": "#/$defs/gridAnchor"},
+        {
+          "type": "object",
+          "required": ["kind","point"],
+          "properties": {"kind": {"const": "seam"},"point": {"$ref": "#/$defs/point"}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind","region"],
+          "properties": {"kind": {"const": "free"},"region": {"type": "string","minLength": 1}},
+          "additionalProperties": false
+        }
+      ]
+    },
+    "replica": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "band_box": {"$ref": "#/$defs/rect"},
+        "font_size_rows": {"type": "number","exclusiveMinimum": 0},
+        "outline": {
+          "type": "object",
+          "required": ["path","fill_rule","view_box"],
+          "properties": {
+            "view_box": {"type": "array","items": {"type": "number","exclusiveMinimum": 0},"minItems": 2,"maxItems": 2},
+            "path": {"type": "string","minLength": 1},
+            "fill_rule": {"enum": ["evenodd","nonzero"]},
+            "source": {"type": "object"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "unit": {
+      "type": "object",
+      "required": ["text","anchor","scan"],
+      "properties": {
+        "text": {"type": "string","minLength": 1,"pattern": "^\\S+$"},
+        "kind": {"enum": ["text","symbol"]},
+        "anchor": {"$ref": "#/$defs/anchor"},
+        "scan": {"$ref": "#/$defs/scan"},
+        "replica": {"$ref": "#/$defs/replica"},
+        "source": {"type": "object"},
+        "composition": {"enum": ["diagonal-rl","horizontal-rl","two-columns","unspecified"]},
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["span_cp"],
+            "properties": {
+              "span_cp": {"type": "array","items": {"type": "integer","minimum": 0},"minItems": 2,"maxItems": 2},
+              "text": {"type": "string","minLength": 1},
+              "scan": {"$ref": "#/$defs/scan"}
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "ink": {"$ref": "#/$defs/scan"},
+        "style": {
+          "type": "object",
+          "required": ["face"],
+          "properties": {"face": {"enum": ["large","small"]}},
+          "additionalProperties": false
+        },
+        "semantic_role": {"type": "string","minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "gap": {
+      "type": "object",
+      "required": ["anchor","scan"],
+      "properties": {
+        "anchor": {"$ref": "#/$defs/gridAnchor"},
+        "scan": {"$ref": "#/$defs/scan"},
+        "replica": {"$ref": "#/$defs/replica"},
+        "source": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "layout": {
+      "type": "object",
+      "required": ["grid_profile","split_group","columns","runs"],
+      "properties": {
+        "grid_profile": {"type": "string","minLength": 1},
+        "split_group": {"type": "string","minLength": 1},
+        "writing_mode": {"const": "vertical-rl"},
+        "chart": {"enum": ["text","sounds","mixed","palm","chapter","guide","table","end"]},
+        "default_full_face": {"enum": ["large","small"]},
+        "spine_side": {"enum": ["left","right"]},
+        "signature": {"type": "object"},
+        "roster": {"type": "object"},
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text","side"],
+            "properties": {"text": {"type": "string","minLength": 1},"side": {"enum": ["left","right"]}},
+            "additionalProperties": false
+          }
+        },
+        "grid": {
+          "type": "object",
+          "required": ["width","height","large_cell_width","large_cell_height"],
+          "properties": {
+            "width": {"type": "integer","minimum": 1},
+            "height": {"type": "integer","minimum": 1},
+            "large_cell_width": {"type": "integer","minimum": 1},
+            "large_cell_height": {"type": "integer","minimum": 1}
+          },
+          "additionalProperties": false
+        },
+        "zones": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["bands","rows","share","size"],
+            "properties": {
+              "bands": {"type": "integer","minimum": 1},
+              "rows": {"type": "integer","minimum": 1},
+              "share": {"type": "number","exclusiveMinimum": 0},
+              "size": {"type": "number","exclusiveMinimum": 0}
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","order","rect","scan"],
+            "properties": {
+              "id": {"type": "string","minLength": 1},
+              "order": {"type": "integer","minimum": 0},
+              "source_id": {"type": "string","minLength": 1},
+              "rect": {"$ref": "#/$defs/rect"},
+              "scan": {"$ref": "#/$defs/scan"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","column","members","rect","scan"],
+            "properties": {
+              "id": {"type": "string","minLength": 1},
+              "column": {"type": "string","minLength": 1},
+              "members": {"type": "array","items": {"type": "string","minLength": 1},"minItems": 1},
+              "rect": {"$ref": "#/$defs/rect"},
+              "scan": {"$ref": "#/$defs/scan"},
+              "source": {"type": "object"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "parallel_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","runs"],
+            "properties": {
+              "id": {"type": "string","minLength": 1},
+              "runs": {"type": "array","items": {"type": "string","minLength": 1},"minItems": 2}
+            },
+            "additionalProperties": false
+          }
+        },
+        "register": {
+          "type": "object",
+          "required": ["id","side","scan","source"],
+          "properties": {
+            "id": {"type": "string","minLength": 1},
+            "side": {"enum": ["left","right"]},
+            "scan": {"$ref": "#/$defs/scan"},
+            "source": {"type": "object"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "flow": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id","role","items"],
+          "properties": {
+            "id": {"const": "body"},
+            "role": {"const": "body"},
+            "items": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {"type": "string","minLength": 1},
+                  {
+                    "type": "object",
+                    "required": ["break"],
+                    "properties": {"break": {"const": "line"}},
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id","role","between","items","source"],
+          "properties": {
+            "id": {"type": "string","minLength": 1},
+            "role": {"const": "seam"},
+            "between": {
+              "type": "object",
+              "required": ["right","left"],
+              "properties": {"right": {"type": "string","minLength": 1},"left": {"type": "string","minLength": 1}},
+              "additionalProperties": false
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {"type": "string","minLength": 1},
+                  {
+                    "type": "object",
+                    "required": ["skip"],
+                    "properties": {"skip": {"type": "integer","minimum": 1}},
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1
+            },
+            "source": {
+              "type": "object",
+              "required": ["placement","start_row","source_range_utf16"],
+              "properties": {
+                "placement": {"enum": ["run","segments"]},
+                "start_row": {"anyOf": [{"type": "integer","minimum": 1},{"type": "null"}]},
+                "source_range_utf16": {"type": "array","items": {"type": "integer","minimum": 0},"minItems": 2,"maxItems": 2}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id","role","items"],
+          "properties": {
+            "id": {"type": "string","minLength": 1},
+            "role": {"enum": ["register","caption","title"]},
+            "items": {"type": "array","items": {"type": "string","minLength": 1},"minItems": 1}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "mark": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["id","kind","targets","scan"],
+          "properties": {
+            "id": {"type": "string","minLength": 1},
+            "kind": {"const": "circle"},
+            "targets": {"type": "array","items": {"type": "string","minLength": 1},"minItems": 1},
+            "scan": {"$ref": "#/$defs/scan"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["id","kind","targets","scan","group","rect","open_edges"],
+          "properties": {
+            "id": {"type": "string","minLength": 1},
+            "kind": {"const": "book-title-box"},
+            "targets": {"type": "array","items": {"type": "string","minLength": 1},"minItems": 1},
+            "scan": {"$ref": "#/$defs/scan"},
+            "group": {"type": "string","minLength": 1},
+            "rect": {"$ref": "#/$defs/rect"},
+            "open_edges": {"type": "array","items": {"enum": ["top","bottom"]},"uniqueItems": true}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "required": ["id","annotation_source","spine_side","provenance","scan","edges"],
+      "properties": {
+        "id": {"type": "string","minLength": 1},
+        "annotation_source": {"enum": ["human","algorithm"]},
+        "spine_side": {"enum": ["left","right"]},
+        "provenance": {"type": "object"},
+        "point_order": {"type": "array","items": {"type": "string","minLength": 1}},
+        "scan": {"$ref": "#/$defs/scan"},
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","side","scan","annotation_source"],
+            "properties": {
+              "id": {"type": "string","minLength": 1},
+              "side": {"enum": ["top","bottom","left","right","spine","opposite"]},
+              "scan": {"$ref": "#/$defs/scan"},
+              "annotation_source": {"enum": ["human","algorithm"]}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "required": ["view_box","annotation_source","status","segments"],
+      "properties": {
+        "view_box": {"type": "array","items": {"type": "number","exclusiveMinimum": 0},"minItems": 2,"maxItems": 2},
+        "annotation_source": {"enum": ["human","algorithm"]},
+        "status": {"enum": ["human_verified","human_corrected","human_derived","machine_proposal","unannotated"]},
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","axis","scan","replica"],
+            "properties": {
+              "id": {"type": "string","minLength": 1},
+              "axis": {"enum": ["horizontal","vertical"]},
+              "scan": {"$ref": "#/$defs/scan"},
+              "replica": {
+                "type": "object",
+                "required": ["line"],
+                "properties": {"line": {"$ref": "#/$defs/rect"}},
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "figure": {
+      "type": "object",
+      "required": ["id","kind","replica"],
+      "properties": {
+        "id": {"type": "string","minLength": 1},
+        "kind": {"type": "string","minLength": 1},
+        "replica": {
+          "type": "object",
+          "required": ["path","view_box"],
+          "properties": {
+            "path": {"type": "string","minLength": 1},
+            "view_box": {"type": "array","items": {"type": "number","exclusiveMinimum": 0},"minItems": 2,"maxItems": 2}
+          },
+          "additionalProperties": false
+        },
+        "scan": {"$ref": "#/$defs/scan"}
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "required": ["kind","note","evidence","elements"],
+      "properties": {
+        "kind": {"enum": ["front_cover","back_cover","blank_leaf","ruled_blank","title_page","seal_leaf","marked_leaf"]},
+        "note": {"type": "string","minLength": 1},
+        "evidence": {"type": "object"},
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id","role","text","granularity","scan"],
+            "properties": {
+              "id": {"type": "string","minLength": 1},
+              "role": {"enum": ["title","volume","heading","seal","stamp","print_fragment"]},
+              "text": {"anyOf": [{"type": "string","minLength": 1},{"type": "null"}]},
+              "granularity": {"const": "region"},
+              "scan": {"$ref": "#/$defs/scan"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

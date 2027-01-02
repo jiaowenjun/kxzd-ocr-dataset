@@ -118,6 +118,8 @@ glyphs 保存页面中的字形记录。每条记录包含字符、字形类别�
 | seams | 两列接缝中的独立文字、相邻列、起始行和逐字位置 |
 | reading_order | 古籍从右向左、列内从上向下的阅读顺序 |
 
+[3.0 候选文件与迁移附件](docs/specs/annotation-v3-migration.md)可在独立目录生成和核验。候选文件不随当前分集包发布。
+
 单页基础格式保持 `kangxi-page-annotation/2.0`。卷首使用 [版面扩展 1.0](docs/specs/kangxi-ocr-dataset-format.md) 补充可变网格、同格排法和列缝文字。参见[第 195 页 JSON](data/子集/labels/annotations/kwyd-00195.json) 与 [JSON Schema](docs/specs/kangxi-page-layout-1.0.schema.json)。统计正文时按 `reading_order` 读取，另有 37 个列缝字独立保存在 `seams`。
 
 卷首和各卷部首目录共 400 页具有[单页版式标注](docs/specs/kangxi-page-design-1.0.schema.json)。分区、校准、掌图、云纹和原刻字形由单页文档提供。

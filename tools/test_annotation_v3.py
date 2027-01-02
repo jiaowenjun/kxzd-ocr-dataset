@@ -1,0 +1,198 @@
+"""Reader, attachment and real-page migration regression cases."""
+import copy
+import gzip
+import importlib.util
+import os
+from pathlib import Path
+import unittest
+
+from annotation_v3 import loads, read_flow, validate
+from audit_v3 import attach, audit, digest, encode, restore
+from convert_v3 import convert
+from migrate_v3 import ROOT, check_report, source_pages
+
+SCHEMA_AVAILABLE = importlib.util.find_spec("jsonschema_rs") is not None
+GUJI = os.environ.get("KXZD_GUJI_ROOT")
+
+
+def raw_page(n):
+    return (ROOT / f"data/子集/labels/annotations/kwyd-{n:05}.json").read_bytes()
+
+
+def title(raw):
+    doc = loads(raw)
+    gj = dict(page=5, sha256=doc["provenance"]["source_text_sha256"], columns=[], groups=[], seams=[],
+              transcription="")
+    return convert(doc, gj, digest(raw))
+
+
+class AttachmentTests(unittest.TestCase):
+    def test_duplicate_keys_and_bad_numbers(self):
+        for value in ('{"units":{"a":1,"a":2}}', '{"a":NaN}', '{"b":Infinity}'):
+            with self.assertRaises(ValueError):
+                loads(value)
+
+    def test_reject_inconsistent_report(self):
+        report = {"format": "kangxi-page-annotation/3.0", "inputs": {}, "requested": 2,
+                  "status": "passed", "failed": 0, "totals": {"pages": 2}}
+        check_report(report, {}, 2, b"")
+        for field, value in [("requested", 1), ("failed", 1), ("inputs", {"extra": 1}),
+                             ("format", "old"), ("status", "review"), ("totals", {"pages": 1})]:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_report(report | {field: value}, {}, 2, b"")
+        with self.assertRaises(ValueError):
+            check_report(report, {}, 2, b'{"error":"missing page"}')
+
+    def test_byte_identity_even_for_unmapped_fields(self):
+        raw = raw_page(5)
+        doc = loads(raw)
+        doc["provenance"]["measurement_notes"] = {"revision": 3}
+        doc["page_content"]["elements"][0]["legacy_review"] = "未释读"
+        source = b"  " + encode(doc) + b"\r\n"
+        page = title(source)
+        self.assertNotIn("legacy_review", page["page_content"]["elements"][0])
+        data = encode(page)
+        archive = attach(source, doc, data)
+        self.assertEqual(restore(archive, data), source)
+        with self.assertRaisesRegex(ValueError, "changed"):
+            restore(archive, data + b" ")
+        meta = loads(gzip.decompress(archive))
+        for name, value in [("source_json", "{}"), ("page_id", "kwyd-00006"), ("id_map", {})]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                restore(gzip.compress(encode(meta | {name: value})), data)
+
+    @unittest.skipUnless(SCHEMA_AVAILABLE, "install requirements-v3.txt")
+    def test_region_text_does_not_create_units(self):
+        page = title(raw_page(5))
+        validate(page)
+        self.assertEqual(read_flow(page), ("", {}))
+        self.assertEqual(page["units"], {})
+        self.assertEqual([e["text"] for e in page["page_content"]["elements"]], ["御製", "康熙字典"])
+        self.assertEqual(page["coverage"]["rules"], "unknown")
+        page["units"]["spurious"] = {"text": "御"}
+        with self.assertRaises(ValueError):
+            validate(page)
+
+
+@unittest.skipUnless(GUJI and SCHEMA_AVAILABLE, "set KXZD_GUJI_ROOT and install requirements-v3.txt")
+class MigrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.expected = loads(Path(__file__).with_name("annotation-v3-cases.json").read_bytes())
+        pages = [int(key) for key in cls.expected]
+        cls.gj = {item["page"]: item for item in source_pages(Path(GUJI), pages)}
+        cls.raw = {n: raw_page(n) for n in pages}
+        cls.pages = {n: convert(loads(raw), cls.gj[n], digest(raw)) for n, raw in cls.raw.items()}
+
+    def test_complete_serialized_pages_and_reverse_migration(self):
+        for n, raw in self.raw.items():
+            with self.subTest(page=n):
+                doc, data = loads(raw), encode(self.pages[n])
+                golden = self.expected[str(n)]
+                self.assertEqual(digest(raw), golden["input_sha256"])
+                self.assertEqual(digest(data), golden["expected_sha256"])
+                audit(doc, loads(data))
+                archive = attach(raw, doc, data)
+                self.assertEqual(restore(archive, data), raw)
+                if n == 195:
+                    old = loads(gzip.decompress(archive))["id_map"]
+                    uid = "p0195-b0-l0-e2-g0"
+                    self.assertEqual(old["cells_to_units"]["cell-" + uid], [uid])
+                    self.assertEqual(old["regions_to_units"]["p0195-b0-l0-e2"], [uid])
+
+    def test_seam_flows_and_offsets(self):
+        p = self.pages[195]
+        self.assertEqual(read_flow(p, "seam-04")[0], "開")
+        self.assertEqual(read_flow(p, "seam-10")[0], "口")
+        self.assertEqual(read_flow(p)[1]["p0195-b0-l0-e2-g0"], [2, 4])
+        self.assertEqual(p["units"]["p0195-b0-l0-e1-g0"]["kind"], "symbol")
+        self.assertEqual(p["marks"][0]["scan"], {"status": "unannotated", "extent": "ring"})
+        self.assertEqual(p["coverage"]["rules"], "explicit_none")
+        self.assertEqual(len(self.pages[199]["flows"]), 4)
+        self.assertEqual(read_flow(self.pages[200], "seam-02")[0], "韻")
+        self.assertEqual(read_flow(self.pages[284], "seam-07")[0], "開口呼")
+        self.assertEqual(read_flow(self.pages[284], "seam-10")[0], "合口呼")
+        self.assertEqual(read_flow(self.pages[293])[0], " \n" * 13)
+        page = copy.deepcopy(self.pages[191])
+        seam = page["flows"][1]
+        seam["items"].insert(1, {"skip": 2})
+        page["units"][seam["items"][2]]["source"]["index_cp"] = 3
+        validate(page)
+        self.assertEqual(read_flow(page, seam["id"], placeholders=True)[0], "開**合")
+        self.assertEqual(read_flow(page, seam["id"])[0], "開合")
+
+    def test_replica_positions_and_distinct_geometry(self):
+        for name, count in (("gaps", 79), ("units", 513)):
+            self.assertEqual(sum("replica" in x for n in (26, 32, 33, 34, 35, 36)
+                                 for x in self.pages[n][name].values()), count)
+        self.assertEqual(self.pages[200]["layout"]["zones"][1]["rows"], 16)
+        self.assertEqual(self.pages[200]["rules"]["view_box"], [8, 16])
+        self.assertEqual(self.pages[202]["units"]["p0202-b4-l0-e1-g0"]["replica"]["band_box"],
+                         [.49, 1.01, .99, 1.51])
+        self.assertEqual(self.pages[202]["figures"][0]["id"], "palm")
+        self.assertEqual(self.pages[153]["units"]["p0153-b0-l2-e0-g0"]["replica"]["outline"]["fill_rule"],
+                         "evenodd")
+        self.assertEqual(len(self.pages[254]["rules"]["segments"]), 9)
+        self.assertEqual(len(self.pages[316]["frame"]["edges"]), 4)
+        p = self.pages[362]
+        self.assertEqual(read_flow(p)[1]["p0362-b6-l6-e0-g0"], [297, 299])
+        self.assertEqual(p["units"]["p0362-b6-l6-e0-g0"]["composition"], "unspecified")
+        self.assertEqual(next(m["scan"]["xyxy"][0] for m in p["marks"] if m["id"] == "o24"), 329.84)
+        self.assertEqual(self.pages[244]["units"]["p0244-b6-l0-e1-g0"]["composition"], "two-columns")
+
+    def test_reject_wrong_source_before_projection(self):
+        raw = self.raw[195]
+        for changes in ({"sha256": "0" * 64}, {"transcription": "incorrect"}, {"seams": []}):
+            with self.assertRaises(ValueError):
+                convert(loads(raw), self.gj[195] | changes, digest(raw))
+
+    def test_unknown_extension_needs_review(self):
+        raw = self.raw[195]
+        with self.assertRaisesRegex(ValueError, "unknown 2.0 extension"):
+            convert(loads(raw) | {"unknown_layout_layer": []}, self.gj[195], digest(raw))
+
+    def test_query_compatibility(self):
+        from annotation_view import AnnotationView
+        view = AnnotationView(self.pages[362])
+        hits = list(view.select(["full"], ["circled", "combination"]))
+        self.assertEqual(sum(h.id == "p0362-b6-l6-e0-g0" and h.text == "十一" for h in hits), 1)
+        self.assertEqual([u.text for u in AnnotationView(self.pages[195]).select(["seam"])], ["開", "口"])
+
+    def test_invalid_documents(self):
+        key = "p0195-b0-l0-e2-g0"
+        mutations = [
+            (195, lambda p: p["gaps"].update({key: next(iter(p["gaps"].values()))})),
+            (195, lambda p: p["units"][key]["anchor"].update(point=[0, 0])),
+            (195, lambda p: p["units"][key].update(parts=[{"span_cp": [0, 3]}])),
+            (195, lambda p: p["flows"][0]["items"].pop(3)),
+            (195, lambda p: p["flows"][0]["items"].append(key)),
+            (195, lambda p: p["marks"][0].update(targets=["missing"])),
+            (195, lambda p: p["marks"][0]["scan"].update(status="human_verified")),
+            (195, lambda p: p["flows"][1]["between"].update(left="col-07")),
+            (195, lambda p: p["units"]["seam-04-0"]["anchor"].update(point=[2, 3.5])),
+            (200, lambda p: p["layout"]["zones"][0].update(bands=2)),
+            (202, lambda p: p["units"]["p0202-b4-l0-e1-g0"]["replica"].update(band_box=[0, 0, 2, 2])),
+            (254, lambda p: p["coverage"].update(rules="explicit_none")),
+            (293, lambda p: p["flows"][0]["items"].pop()),
+            (316, lambda p: p["layout"]["columns"].reverse()),
+            (316, lambda p: p["frame"]["edges"].clear()),
+            (362, lambda p: p["layout"]["runs"][0]["members"].reverse()),
+            (362, lambda p: p["layout"]["parallel_groups"][0]["runs"].reverse()),
+        ]
+        for index, (n, mutate) in enumerate(mutations):
+            with self.subTest(case=index, page=n):
+                p = copy.deepcopy(self.pages[n])
+                mutate(p)
+                with self.assertRaises(ValueError):
+                    validate(p)
+
+    def test_archive_is_not_a_substitute_for_a_correct_main_file(self):
+        page = copy.deepcopy(self.pages[316])
+        page["frame"]["edges"][0]["scan"]["polyline"][0][0] += 0.125
+        validate(page)
+        with self.assertRaisesRegex(ValueError, "vertices"):
+            audit(loads(self.raw[316]), page)
+
+
+if __name__ == "__main__":
+    unittest.main()
