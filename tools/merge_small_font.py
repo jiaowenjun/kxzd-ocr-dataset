@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from annotation_v3 import VERSION
+from annotation_view import SYMBOLS
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 
@@ -13,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = [f"guji-wuyingdian-plane{p}.ttf" for p in "02f"]
 
 
-def book_characters(data):
+def book_characters(data, optional=None):
     """Include transcription, register and glyphs, including multi-codepoint cells."""
     chars = set("康熙字典 　")
     small = set()
@@ -27,6 +29,21 @@ def book_characters(data):
                 continue
             doc = json.loads((labels / "annotations" / (page["page_id"] + ".json")).read_bytes())
             count += 1
+            if doc["schema_version"] == VERSION:
+                layout = doc["layout"]
+                register = layout.get("register", {}).get("source") or {}
+                small.update((register.get("source_register") or "").strip("{}"))
+                for unit in doc["units"].values():
+                    # Only this occurrence is drawn. Require a glyph if the same character
+                    # also appears as ordinary text, and keep available source glyphs.
+                    if ("outline" in unit.get("replica", {}) or
+                            ("chart" in layout and unit.get("kind") == "symbol" and unit["text"] in SYMBOLS)):
+                        if optional is not None:
+                            optional.update(map(ord, unit["text"]))
+                        continue
+                    face = unit.get("style", {}).get("face", layout.get("default_full_face", "large"))
+                    (small if face == "small" else chars).update(unit["text"])
+                continue
             chars.update(doc["transcription"])
             tail = doc["layout_detection"]["fish_tail_column"] or {}
             small.update((tail.get("source_register") or "").strip("{}"))
@@ -142,7 +159,8 @@ def main():
     extra = set(map(ord, Path(__file__).with_name("small-font-extras.txt").read_text(encoding="utf-8").strip()))
     if args.extra_text:
         extra.update(map(ord, args.extra_text.read_text(encoding="utf-8")))
-    build(sources, args.output, *book_characters(ROOT / "data"), extra)
+    chars, small = book_characters(ROOT / "data", optional=extra)
+    build(sources, args.output, chars, small, extra)
 
 
 if __name__ == "__main__":

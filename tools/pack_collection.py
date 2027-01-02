@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,7 @@ def collection_entry(collection_id: str) -> dict:
 
 def run_check(collection_id: str) -> None:
     subprocess.run(
-        ["python3", str(ROOT / "tools/check_collections.py")],
+        [sys.executable, str(ROOT / "tools/check_collections.py")],
         cwd=ROOT,
         check=True,
     )

@@ -8,16 +8,14 @@ from multiprocessing import Pool
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 
 from annotation_v3 import VERSION, check, loads, read_flow, schema, validate
 from audit_v3 import attach, audit, digest, encode, restore
 from check_collections import checked_path, sha256
 from convert_v3 import convert
-from gj_updates import source_hash
+from gj_updates import source_hash, source_pages
 
 ROOT = Path(__file__).resolve().parents[1]
-BRIDGE = Path(__file__).with_name("gj_layout_v3.mjs")
 
 
 def inputs(root, selected):
@@ -47,21 +45,9 @@ def inputs(root, selected):
             if not selected or n in selected:
                 rows.append((folder, row))
         files = {p.name for p in (folder / "labels/annotations").glob("*.json")}
-        check(files == expected, f"{folder.name}: unexpected 2.0 page set")
+        check(files == expected, f"{folder.name}: unexpected page set")
     check(rows and (not selected or selected == {r["page"] for _, r in rows}), "unknown or excluded selection")
     return rows, stamps, excluded
-
-
-def source_pages(guji, numbers):
-    # Spool the source verification to the configured external temporary directory.
-    with tempfile.TemporaryFile() as spool:
-        subprocess.run(["node", str(BRIDGE), str(guji)], input=encode(numbers), stdout=spool, check=True)
-        spool.seek(0)
-        for n in numbers:
-            data = loads(spool.readline())
-            check(data["page"] == n, "source projection order")
-            yield data
-        check(not spool.read(1), "unexpected source projection")
 
 
 def page_paths(folder, page_id):
@@ -176,7 +162,7 @@ def main():
     for name in ("export", "verify"):
         cmd = commands.add_parser(name)
         cmd.add_argument("output", type=Path)
-        cmd.add_argument("--root", type=Path, default=ROOT)
+        cmd.add_argument("--root", type=Path, required=True, help="frozen 2.0 repository")
         cmd.add_argument("--guji", type=Path, required=True, help="path to the guji-ocr repository")
         cmd.add_argument("--pages", type=int, nargs="+")
         cmd.add_argument("--jobs", type=int, default=3)

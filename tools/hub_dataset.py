@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
+from annotation_v3 import VERSION, read_flow
 from check_collections import check_collection, checked_path, read_json, sha256
 
 
@@ -40,7 +41,7 @@ def metadata(folder: Path, manifest: dict | None = None):
             "page_id": page_id,
             "page": row["page"],
             "collection": folder.name,
-            "text": doc.get("transcription"),
+            "text": read_flow(doc)[0] if doc.get("schema_version") == VERSION else doc.get("transcription"),
             "page_kind": None if missing else doc.get("page_content", {}).get("kind", "body"),
             "has_annotation": not missing,
             "transcription_status": missing or status.get("transcription", "unknown"),
@@ -94,13 +95,13 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         lines.append(row)
     lines.extend([
         "", "## 标注内容", "",
-        "`transcription` 保存按古籍阅读顺序整理的正文，保留异体字、扩展字符、空格和换行。",
+        "单页格式为 `kangxi-page-annotation/3.0`。预览行的 `text` 按 `flows` 的 `body` 流生成，保留异体字、扩展字符、空格和换行。",
         "`page_kind` 为 `body` 的行有正文。其余有标注的行通过 `page_content` 记录页面类别、题字或其他可见内容。"
         "书衣、扉页、印记及空栏不计入正文，不能仅凭正文为空判断纸面空白。",
-        "`glyphs` 和 `cells` 描述大字、小字、带圈字、合字、字格和页面位置。",
-        "`large` 表示正文大字，`small` 表示正文小字，`circled` 表示带圈大字，`ligature` 表示合字或需要整体处理的字形。",
-        "`frame_annotation`、`columns`、`regions`、`marks` 和 `reading_order` 描述版框、竖排列、大小字区域、书名标记和阅读顺序。",
-        "部分页面的 `inner_rules` 记录内容框内的横竖界栏，包含原图中心折线与复刻直线。空线段数组表示该页没有内部界栏。",
+        "`units` 和 `gaps` 分别记录文字单元和显式空位。列缝字有独立文字流，不计入正文。"
+        "组合字使用 `composition`，圈记与书名框通过 `marks.targets` 关联文字。",
+        "`frame`、`layout.columns`、`layout.runs` 和 `figures` 分别记录版框、正文栏、小字行段和图饰。",
+        "部分页面的 `rules` 记录内容框内的横竖界栏，包含原图中心折线与复刻直线。空线段数组表示该页没有内部界栏。",
         "`first` 表示已初校，`machine_proposal` 表示机器版面候选，`human_derived` 表示人工整理的几何结果，`human_verified` 表示相应人工核验已经完成。",
         "`pending` 和 `unannotated` 不表示扫描页为空白，空白叶按 `page_kind` 为 `blank_leaf` 筛选。", "",
         "## 应用场景", "",
@@ -115,8 +116,7 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "`annotation_path` 相对于该图像目录，指向 `../labels/annotations/<page_id>.json`。",
         "标注 JSON 内部的 `image.path` 相对于分集根目录。完整几何、阅读顺序和核验状态以单页 JSON 为准。",
         "", "无标注的图片保留在预览中，`has_annotation` 为 false，`text` 和 `annotation_path` 为空。"
-        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，旧清单的 `blank` 不宜直接用作空白叶分类。"
-        "部分页面的 `inner_rules` 记录内容框内的横竖界栏，包含原图中心折线与复刻直线。空线段数组表示该页没有内部界栏。",
+        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，旧清单的 `blank` 不宜直接用作空白叶分类。",
         "`first` 表示已初校，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
         "", "## 下载", "",
         'Hugging Face 可以使用 `hf download jiaowenjun/kxzd-ocr --repo-type dataset --include "data/子集/**" "fonts/**" --local-dir ./kxzd-ocr`。',
@@ -206,6 +206,8 @@ def support_files(root: Path) -> dict[str, Path]:
     """Include the data index, public schemas and checksummed TTF files."""
     items = ("data/README.md", "docs/specs/collection-manifest.md",
              "docs/specs/page-identity.md", "docs/specs/kangxi-ocr-dataset-format.md",
+             "docs/specs/kangxi-page-annotation-3.0.schema.json",
+             "docs/specs/kangxi-page-annotation-2.0.md",
              "docs/specs/kangxi-page-layout-1.0.schema.json", "docs/specs/kangxi-page-content-1.0.schema.json",
              "docs/specs/kangxi-page-design-1.0.schema.json",
              "docs/specs/kangxi-inner-rules-1.0.schema.json", "fonts/README.md")

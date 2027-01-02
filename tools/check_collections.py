@@ -11,6 +11,8 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
+from annotation_v3 import VERSION, loads, validate
+
 
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
@@ -280,6 +282,25 @@ def check_page_content(doc: dict):
             raise ValueError(f"{page} 附属内容坐标与原图不符")
 
 
+def check_annotation(path: Path, expected: str) -> dict:
+    """Check the declared format before entering a version-specific validator."""
+    try:
+        doc = loads(path.read_bytes())
+        if not isinstance(doc, dict) or doc.get("schema_version") != expected:
+            raise ValueError(f"标注版本应为 {expected}")
+        if expected == VERSION:
+            validate(doc)
+        elif expected == "kangxi-page-annotation/2.0":
+            check_inner_rules(doc)
+            check_layout(doc)
+            check_page_content(doc)
+        else:
+            raise ValueError("不支持的标注格式")
+        return doc
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
+
+
 def check_collection(root: Path, entry: dict, hash_images: bool,
                      validate_pages: set[int] | None = None) -> tuple[int, int, int]:
     name = entry["name"]
@@ -289,6 +310,11 @@ def check_collection(root: Path, entry: dict, hash_images: bool,
         raise ValueError(f"{name}: collection_id 不符")
     if manifest.get("collection_name") != name:
         raise ValueError(f"{name}: collection_name 不符")
+    # 分集 2.x 切换至单页 3.0。旧分集仍可用同一工具核查，不能把一页错版当作空页。
+    version = manifest.get("collection_version", "")
+    if not isinstance(version, str) or not re.fullmatch(r"[12]\.\d+\.\d+", version):
+        raise ValueError(f"{name}: 不支持的分集版本")
+    expected = VERSION if version.startswith("2.") else "kangxi-page-annotation/2.0"
     sources = manifest.get("sources")
     if not isinstance(sources, list) or not sources:
         raise ValueError(f"{name}: 缺少 sources")
@@ -366,14 +392,11 @@ def check_collection(root: Path, entry: dict, hash_images: bool,
             if not label_path.is_file():
                 raise FileNotFoundError(label_path)
             if validate_pages is None or page in validate_pages:
-                document = read_json(label_path)
+                document = check_annotation(label_path, expected)
                 if document.get("page_id") != page_id:
                     raise ValueError(f"{name} 页 {page}: 标注 page_id 不符")
                 if document.get("source", {}).get("source_page") != page:
                     raise ValueError(f"{name} 页 {page}: 标注 source_page 不符")
-                check_inner_rules(document)
-                check_layout(document)
-                check_page_content(document)
                 document_image = document.get("image")
                 if not document_image or document_image.get("path") != image["path"]:
                     raise ValueError(f"{name} 页 {page}: 标注图片路径不符")

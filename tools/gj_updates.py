@@ -6,10 +6,29 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 
+from annotation_v3 import VERSION, check, loads, validate
+from audit_v3 import attach, audit, digest, encode, restore
+from convert_v3 import convert
 from check_collections import SHA256, check_inner_rules, check_layout, check_page_content, checked_path, read_json, sha256
+
+
+BRIDGE = Path(__file__).with_name("gj_layout_v3.mjs")
+
+
+def source_pages(guji, numbers):
+    # Spool the source verification to the configured external temporary directory.
+    with tempfile.TemporaryFile() as spool:
+        subprocess.run(["node", str(BRIDGE), str(guji)], input=encode(numbers), stdout=spool, check=True)
+        spool.seek(0)
+        for n in numbers:
+            data = loads(spool.readline())
+            check(data["page"] == n, "source projection order")
+            yield data
+        check(not spool.read(1), "unexpected source projection")
 
 
 def empty_draft(text: str, page: int) -> bool:
@@ -96,39 +115,84 @@ def normalize(doc: dict, page: dict, gj: Path) -> dict:
     return dict(doc, image=dict(image, path=scan["path"]))
 
 
-def stage(root: Path, changes: dict, generated: Path, output: Path):
+def check_revision(old, doc, label):
+    if old.get("page_content") != doc.get("page_content"):
+        raise ValueError(f"{label.name} 的页面内容标注变化，需单独复核")
+    for key in ("schema_version", "view_id", "source", "image", "annotation_status"):
+        if old[key] != doc[key]:
+            raise ValueError(f"{label.name} 的 {key} 变化，需单独复核")
+    human = (old["annotation_status"].get("frame_edges") == "human_verified"
+             or old["annotation_status"].get("frame_geometry", "").startswith("human_"))
+    if old["schema_version"] == VERSION:
+        if human and old.get("frame") != doc.get("frame"):
+            raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
+        if "rules" in old:
+            if "rules" not in doc:
+                raise ValueError(f"{label.name} 的界栏线标注缺失，无界栏请保留空清单")
+            keys = ("grid", "grid_profile", "split_group", "writing_mode")
+            if old.get("frame") != doc.get("frame") or any(
+                    old["layout"].get(k) != doc["layout"].get(k) for k in keys):
+                raise ValueError(f"{label.name} 的界栏线所依附的版框或版面变化，需单独复核")
+        for key in ("zones", "signature", "roster", "notes", "spine_side", "chart"):
+            if key in old["layout"] and key not in doc["layout"]:
+                raise ValueError(f"{label.name} 的版式标注缺失 {key}")
+        if old.get("figures") and not doc.get("figures"):
+            raise ValueError(f"{label.name} 的图饰标注缺失")
+        if old.get("relations") or any("ink" in u or u["anchor"]["kind"] == "free"
+                                       for u in old["units"].values()):
+            raise ValueError(f"{label.name} 有上游无法表达的标注，需单独复核")
+        return
+    if human and any(old[k] != doc[k] for k in ("frame_edges", "frame_annotation")):
+        raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
+    # 同页校改由源稿提供。禁止因旧导出器或误删声明而清空已核对的界栏。
+    if "design" in old.get("page_layout", {}) and "design" not in doc.get("page_layout", {}):
+        raise ValueError(f"{label.name} 的版式标注缺失")
+    if "inner_rules" in old:
+        if "inner_rules" not in doc:
+            raise ValueError(f"{label.name} 的界栏线标注缺失，无界栏请保留空清单")
+        def frame_layout(page):
+            return {k: v for k, v in page.get("page_layout", {}).items() if k not in ("design", "rhyme")}
+        if old.get("frame_annotation") != doc.get("frame_annotation") or frame_layout(old) != frame_layout(doc):
+            raise ValueError(f"{label.name} 的界栏线所依附的版框或版面变化，需单独复核")
+
+
+def stage(root: Path, changes: dict, generated: Path, output: Path, guji: Path | None = None):
     if output.exists() or output == root or root in output.parents:
         raise ValueError("请使用仓库外尚不存在的暂存目录")
     if {path.name for path in generated.glob("*.json")} != {label.name for _, label, _ in changes.values()}:
         raise ValueError("导出页集合与当前待更新页不符")
+    # The guji-ocr exporter emits a 2.0 intermediate. Preserve the destination format.
+    v3 = [n for n, (_, label, _) in changes.items() if read_json(label)["schema_version"] == VERSION]
+    if v3:
+        if guji is None:
+            raise ValueError("3.0 导出需要 guji-ocr 源码目录")
+        projections = source_pages(guji, v3)
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         staged = Path(tmp) / "pages"
         staged.mkdir()
         for page, label, gj in changes.values():
-            doc = normalize(read_json(generated / label.name), page, gj)
-            old = read_json(label)
-            if old.get("page_content") != doc.get("page_content"):
-                raise ValueError(f"{label.name} 的页面内容标注变化，需单独复核")
-            for key in ("schema_version", "view_id", "source", "image", "annotation_status"):
-                if old[key] != doc[key]:
-                    raise ValueError(f"{label.name} 的 {key} 变化，需单独复核")
-            if (old["annotation_status"].get("frame_edges") == "human_verified"
-                    or old["annotation_status"].get("frame_geometry", "").startswith("human_")):
-                if any(old[k] != doc[k] for k in ("frame_edges", "frame_annotation")):
-                    raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
-            # 同页校改由源稿提供。禁止因旧导出器或误删声明而清空已核对的界栏。
-            if "design" in old.get("page_layout", {}) and "design" not in doc.get("page_layout", {}):
-                raise ValueError(f"{label.name} 的版式标注缺失")
-            if "inner_rules" in old:
-                if "inner_rules" not in doc:
-                    raise ValueError(f"{label.name} 的界栏线标注缺失，无界栏请保留空清单")
-                def frame_layout(page):
-                    return {k: v for k, v in page.get("page_layout", {}).items() if k not in ("design", "rhyme")}
-                if old.get("frame_annotation") != doc.get("frame_annotation") or frame_layout(old) != frame_layout(doc):
-                    raise ValueError(f"{label.name} 的界栏线所依附的版框或版面变化，需单独复核")
+            doc = normalize(loads((generated / label.name).read_bytes()), page, gj)
+            old = loads(label.read_bytes())
+            raw = (json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode()
+            data = raw
+            if old["schema_version"] == VERSION:
+                validate(old)
+                projected = convert(doc, next(projections), digest(raw))
+                data = encode(projected)
+                audit(doc, loads(data))
+                archive = attach(raw, doc, data)
+                if restore(archive, data) != raw:
+                    raise ValueError(f"{label.name} 无法还原中间文件")
+                side = staged / "attachments" / label.parents[2].name / (label.stem + ".migration.json.gz")
+                side.parent.mkdir(parents=True, exist_ok=True)
+                side.write_bytes(archive)
+                doc = projected
+            check_revision(old, doc, label)
             target = staged / label.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf8")
+            target.write_bytes(data)
+        if v3 and next(projections, None) is not None:
+            raise ValueError("未消费的源稿投影")
         staged.rename(output)
 
 
@@ -147,7 +211,7 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     if args.generated:
-        stage(root, changes, args.generated, args.output.resolve())
+        stage(root, changes, args.generated, args.output.resolve(), args.gold.resolve().parents[1])
     for page in changes:
         print(page)
 

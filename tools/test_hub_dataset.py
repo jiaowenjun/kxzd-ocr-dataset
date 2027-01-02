@@ -29,13 +29,14 @@ class HubDatasetTests(unittest.TestCase):
             image = dict(path="images/" + filename, width=19, height=33, sha256=hub.sha256(p))
             self.pages.append(dict(page=i, page_id=f"kwyd-{i:05d}", image_status="available",
                                    image=image, source_id="src"))
-        self.manifest = dict(collection_id="buyi", collection_name="補遺", pages=self.pages,
+        self.manifest = dict(collection_id="buyi", collection_name="補遺", collection_version="1.0.0",
+                             pages=self.pages,
                              sources=[dict(source_id="src", rights_status="unverified", rights_note="未核实")])
         self.write("data/補遺/manifest.json", self.manifest)
         self.write("data/補遺/labels/coverage.json", dict(pages=[
             dict(page=1, status="unannotated"), dict(page=2, status="pending")]))
         self.write("data/補遺/labels/annotations/kwyd-00003.json",
-                   dict(page_id="kwyd-00003", source=dict(source_page=3), image=self.pages[2]["image"],
+                   dict(schema_version="kangxi-page-annotation/2.0", page_id="kwyd-00003", source=dict(source_page=3), image=self.pages[2]["image"],
                         transcription="  古文\n𡥐", annotation_status=dict(transcription="first",
                         layout_geometry="machine_proposal")))
 
@@ -71,6 +72,7 @@ class HubDatasetTests(unittest.TestCase):
     def test_cover_has_annotation_but_body_page_is_preferred_for_preview(self):
         self.write("data/補遺/labels/coverage.json", {"pages": [{"page": 1, "status": "unannotated"}]})
         cover = {
+            "schema_version": "kangxi-page-annotation/2.0",
             "page_id": "kwyd-00002", "view_id": "original-scan", "source": {"source_page": 2},
             "image": self.pages[1]["image"], "transcription": "", "glyphs": [], "reading_order": [],
             "regions": [], "marks": [], "cells": [], "annotation_status": {"transcription": "first"},
@@ -104,9 +106,9 @@ class HubDatasetTests(unittest.TestCase):
             card = paths["README.md"].read_text()
             self.assertIn("[v1.2.3](https://github.com/jiaowenjun/kxzd-ocr-dataset/tree/v1.2.3)", card)
             self.assertIn("## 标注内容", card)
-            self.assertIn("`transcription`", card)
-            self.assertIn("`glyphs` 和 `cells`", card)
-            self.assertIn("`large` 表示正文大字", card)
+            self.assertIn("kangxi-page-annotation/3.0", card)
+            self.assertIn("`units` 和 `gaps`", card)
+            self.assertIn("`flows` 的 `body`", card)
             self.assertIn("## 应用场景", card)
             self.assertIn("## 下载", card)
             self.assertIn("viewer-annotation-example.png", card)
@@ -185,6 +187,8 @@ class HubDatasetTests(unittest.TestCase):
         self.assertEqual(set(files), {"fonts/README.md", "fonts/SHA256SUMS", "fonts/a.ttf",
                                       "data/README.md", "docs/specs/page-identity.md",
                                       "docs/specs/collection-manifest.md",
+                                      "docs/specs/kangxi-page-annotation-3.0.schema.json",
+                                      "docs/specs/kangxi-page-annotation-2.0.md",
                                       "docs/specs/kangxi-page-layout-1.0.schema.json",
                                       "docs/specs/kangxi-page-content-1.0.schema.json",
                                       "docs/specs/kangxi-page-design-1.0.schema.json",

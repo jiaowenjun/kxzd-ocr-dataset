@@ -13,6 +13,10 @@ Thumbs.db
 *.tmp
 *.log
 
+# 逐页迁移附件只存于本地工作卷，Git 仅跟踪索引、报告和说明
+/migrations/*/attachments/
+*.migration.json.gz
+
 # 数据包、备份和传输副本一律不提交
 *.zip
 *.7z

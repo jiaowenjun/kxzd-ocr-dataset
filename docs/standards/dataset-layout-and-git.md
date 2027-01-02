@@ -28,6 +28,7 @@ kxzd-ocr-dataset/
 │   ├── 丑集/ ... 亥集/
 │   ├── 補遺/
 │   └── 備考/
+├── migrations/2.0-to-3.0/ # 迁移索引、报告和说明，附件仅保留在本地
 ├── fonts/
 │   └── README.md
 ├── docs/
@@ -75,6 +76,8 @@ labels/coverage.json 记录尚无单页 JSON 的页码及其状态和原因。�
 | data/<集>/images/*.jpg、.jpeg | 普通 Git | 跟踪原扫描图原始字节，按分集分批提交，不提交缩略图、裁片或压缩包。 |
 | data/<集>/labels/**/*.json | 普通 Git | 只放正式页目、覆盖信息和标注，不放临时识别结果。 |
 | data/catalog.json、README、规范和变更记录 | 普通 Git | 内容可审阅、可比较，提交时说明数据影响。 |
+| migrations/2.0-to-3.0/ 下的索引、报告和说明 | 普通 Git | 保存首次切换的摘要及核验结果。 |
+| migrations/*/attachments/ 和 `*.migration.json.gz` | 不跟踪 | 逐页附件只保留在本地外置卷。后续校改不覆盖首次迁移的附件。 |
 | tools/ 下的源代码 | 普通 Git | 只跟踪源文件和必要的小型固定配置。 |
 | fonts/ | 普通 Git，超大文件先评估 | 需记录摘要和来源许可，不因 Git 可跟踪就推定可公开分发。 |
 | ZIP、7z、tar 等包，缓存、临时文件和构建目录 | 不跟踪 | 可按需在外置工作卷本地生成，不随版本上传。 |

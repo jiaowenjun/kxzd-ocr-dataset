@@ -1,4 +1,4 @@
-"""Reader and semantic checks for the 3.0 candidate. Works without 2.0 files or sidecars."""
+"""Reader and semantic checks for 3.0 page annotations. Works without 2.0 files or sidecars."""
 from __future__ import annotations
 
 from functools import lru_cache
