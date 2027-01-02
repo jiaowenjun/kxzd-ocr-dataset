@@ -5,7 +5,7 @@
 | 文件 | 码位数 | 用途 |
 | --- | ---: | --- |
 | `kxzd-wyd-large.ttf` | 49,471 | 大字，覆盖《檢字》全段 5,291 种大字 |
-| `kxzd-wyd-small.ttf` | 56,838 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
+| `kxzd-wyd-small.ttf` | 56,839 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
 
 自 v0.0.8 起，小字仅发布 `kxzd-wyd-small.ttf`。原先分别加载三个平面的程序应改用这一份文件。Hugging Face 和 ModelScope 的旧大字下载地址 `fonts/guji-large.ttf` 与 v0.0.8 大字内容相同。
 
@@ -51,7 +51,7 @@ git show v0.0.8:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 
 ## 合并后的小字修订
 
-《等韻》逐栏复核补入「𬆛𬀳𣑦𣙀𭇒𨮱𥗼𠑆𪱠𠋎𭎣𣪚𣠏」共 13 字，按武英殿原刻裁片描摹。可从本仓库 `9271c56` 的字体和原图，用 guji-ocr 的 `tools/fonts/sources/dengyun/collation/build.py small` 重建。保留原有字形、度量和替换规则。摘要前缀 `e070fdd53b74` → `5a9395400576`。
+《等韻》逐栏复核补入「𬆛𬀳𣑦𣙀𭇒𨮱𥗼𠑆𪱠𠋎𭎣𣪚𣠏𡰠」共 14 字，按武英殿原刻裁片描摹。可从本仓库 `9271c56` 的字体和原图，用 guji-ocr 的 `tools/fonts/sources/dengyun/collation/build.py small` 重建。保留原有字形、度量和替换规则。摘要前缀 `e070fdd53b74` → `d3e22a03f27f`。
 
 2027-01-01 未发布修订补入《等韻》第 290 页右四列第八格「𢾐」U+22F90 的攵旁刻形。启用 OpenType `ss01` 时选用，正文仍用原有攴旁。小字保留 56,825 个码位，字形由 56,921 增至 56,922。原有轮廓和横竖排度量均保留。摘要前缀 `78efeb7a4979` → `e070fdd53b74`。从本仓库 `6b36da6` 的小字文件执行 guji-ocr 的 `tools/fonts/sources/dengyun/build.py --small` 重建。大字文件未变。
 
