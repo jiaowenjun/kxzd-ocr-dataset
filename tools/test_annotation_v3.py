@@ -18,27 +18,58 @@ from migrate_v3 import ROOT, check_report, source_pages
 
 SCHEMA_AVAILABLE = importlib.util.find_spec("jsonschema_rs") is not None
 GUJI = os.environ.get("KXZD_GUJI_ROOT")
+ARCHIVE = ROOT / "migrations/2.0-to-3.0"
+CUTOVER = "7680f89a6063a0fd2a8deb1bd8e67b1175d52641"
+# Only reviewed corrections may differ from the byte-for-byte migration fixtures.
+REVISED_SAMPLES = {244}
 
 
 def current_page(n):
     return (ROOT / f"data/子集/labels/annotations/kwyd-{n:05}.json").read_bytes()
 
 
+def git_blob(root, revision, path):
+    try:
+        return subprocess.check_output(["git", "cat-file", "blob", f"{revision}:{path}"], cwd=root,
+                                       env=dict(os.environ, GIT_NO_LAZY_FETCH="1"), stderr=subprocess.PIPE)
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        raise unittest.SkipTest(f"requires Git history for {revision}:{path}") from exc
+
+
+def cutover_page(n):
+    if n in REVISED_SAMPLES:
+        return git_blob(ROOT, CUTOVER, f"data/子集/labels/annotations/kwyd-{n:05}.json")
+    return current_page(n)
+
+
+def cutover_sources(guji, pages):
+    # Run the real parser with a temporary overlay of the original .gj samples.
+    revision = loads((ARCHIVE / "verification.json").read_bytes())["input_revisions"]["guji-ocr"]
+    gold = Path("datasets/kangxi-gold")
+    with TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / gold / "annotations").mkdir(parents=True)
+        for path in ("tools", "apps", gold / "manifest.json", gold / "dataset-config.json"):
+            (root / path).symlink_to(guji / path)
+        for n in pages:
+            path = gold / f"annotations/{n:04}.gj"
+            if n in REVISED_SAMPLES:
+                (root / path).write_bytes(git_blob(guji, revision, path))
+            else:
+                (root / path).symlink_to(guji / path)
+        yield from source_pages(root, pages)
+
+
 def raw_page(n):
-    archive = ROOT / "migrations/2.0-to-3.0"
-    if (archive / "attachments").is_dir():
-        path = archive / f"attachments/子集/kwyd-{n:05}.migration.json.gz"
-        return restore(path.read_bytes(), current_page(n))
+    candidate = cutover_page(n)
+    path = ARCHIVE / f"attachments/子集/kwyd-{n:05}.migration.json.gz"
+    if (ARCHIVE / "attachments").is_dir():
+        return restore(path.read_bytes(), candidate)
 
     # A public checkout has the ledger and Git history, but no private sidecars.
-    revision = loads((archive / "cutover.json").read_bytes())["previous_commit"]
-    source = f"{revision}:data/子集/labels/annotations/kwyd-{n:05}.json"
-    try:
-        raw = subprocess.check_output(["git", "cat-file", "blob", source], cwd=ROOT,
-                                      env=dict(os.environ, GIT_NO_LAZY_FETCH="1"), stderr=subprocess.PIPE)
-    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
-        raise unittest.SkipTest("requires the frozen 2.0 Git history or local attachments") from exc
-    if digest(raw) != loads(current_page(n))["provenance"]["conversion"]["input_sha256"]:
+    revision = loads((ARCHIVE / "cutover.json").read_bytes())["previous_commit"]
+    raw = git_blob(ROOT, revision, f"data/子集/labels/annotations/kwyd-{n:05}.json")
+    if digest(raw) != loads(candidate)["provenance"]["conversion"]["input_sha256"]:
         raise ValueError(f"page {n}: incorrect 2.0 fixture")
     return raw
 
@@ -51,6 +82,26 @@ def title(raw):
 
 
 class CutoverTests(unittest.TestCase):
+    def test_dengyun_title_has_taller_cells(self):
+        page = loads(current_page(244))
+        columns = page["layout"]["columns"]
+        self.assertEqual([col["rect"][3] for col in columns], [16] + [17] * 9)
+        self.assertEqual(page["rules"]["view_box"], [10, 17])
+        self.assertEqual([(z["bands"], z["rows"]) for z in page["layout"]["zones"]], [(1, 16), (9, 17)])
+        frame = columns[0]["scan"]["polygon"]
+        for i, ch in enumerate("等韻切音指南"):
+            unit = page["units"][f"p0244-b0-l0-e{i}-g0"]
+            self.assertEqual(unit["text"], ch)
+            polygon = unit["scan"]["polygon"]
+            for a, b in ((0, 3), (1, 2)):
+                top = frame[a][1]
+                step = (frame[b][1] - top) / 16
+                self.assertAlmostEqual(polygon[a][1], top + step * i, delta=.002)
+                self.assertAlmostEqual(polygon[b][1], top + step * (i + 1), delta=.002)
+        if GUJI:
+            source = next(source_pages(Path(GUJI), [244]))
+            self.assertEqual(page["provenance"]["source_text_sha256"], source["sha256"])
+
     def test_preview_matches_legacy_body_and_classification(self):
         folder = ROOT / "data/子集"
         records = loads((folder / "manifest.json").read_bytes())["pages"]
@@ -159,7 +210,7 @@ class MigrationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.expected = loads(Path(__file__).with_name("annotation-v3-cases.json").read_bytes())
         pages = [int(key) for key in cls.expected]
-        cls.gj = {item["page"]: item for item in source_pages(Path(GUJI), pages)}
+        cls.gj = {item["page"]: item for item in cutover_sources(Path(GUJI).resolve(), pages)}
         cls.raw = {n: raw_page(n) for n in pages}
         cls.pages = {n: convert(loads(raw), cls.gj[n], digest(raw)) for n, raw in cls.raw.items()}
 
@@ -167,7 +218,7 @@ class MigrationTests(unittest.TestCase):
         for n, raw in self.raw.items():
             with self.subTest(page=n):
                 doc, data = loads(raw), encode(self.pages[n])
-                self.assertEqual(current_page(n), data)
+                self.assertEqual(cutover_page(n), data)
                 golden = self.expected[str(n)]
                 self.assertEqual(digest(raw), golden["input_sha256"])
                 self.assertEqual(digest(data), golden["expected_sha256"])
