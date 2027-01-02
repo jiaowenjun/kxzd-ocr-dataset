@@ -21,6 +21,16 @@ class DesignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "未对应"):
             check_layout(self.doc)
 
+    def test_calibrated_space_has_one_logical_cell(self):
+        self.design["calibrated"] = [dict(band=1, row=3, box=[0.25, 2.1, 0.75, 3.2], size=1)]
+        with self.assertRaisesRegex(ValueError, "小字格"):
+            check_layout(self.doc)
+        self.doc["cells"].append(dict(glyph_id=None, empty=True, grid_bbox=[14, 2, 15, 3]))
+        check_layout(self.doc)
+        self.doc["cells"].append(dict(glyph_id=None, empty=True, grid_bbox=[15, 2, 16, 3]))
+        with self.assertRaisesRegex(ValueError, "小字格"):
+            check_layout(self.doc)
+
     def test_path_and_zone_validation(self):
         for key, value in [("illustrations", [dict(id="curve", view_box=[8, 16], path="M 1 1 Q 1")]),
                            ("zones", [dict(rows=16, bands=7, share=1, size=1)]),

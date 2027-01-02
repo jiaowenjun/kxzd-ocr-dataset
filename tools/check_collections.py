@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 import math
@@ -138,6 +139,13 @@ def check_design(doc: dict):
         band = bands - math.floor(x / 2)
         require(1 <= band <= bands and b <= heights[band - 1], "字格超出分区")
         slots[band, y + 1, glyph["size_class"]] = glyph
+    # 校准以大列和行号为键。空格也有实际位置，同一行并排两格时则不能靠此键区分。
+    small_slots = Counter()
+    if d.get("calibrated"):
+        for cell in doc["cells"]:
+            x, y, r, _ = cell["grid_bbox"]
+            if r - x == 1:
+                small_slots[bands - math.floor(x / 2), y + 1] += 1
     for key in ("placements", "calibrated", "forms"):
         seen = set()
         for item in records(key):
@@ -145,8 +153,11 @@ def check_design(doc: dict):
             require(type(n) is int and type(row) is int and 0 < n <= bands and 0 < row <= heights[n - 1]
                     and (n, row) not in seen, f"{key} 格位重复或越界")
             seen.add((n, row))
-            glyph = slots.get((n, row, "small" if key == "calibrated" else "large"))
-            require(glyph, f"{key} 未对应文字")
+            if key == "calibrated":
+                require(small_slots[n, row] == 1, "calibrated 未对应唯一小字格")
+            else:
+                glyph = slots.get((n, row, "large"))
+                require(glyph, f"{key} 未对应文字")
             if key == "forms":
                 path = item.get("path")
                 require(item.get("text") == glyph["text"] and not glyph.get("ligature") and not glyph.get("circled")
