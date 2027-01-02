@@ -120,6 +120,43 @@ class RevisionTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "列缝"):
                 gj_updates.normalize(dict(self.doc, seams=[dict(seam, **change)]), self.page, self.gj)
 
+    def test_inner_rules_allow_gaps_and_reject_invalid_spans_and_pixel_paths(self):
+        first = dict(id="left", axis="horizontal", grid_line=[0, 1, 1, 1],
+                     geometry=dict(type="polyline", points=[[0, 10], [2, 11]]))
+        second = dict(id="right", axis="horizontal", grid_line=[2, 1, 4, 1],
+                      geometry=dict(type="polyline", points=[[5, 11], [7, 9], [9, 10]]))
+        rules = dict(schema_version="kangxi-inner-rules/1.0", coordinate_space="original-image-pixels",
+                     annotation_source="algorithm", status="machine_proposal", view_box=[4, 2], segments=[])
+        doc = dict(self.doc, view_id="original-scan", frame_annotation={"bbox_xyxy": [0, 0, 10, 20]})
+        gj_updates.check_inner_rules(doc)
+        gj_updates.check_inner_rules(dict(doc, inner_rules=rules))
+        rules["segments"] = [first, second]
+        gj_updates.check_inner_rules(dict(doc, inner_rules=rules))
+        for change in (dict(id="left"), dict(grid_line=[0.5, 1, 4, 1]), dict(grid_line=[2, 2, 4, 2]),
+                       dict(grid_line=[True, 1, 4, 1]), dict(axis="vertical"),
+                       dict(geometry=dict(type="polyline", points=[[8, 5], [6, 5]])),
+                       dict(geometry=dict(type="polyline", points=[[6, 5], [10, 6]]))):
+            rules["segments"] = [first, dict(second, **change)]
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "界栏线"):
+                gj_updates.check_inner_rules(dict(doc, inner_rules=rules))
+
+    def test_staging_keeps_independent_rules_and_guards_its_frame(self):
+        rules = dict(schema_version="kangxi-inner-rules/1.0", coordinate_space="original-image-pixels",
+                     annotation_source="algorithm", status="machine_proposal", view_box=[4, 2], segments=[])
+        self.doc.update(schema_version="kangxi-page-annotation/2.0", view_id="original-scan",
+                        annotation_status={}, frame_annotation={"bbox_xyxy": [0, 0, 10, 20]})
+        self.write(self.label, dict(self.doc, inner_rules=rules))
+        changes = gj_updates.stale_pages(self.repo, self.gold)
+        generated, out = self.repo.parent / "new", self.repo.parent / "stage"
+        generated.mkdir()
+        self.doc["provenance"]["source_text_sha256"] = hashlib.sha256(self.gj.read_bytes()).hexdigest()
+        self.write(generated / self.label.name, dict(self.doc, frame_annotation=None))
+        with self.assertRaisesRegex(ValueError, "界栏线"):
+            gj_updates.stage(self.repo, changes, generated, out)
+        self.write(generated / self.label.name, self.doc)
+        gj_updates.stage(self.repo, changes, generated, out)
+        self.assertEqual(json.loads((out / self.label.relative_to(self.repo)).read_bytes())["inner_rules"], rules)
+
     def test_staging_protects_reviewed_frames_and_leaves_source_untouched(self):
         self.doc.update(schema_version="kangxi-page-annotation/2.0", view_id="original-scan",
                         annotation_status={"frame_edges": "human_verified"},

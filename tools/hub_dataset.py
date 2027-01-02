@@ -100,6 +100,7 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "`glyphs` 和 `cells` 描述大字、小字、带圈字、合字、字格和页面位置。",
         "`large` 表示正文大字，`small` 表示正文小字，`circled` 表示带圈大字，`ligature` 表示合字或需要整体处理的字形。",
         "`frame_annotation`、`columns`、`regions`、`marks` 和 `reading_order` 描述版框、竖排列、大小字区域、书名标记和阅读顺序。",
+        "部分页面的 `inner_rules` 记录内容框内的横竖界栏，包含原图中心折线与复刻直线。空线段数组表示该页没有内部界栏。",
         "`first` 表示已初校，`machine_proposal` 表示机器版面候选，`human_derived` 表示人工整理的几何结果，`human_verified` 表示相应人工核验已经完成。",
         "`pending` 和 `unannotated` 不表示扫描页为空白，空白叶按 `page_kind` 为 `blank_leaf` 筛选。", "",
         "## 应用场景", "",
@@ -115,6 +116,7 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "标注 JSON 内部的 `image.path` 相对于分集根目录。完整几何、阅读顺序和核验状态以单页 JSON 为准。",
         "", "无标注的图片保留在预览中，`has_annotation` 为 false，`text` 和 `annotation_path` 为空。"
         "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，旧清单的 `blank` 不宜直接用作空白叶分类。"
+        "部分页面的 `inner_rules` 记录内容框内的横竖界栏，包含原图中心折线与复刻直线。空线段数组表示该页没有内部界栏。",
         "`first` 表示已初校，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
         "", "## 下载", "",
         'Hugging Face 可以使用 `hf download jiaowenjun/kxzd-ocr --repo-type dataset --include "data/子集/**" "fonts/**" --local-dir ./kxzd-ocr`。',
@@ -205,7 +207,7 @@ def support_files(root: Path) -> dict[str, Path]:
     items = ("data/README.md", "docs/specs/collection-manifest.md",
              "docs/specs/page-identity.md", "docs/specs/kangxi-ocr-dataset-format.md",
              "docs/specs/kangxi-page-layout-1.0.schema.json", "docs/specs/kangxi-page-content-1.0.schema.json",
-             "fonts/README.md")
+             "docs/specs/kangxi-inner-rules-1.0.schema.json", "fonts/README.md")
     paths = {item: root / item for item in items}
     fonts = root / "fonts"
     paths.update({f"fonts/{name}": path for name, path in font_files(fonts).items()})

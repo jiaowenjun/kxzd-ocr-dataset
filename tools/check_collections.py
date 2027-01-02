@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path, PurePosixPath
 import re
 
@@ -36,6 +37,55 @@ def checked_path(value: str) -> PurePosixPath:
     ):
         raise ValueError(f"无效相对路径：{value!r}")
     return path
+
+
+def check_inner_rules(doc: dict):
+    """Validate the independent scan and replica coordinates, including unruled leaves."""
+    if "inner_rules" not in doc:
+        return
+    rules, page = doc["inner_rules"], doc["page_id"]
+
+    def vector(value, count):
+        return (isinstance(value, list) and len(value) == count
+                and all(type(x) in (int, float) and math.isfinite(x) for x in value))
+
+    if (doc.get("view_id") != "original-scan" or not doc.get("frame_annotation")
+            or not isinstance(rules, dict) or rules.get("schema_version") != "kangxi-inner-rules/1.0"
+            or rules.get("coordinate_space") != "original-image-pixels"
+            or rules.get("annotation_source") not in ("algorithm", "human")
+            or rules.get("status") not in ("machine_proposal", "human_verified", "human_corrected")
+            or not vector(rules.get("view_box"), 2) or min(rules["view_box"]) <= 0
+            or not isinstance(rules.get("segments"), list)):
+        raise ValueError(f"{page} 界栏线标注版本、来源或画幅无效")
+    width, height = rules["view_box"]
+    image = doc["image"]
+    ids, spans = set(), {}
+    for line in rules["segments"]:
+        if (not isinstance(line, dict) or not isinstance(line.get("id"), str) or not line["id"]
+                or line["id"] in ids or not vector(line.get("grid_line"), 4)):
+            raise ValueError(f"{page} 界栏线标识或逻辑坐标无效")
+        ids.add(line["id"])
+        x, y, r, b = line["grid_line"]
+        if line.get("axis") == "vertical" and 0 < x == r < width and 0 <= y < b <= height:
+            dim, start, end = 1, y, b
+        elif line.get("axis") == "horizontal" and 0 < y == b < height and 0 <= x < r <= width:
+            dim, start, end = 0, x, r
+        else:
+            raise ValueError(f"{page} 界栏线方向或范围无效")
+        intervals = spans.setdefault((dim, x if dim else y), [])
+        if any(start < right and end > left for left, right in intervals):
+            raise ValueError(f"{page} 界栏线同轴重叠")
+        intervals.append((start, end))
+        geom = line.get("geometry")
+        if (not isinstance(geom, dict) or geom.get("type") != "polyline"
+                or not isinstance(geom.get("points"), list) or len(geom["points"]) < 2):
+            raise ValueError(f"{page} 界栏线须有原图折线")
+        previous = -1
+        for point in geom["points"]:
+            if (not vector(point, 2) or not 0 <= point[0] < image["width"]
+                    or not 0 <= point[1] < image["height"] or point[dim] <= previous):
+                raise ValueError(f"{page} 界栏线像素坐标或点序无效")
+            previous = point[dim]
 
 
 def check_layout(doc: dict):
@@ -230,6 +280,7 @@ def check_collection(root: Path, entry: dict, hash_images: bool,
                     raise ValueError(f"{name} 页 {page}: 标注 page_id 不符")
                 if document.get("source", {}).get("source_page") != page:
                     raise ValueError(f"{name} 页 {page}: 标注 source_page 不符")
+                check_inner_rules(document)
                 check_layout(document)
                 check_page_content(document)
                 document_image = document.get("image")

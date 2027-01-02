@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "康熙字典内容框内部界栏线 1.0",
+  "description": "输入为带 inner_rules 的完整单页标注。方向、坐标范围、同轴重叠与页内 ID 另由 check_collections.py 校验。",
+  "type": "object",
+  "required": ["schema_version", "view_id", "image", "frame_annotation", "inner_rules"],
+  "properties": {
+    "schema_version": {"const": "kangxi-page-annotation/2.0"},
+    "view_id": {"const": "original-scan"},
+    "image": {"type": "object", "required": ["width", "height", "sha256"]},
+    "frame_annotation": {"type": "object", "required": ["bbox_xyxy"]},
+    "inner_rules": {
+      "type": "object",
+      "required": ["schema_version", "coordinate_space", "annotation_source", "status", "view_box", "segments"],
+      "properties": {
+        "schema_version": {"const": "kangxi-inner-rules/1.0"},
+        "coordinate_space": {"const": "original-image-pixels"},
+        "annotation_source": {"enum": ["algorithm", "human"]},
+        "status": {"enum": ["machine_proposal", "human_verified", "human_corrected"]},
+        "view_box": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "segments": {
+          "type": "array",
+          "description": "空数组表示本页无内部界栏。每一段的逻辑直线和原图中心线一一对应。",
+          "items": {"$ref": "#/$defs/segment"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "segment": {
+      "type": "object",
+      "required": ["id", "axis", "grid_line", "geometry"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "axis": {"enum": ["horizontal", "vertical"]},
+        "grid_line": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"type": "number", "minimum": 0}
+        },
+        "geometry": {
+          "type": "object",
+          "required": ["type", "points"],
+          "properties": {
+            "type": {"const": "polyline"},
+            "points": {
+              "type": "array", "minItems": 2,
+              "items": {
+                "type": "array", "minItems": 2, "maxItems": 2,
+                "items": {"type": "number", "minimum": 0}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

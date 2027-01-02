@@ -9,7 +9,7 @@ import re
 import sys
 import tempfile
 
-from check_collections import SHA256, check_layout, check_page_content, checked_path, read_json, sha256
+from check_collections import SHA256, check_inner_rules, check_layout, check_page_content, checked_path, read_json, sha256
 
 
 def empty_draft(text: str, page: int) -> bool:
@@ -109,6 +109,13 @@ def stage(root: Path, changes: dict, generated: Path, output: Path):
                     or old["annotation_status"].get("frame_geometry", "").startswith("human_")):
                 if any(old[k] != doc[k] for k in ("frame_edges", "frame_annotation")):
                     raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
+            # 界栏由原图和版面共同定位，单独更新文字时沿用数据集的标注。
+            if "inner_rules" in old:
+                if (any(old.get(k) != doc.get(k) for k in ("frame_annotation", "page_layout"))
+                        or doc.get("inner_rules", old["inner_rules"]) != old["inner_rules"]):
+                    raise ValueError(f"{label.name} 的界栏线或版面变化，需单独复核")
+                doc["inner_rules"] = old["inner_rules"]
+            check_inner_rules(doc)
             target = staged / label.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf8")

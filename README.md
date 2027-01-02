@@ -120,6 +120,8 @@ glyphs 保存页面中的字形记录。每条记录包含字符、字形类别�
 
 单页基础格式保持 `kangxi-page-annotation/2.0`。卷首使用 [版面扩展 1.0](docs/specs/kangxi-ocr-dataset-format.md) 补充可变网格、同格排法和列缝文字。参见[第 195 页 JSON](data/子集/labels/annotations/kwyd-00195.json) 与 [JSON Schema](docs/specs/kangxi-page-layout-1.0.schema.json)。统计正文时按 `reading_order` 读取，另有 37 个列缝字独立保存在 `seams`。
 
+卷首和各卷部首目录共 400 页提供[内容框内部界栏线 1.0](docs/specs/kangxi-ocr-dataset-format.md#内容框内部界栏线-10)。`inner_rules` 同时记录原图墨迹和复刻位置，支持空栏、局部横竖线和分段留空。参见[第 254 页 JSON](data/子集/labels/annotations/kwyd-00254.json) 和[界栏线 Schema](docs/specs/kangxi-inner-rules-1.0.schema.json)。
+
 可以直接打开[第 312 页在线查看器](https://weimo.ink/kxzd-dataset/?page=312)进行交互查看。
 
 ### 标注状态

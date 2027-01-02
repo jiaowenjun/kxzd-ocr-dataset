@@ -39,6 +39,7 @@ data/<集名>/
 | `cells` | 字格及像素位置。空位为 `empty: true`、`glyph_id: null`。空位参与排版，不能补成字符。 |
 | `glyphs` | 字形通过 `cell_id`、`region_id`、`column_id` 定位。一个多码点字形仍占一个字格。 |
 | `marks` | 圈注、书名框等通过 `target_glyph_ids` 指向正文。原刻的 ○、⊙、●、◐、◑、◒、◓ 本身可为正文字形。 |
+| `inner_rules` | 可选。内容框中的横竖界栏，含原图折线与复刻位置。 |
 | `frame_annotation`、`frame_edges` | 版框及人工边线，保留实际来源和核验状态。 |
 | `layout_detection.fish_tail_column` | 鱼尾栏定位及版心原稿 `source_register`，独立于正文和列缝。 |
 | `annotation_status` | 转写、版面几何、版框、边线及鱼尾栏分别记录状态。`first` 仅表示转写已初校。 |
@@ -131,9 +132,47 @@ data/<集名>/
 - 无正文页的 `glyphs`、`regions`、`marks`、`reading_order` 为空数组。`transcription` 去空白后为空。已有空列和显式空位可保留，例如[第 293 页](../../data/子集/labels/annotations/kwyd-00293.json)。没有正文网格时 `page_layout.grid_profile` 为 `none`。无正文页的附属内容不参与正文读序。
 - 有独立原图的页在上游均为 `first`（已初校）。空叶分类和附属区域来自图像核查，不赋予人工终审或几何核验状态。读取原图先检查 `image` 是否非空。仅统计正文时按 `transcription.strip()` 非空筛选。
 
+## 内容框内部界栏线 1.0
+
+可选的顶层对象 `inner_rules` 由[界栏线 Schema](kangxi-inner-rules-1.0.schema.json)独立定版，可与版面扩展、无正文页标注并存。只记录分隔栏、行或表格的直线。内容框四边仍归 `frame_annotation`、`frame_edges`。鱼尾、书名框、字形笔画、掌图轮廓和曲线花饰均排除。线段不占字格，不改变读序、转写、选区和字数。
+
+**为什么要有两套坐标**　扫描图会倾斜、弯曲，矩形框无法沿墨迹描线。按文字列推算又会漏掉空栏、半栏和跨行开口。每段保留一条原图中心折线和一条复刻直线，共用一个页内 ID，避免通过页码或文字内容猜测二者的对应关系。
+
+下例节选自[第 254 页](../../data/子集/labels/annotations/kwyd-00254.json)，仅列出同一高度的两段横线。第 1 到第 2 个分界之间留空。
+
+```json
+{
+  "inner_rules": {
+    "schema_version": "kangxi-inner-rules/1.0",
+    "coordinate_space": "original-image-pixels",
+    "annotation_source": "algorithm",
+    "status": "machine_proposal",
+    "view_box": [13, 18],
+    "segments": [
+      {
+        "id": "rule-h-04", "axis": "horizontal", "grid_line": [0, 14, 1, 14],
+        "geometry": {"type": "polyline", "points": [[106.12, 2425.68], [220.36, 2424.49]]}
+      },
+      {
+        "id": "rule-h-05", "axis": "horizontal", "grid_line": [2, 14, 13, 14],
+        "geometry": {"type": "polyline", "points": [[335.72, 2424.14], [1632.33, 2417.59]]}
+      }
+    ]
+  }
+}
+```
+
+- 缺省整个对象表示未提供该层，旧阅读器的排版规则仍可作为回退。`segments: []` 明确表示没有内部界栏，如第 8～27、193～199 页。已知版本的有效标注优先于回退规则。
+- `view_box: [W, H]` 是内容框自身的等距画幅，原点在左上角，向右、向下为正。复刻时将 `(x/W, y/H)` 线性映射到内容框。它独立于文字的 `page_layout.grid`，可用于无字页和混排页。如第 200 页用 8 × 16 画幅，四条竖线在 x = 1、2、3、4，勿再次套用文字列的变宽变换。
+- `grid_line: [x1, y1, x2, y2]` 支持小数。`horizontal` 从左向右，0 < y1 = y2 < H，0 ≤ x1 < x2 ≤ W。`vertical` 从上向下，0 < x1 = x2 < W，0 ≤ y1 < y2 ≤ H。第 202 页的掌图下方有三条从 y = 8 开始的竖线。
+- `geometry.points` 至少两个原图像素点，沿主轴严格递增，允许横向偏移。描画时保持开放，不闭合、不填充。交叉处保持线段连续，刻印留空处分段，褪色、磨损或被字遮挡不额外分段。同一直线的区间不得重叠，ID 在本层内唯一。
+- `annotation_source` 可取 `algorithm` 或 `human`，`status` 可取 `machine_proposal`、`human_verified`、`human_corrected`。整层单独记录来源和核验状态，不能从正文或外框的校对状态推断。
+
+首批覆盖卷首有内容框的 272 页及第 310 页起各卷已核对的 128 页部首目录。373 页有线，27 页无内部线。共 2,422 段竖线、298 段横线。先按原图核对逻辑跨度，再以内容框四角定位候选线，在窄带内追踪连续墨迹，按约 1 像素容差简化折线。像素位置均按算法提案保存。重导文字时保留本层，遇到原图、版框或版面变化应复核后再写入。
+
 ## 验证与迁移
 
-1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。含 `page_content` 的文档还须通过[页面内容 Schema](kangxi-page-content-1.0.schema.json)。
+1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。含 `inner_rules` 的文档还须通过[界栏线 Schema](kangxi-inner-rules-1.0.schema.json)。含 `page_content` 的文档还须通过[页面内容 Schema](kangxi-page-content-1.0.schema.json)。
 2. 在数据仓库运行 `python3 tools/check_collections.py --skip-image-hash --pages 191 195 199 200 283 284`，核对清单、覆盖、列引用、网格与像素范围。选页参数可替换为整批页码。
 3. 对新导出的页再用 `tools/gj_updates.py` 中的 `normalize` 对照原稿摘要、列缝数量、UTF-16 位置和扫描图身份。仅比较摘要无法发现旧导出器曾遗漏的列缝。
 4. 升级原有页须从对应 .gj 和原图重导，不能从正文反推列缝。保留未变化的人工核验结果。新增页从覆盖清单中逐一移除。详见[版本更新流程](../standards/version-update.md)和[子集本批记录](../../data/子集/README.md)。
