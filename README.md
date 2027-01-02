@@ -31,7 +31,7 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ## 数据集概况
 
-以下为当前工作树统计。13 个分集的扫描图均已逐页标注，详见[卷首核查记录](data/子集/README.md)与[页面内容规范](docs/specs/kangxi-ocr-dataset-format.md)。最近发布的 v0.0.8 包含 6,824 份单页标注。
+以下为 v0.1.0 统计。13 个分集的扫描图均已逐页标注，详见[卷首核查记录](data/子集/README.md)与[页面内容规范](docs/specs/kangxi-ocr-dataset-format.md)。全书 7,658 份单页标注中，7,040 页有正文，618 页记录非正文页面内容。
 
 | 项目 | 数量 |
 | --- | ---: |
@@ -226,7 +226,7 @@ git clone --filter=blob:none --no-checkout \
 cd kxzd-ocr-dataset
 git sparse-checkout init --cone
 git sparse-checkout set data/子集 fonts
-git checkout v0.0.8
+git checkout v0.1.0
 ~~~
 
 完整仓库约 13 GiB。只需要一个分集时建议使用稀疏检出或在线平台下载。GitHub Releases 从 v0.0.2 起不再发布新的数据 ZIP。
@@ -260,7 +260,7 @@ data/子集/
 
 ## 版本和使用条件
 
-最近发布版本是 [v0.0.8](VERSION)。该版移除旧版三分面小字，保留「⺝」字形修订。详见[更新记录](docs/changelog/v0.0.8.md)。
+最近发布版本是 [v0.1.0](VERSION)。该版补齐卷首及全书非正文页，增加特殊版式和页面内容标注，更新武英殿大字和小字。详见[更新记录](docs/changelog/v0.1.0.md)。
 
 扫描图、转写标注和字体的公开再分发条件尚未完成核验，仓库记录为 unverified。使用前请核对来源和许可条件。该状态不构成内容可以自由再分发的声明。
 
