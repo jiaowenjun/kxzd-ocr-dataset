@@ -4,8 +4,8 @@
 
 | 文件 | 码位数 | 用途 |
 | --- | ---: | --- |
-| `kxzd-wyd-large.ttf` | 49,466 | 大字，覆盖《檢字》全段 5,291 种大字 |
-| `kxzd-wyd-small.ttf` | 56,825 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
+| `kxzd-wyd-large.ttf` | 49,471 | 大字，覆盖《檢字》全段 5,291 种大字 |
+| `kxzd-wyd-small.ttf` | 56,838 | 正文小字、版心、勘误和生僻字，合并原三个平面的全书用字 |
 
 自 v0.0.8 起，小字仅发布 `kxzd-wyd-small.ttf`。原先分别加载三个平面的程序应改用这一份文件。Hugging Face 和 ModelScope 的旧大字下载地址 `fonts/guji-large.ttf` 与 v0.0.8 大字内容相同。
 
@@ -41,6 +41,8 @@ git show v0.0.8:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 
 ## 大字修订
 
+《等韻》逐栏复核补入「㨾亾𠘯𦣞𤤴」共 5 字，按武英殿原刻裁片描摹。可从本仓库 `9271c56` 的字体和原图，用 guji-ocr 的 `tools/fonts/sources/dengyun/collation/build.py large` 重建。保留原有字形、度量和替换规则。摘要前缀 `da0f0d9256b2` → `2d06c11f9335`。
+
 2027-01-01 未发布修订按《等韻》第 249 页原刻增补「⿰耳名」（项目私用字位 U+E7B6）。第 237 页「㕯」和第 254、260 页「餩」仍用标准码位，启用 OpenType `ss01` 后显示《等韻》刻形。原有 49,465 个字形、字序、映射、进距及默认字形保持不变。大字共有 49,466 个映射码位、49,468 个字形，摘要前缀由 `3865aca86c57` 更新为 `da0f0d9256b2`。重建脚本为 guji-ocr 的 `tools/fonts/sources/dengyun/build.py`，基线为本仓库提交 `7379a77` 的大字文件。
 
 2027-01-01 未发布修订依第 107、108、111、143、149 页原刻补入 𥄟（U+2511F）、𦙍（U+2664D）、畞（U+755E）、䆋（U+418B）、𰣟（U+308DF）。大字摘要前缀由 `75d950fb1b46` 更新为 `3865aca86c57`。原有 49,460 个字形、字序和水平度量不变。重建以提交 `42abac6` 的大字文件为输入，使用 `guji-ocr/tools/fonts/sources/jianzi-five/build.py` 和同目录的 SVG。已发布版本不变。
@@ -48,6 +50,8 @@ git show v0.0.8:fonts/kxzd-wyd-small.ttf | cmp "$TMPDIR/kxzd-wyd-small.ttf" -
 2027-01-01 未发布修订按《檢字》第 87 页原图补入 ⺤（U+2EA4）、牜（U+725C）、⺼（U+2EBC）。大字摘要前缀由 `d714e0442dfe` 更新为 `75d950fb1b46`。原有 49,457 个字形及水平度量保持不变。重建时将提交 `3e2c27e` 的 `fonts/kxzd-wyd-large.ttf` 作为输入，使用 `guji-ocr/tools/fonts/sources/jianzi-0087/build.py` 与同目录的 SVG 和来源清单。已发布版本不变。
 
 ## 合并后的小字修订
+
+《等韻》逐栏复核补入「𬆛𬀳𣑦𣙀𭇒𨮱𥗼𠑆𪱠𠋎𭎣𣪚𣠏」共 13 字，按武英殿原刻裁片描摹。可从本仓库 `9271c56` 的字体和原图，用 guji-ocr 的 `tools/fonts/sources/dengyun/collation/build.py small` 重建。保留原有字形、度量和替换规则。摘要前缀 `e070fdd53b74` → `5a9395400576`。
 
 2027-01-01 未发布修订补入《等韻》第 290 页右四列第八格「𢾐」U+22F90 的攵旁刻形。启用 OpenType `ss01` 时选用，正文仍用原有攴旁。小字保留 56,825 个码位，字形由 56,921 增至 56,922。原有轮廓和横竖排度量均保留。摘要前缀 `78efeb7a4979` → `e070fdd53b74`。从本仓库 `6b36da6` 的小字文件执行 guji-ocr 的 `tools/fonts/sources/dengyun/build.py --small` 重建。大字文件未变。
 
