@@ -14,7 +14,7 @@ from check_collections import SHA256, check_inner_rules, check_layout, check_pag
 
 def empty_draft(text: str, page: int) -> bool:
     """A structural grid with only blank slots has no OCR text to promote."""
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("//%")]
     if lines == [f"@{page}"]:
         return True
     header = re.fullmatch(rf"@{page} \[(\d+)列×\d+字 全大字\]", lines[0]) if lines else None
@@ -67,6 +67,10 @@ def normalize(doc: dict, page: dict, gj: Path) -> dict:
     if source_hash(doc, page) != hashlib.sha256(data).hexdigest():
         raise ValueError(f"{gj.name} 已变更，请重新导出")
     source = data.decode("utf8")
+    has_rules = bool(re.search(r"(?m)^[ \t]*//%", source))
+    if has_rules != ("inner_rules" in doc):
+        raise ValueError(f"{gj.name} 的界栏线声明与导出结果不符")
+    check_inner_rules(doc)
     if "page_content" in doc:
         check_page_content(doc)
         if not empty_draft(source, page["page"]):
@@ -109,13 +113,12 @@ def stage(root: Path, changes: dict, generated: Path, output: Path):
                     or old["annotation_status"].get("frame_geometry", "").startswith("human_")):
                 if any(old[k] != doc[k] for k in ("frame_edges", "frame_annotation")):
                     raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
-            # 界栏由原图和版面共同定位，单独更新文字时沿用数据集的标注。
+            # 同页校改由源稿提供。禁止因旧导出器或误删声明而清空已核对的界栏。
             if "inner_rules" in old:
-                if (any(old.get(k) != doc.get(k) for k in ("frame_annotation", "page_layout"))
-                        or doc.get("inner_rules", old["inner_rules"]) != old["inner_rules"]):
-                    raise ValueError(f"{label.name} 的界栏线或版面变化，需单独复核")
-                doc["inner_rules"] = old["inner_rules"]
-            check_inner_rules(doc)
+                if "inner_rules" not in doc:
+                    raise ValueError(f"{label.name} 的界栏线标注缺失，无界栏请保留空清单")
+                if any(old.get(k) != doc.get(k) for k in ("frame_annotation", "page_layout")):
+                    raise ValueError(f"{label.name} 的界栏线所依附的版框或版面变化，需单独复核")
             target = staged / label.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf8")

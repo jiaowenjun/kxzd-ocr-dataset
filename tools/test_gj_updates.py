@@ -140,7 +140,7 @@ class RevisionTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, "界栏线"):
                 gj_updates.check_inner_rules(dict(doc, inner_rules=rules))
 
-    def test_staging_keeps_independent_rules_and_guards_its_frame(self):
+    def test_staging_requires_source_rules_and_guards_the_frame(self):
         rules = dict(schema_version="kangxi-inner-rules/1.0", coordinate_space="original-image-pixels",
                      annotation_source="algorithm", status="machine_proposal", view_box=[4, 2], segments=[])
         self.doc.update(schema_version="kangxi-page-annotation/2.0", view_id="original-scan",
@@ -149,13 +149,22 @@ class RevisionTests(unittest.TestCase):
         changes = gj_updates.stale_pages(self.repo, self.gold)
         generated, out = self.repo.parent / "new", self.repo.parent / "stage"
         generated.mkdir()
+        self.gj.write_text("@2051\n 積粟\n\n//%rules 1 4x2 human human_verified\n", encoding="utf8")
         self.doc["provenance"]["source_text_sha256"] = hashlib.sha256(self.gj.read_bytes()).hexdigest()
-        self.write(generated / self.label.name, dict(self.doc, frame_annotation=None))
-        with self.assertRaisesRegex(ValueError, "界栏线"):
-            gj_updates.stage(self.repo, changes, generated, out)
-        self.write(generated / self.label.name, self.doc)
+        revised = dict(rules, annotation_source="human", status="human_verified")
+        for wrong in (self.doc, dict(self.doc, inner_rules=revised, frame_annotation={"bbox_xyxy": [1, 1, 10, 20]})):
+            self.write(generated / self.label.name, wrong)
+            with self.assertRaisesRegex(ValueError, "界栏线"):
+                gj_updates.stage(self.repo, changes, generated, out)
+        self.write(generated / self.label.name, dict(self.doc, inner_rules=revised))
         gj_updates.stage(self.repo, changes, generated, out)
-        self.assertEqual(json.loads((out / self.label.relative_to(self.repo)).read_bytes())["inner_rules"], rules)
+        self.assertEqual(json.loads((out / self.label.relative_to(self.repo)).read_bytes())["inner_rules"], revised)
+
+    def test_empty_draft_keeps_rule_metadata_separate(self):
+        rules = "\n//%rules 1 8x16 algorithm machine_proposal\n//%V 1 0 16 v1 1,0 1,17\n"
+        self.assertTrue(gj_updates.empty_draft("@2051\n" + rules, 2051))
+        self.assertTrue(gj_updates.empty_draft("@2051 [1列×16字 全大字]\n*$\n" + rules, 2051))
+        self.assertFalse(gj_updates.empty_draft("@2051\n積粟\n" + rules, 2051))
 
     def test_staging_protects_reviewed_frames_and_leaves_source_untouched(self):
         self.doc.update(schema_version="kangxi-page-annotation/2.0", view_id="original-scan",
