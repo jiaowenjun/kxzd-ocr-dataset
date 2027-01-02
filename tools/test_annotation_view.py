@@ -5,11 +5,12 @@ import unittest
 from pathlib import Path
 
 from annotation_view import AnnotationView
+from annotation_v3 import read_flow
+from test_annotation_v3 import raw_page
 
 
 def page(number):
-    folder = Path(__file__).resolve().parents[1] / "data" / "子集" / "labels" / "annotations"
-    return json.loads((folder / f"kwyd-{number:05}.json").read_bytes())
+    return json.loads(raw_page(number))
 
 
 class AnnotationViewTests(unittest.TestCase):
@@ -64,15 +65,15 @@ class AnnotationViewTests(unittest.TestCase):
                 before = json.dumps(document, ensure_ascii=False)
                 view = AnnotationView(document)
                 self.assertEqual(json.dumps(view.document, ensure_ascii=False), before)
-                self.assertEqual("".join(u.text for u in view.select(flow="body")),
-                                 "".join(document["transcription"].split()))
-                for group in document.get("seams", []):
-                    self.assertEqual("".join(u.text for u in view.select(flow=group["id"])),
-                                     group["text"].replace("*", ""))
+                for flow in document["flows"]:
+                    text, spans = read_flow(document, flow["id"])
+                    selected = list(view.select(flow=flow["id"]))
+                    self.assertEqual([u.id for u in selected], list(spans))
+                    self.assertEqual("".join(u.text for u in selected), "".join(text.split()))
                 totals.update(u.position for u in view.units.values())
                 totals.update(flag for u in view.units.values() for flag in u.attributes)
                 totals.update(pages=1, gaps=len(view.gaps), runs=len(view.runs), marks=len(view.marks))
-        self.assertGreater(totals["pages"], 0)
+        self.assertEqual(totals["pages"], 7658)
         print(json.dumps(totals, sort_keys=True))
 
     def test_reject_broken_links(self):

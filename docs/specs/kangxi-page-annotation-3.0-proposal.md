@@ -1,8 +1,6 @@
 # 《康熙字典》OCR 单页 JSON 标注规范改进提案（3.0 讨论稿）
 
-> 本文面向数据集维护者、校对与查看器开发者、OCR 和版面分析研究者。`kangxi-page-annotation/3.0` 是拟议的主格式名，尚未定版。当前生产数据仍遵循[单页标注格式 2.0 及其扩展](kangxi-ocr-dataset-format.md)。文中的新字段、校验规则和界面均为建议。
-
-> 第一阶段已实现 [2.0 只读查询视图](annotation-view-2.0.md)。存储格式未变，完整迁移仍待验收。
+> **实施状态**　本文保留设计时的比较、方案和验证次序。数据集工作版本 `v1.0.0` 已采用[单页 3.0 规范](kangxi-ocr-dataset-format.md)，完成[统一查询](annotation-view-2.0.md)、[迁移与附件留存](annotation-v3-migration.md)和各端读取适配。旧方案见[历史 2.0 规范](kangxi-page-annotation-2.0.md)。字段以正式规范及其 Schema 为准。
 
 ## 结论与阅读指引
 

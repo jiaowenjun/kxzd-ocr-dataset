@@ -1,12 +1,16 @@
-# 单页标注 3.0 候选文件、迁移附件与回转验证
+# 单页标注 3.0 迁移、附件与回转验证
 
-本说明落实[改进提案第 8.4 节](kangxi-page-annotation-3.0-proposal.md#84-建议实施顺序与待定项)的第二、三步。下游可单独使用 3.0 主文件做读取实验。当前发布清单、分集标注、查看器输入和校对存档继续使用原有格式，候选导出不改变它们。
+[正式单页文件](kangxi-ocr-dataset-format.md)已由 2.0 切换到 3.0。`data/<集>/labels/annotations/kwyd-NNNNN.json` 是唯一的正式标注路径。主文件可独立用于 OCR、排版、定位和检索。需要追溯旧对象或恢复原始字节时再读取[迁移档案](../../migrations/2.0-to-3.0/README.md)。
 
 - [3.0 主文件 Schema](kangxi-page-annotation-3.0.schema.json)与[独立读取及语义校验](../../tools/annotation_v3.py)只使用本页的 3.0 数据。Schema 采用 JSON Schema 2020-12。
 - [源稿核对](../../tools/gj_layout_v3.mjs)使用 guji-ocr 的现有排版器。[转换器](../../tools/convert_v3.py)核对 2.0、源稿和版式。[差异检查与附件](../../tools/audit_v3.py)独立验证主文件的可用性和来源快照的可恢复性。
-- [统一查询](../../tools/annotation_view.py)接受两种版本的单页文件。[命令行工具](../../tools/migrate_v3.py)可批量导出、复核、分流取文和单页恢复。旧的分集检查器仍校验正式 2.0 输入。
+- [统一查询](../../tools/annotation_view.py)接受两种版本的单页文件。[命令行工具](../../tools/migrate_v3.py)可批量导出、复核、分流取文和单页恢复。[分集检查器](../../tools/check_collections.py)按分集版本校验，拒绝混用单页格式。
 
-## 使用哪些文件
+## 正式文件与候选目录
+
+正式切换将 `manifest.jsonl`、`report.json` 和 `verification.json` 纳入仓库的 `migrations/2.0-to-3.0/`。同目录下的 `attachments/` 只在本地外置卷保留，Git 忽略目录及所有 `*.migration.json.gz` 文件。旧报告保留转换当时的分集清单摘要。`cutover.json` 另记切换前提交、切换后全书版本、分集版本及新清单、覆盖记录、Schema 和核验记录的摘要。正式目录没有重复的 `pages/` 副本。候选导出的差异清单为空。
+
+下表说明重新从 2.0 导出时生成的工作文件。
 
 | 相对于候选目录的路径 | 用途 |
 | --- | --- |
@@ -20,7 +24,7 @@
 
 ## 3.0 主文件的实现约定
 
-字段含义遵循[提案第五节](kangxi-page-annotation-3.0-proposal.md#draft)。以下约定固定本批候选的可重复导出方式，供验证和后续评审。
+字段含义以[单页规范](kangxi-ocr-dataset-format.md)为准。下面说明本次转换的映射约定。
 
 ### 身份与读序
 
@@ -71,39 +75,48 @@
 df -h . var tmp
 export TMPDIR="$(mktemp -d "$PWD/tmp/migrate.XXXXXXXX")"
 export TMP="$TMPDIR" TEMP="$TMPDIR" PIP_CACHE_DIR="$TMPDIR/pip-cache"
-export KXZD_GUJI_ROOT="${KXZD_GUJI_ROOT:?请先设置 guji-ocr 仓库绝对路径}"
 python3 -m venv var/venvs/annotation-v3
 py=var/venvs/annotation-v3/bin/python
 "$py" -m pip install -r tools/requirements-v3.txt
-"$py" -B tools/test_annotation_v3.py
-# 包含全书 2.0 视图检查的完整测试
-KXZD_AUDIT_ALL=1 "$py" -B -m unittest discover -s tools -p 'test_*.py'
-out=var/annotation-v3/candidate
-"$py" -B tools/migrate_v3.py export "$out" --guji "$KXZD_GUJI_ROOT"
-"$py" -B tools/migrate_v3.py verify "$out" --guji "$KXZD_GUJI_ROOT"
-~~~
-
-导出目录须为新目录。调试时可在两次命令都追加 `--pages 5 195 200 202 284 293 362`。只在已对同一批原图运行 `python3 -B tools/check_collections.py` 完成全量摘要检查时，才能用 `--skip-image-hash` 省去重复读图。此时单页图片相对路径、尺寸和摘要仍逐项对照清单。`original_images_hashed` 仅记录本次导出命令本身有没有重算原图摘要。
-
-~~~sh
-page="$out/pages/子集/kwyd-00195.json"
-side="$out/attachments/子集/kwyd-00195.migration.json.gz"
+page=data/子集/labels/annotations/kwyd-00195.json
 "$py" -B tools/migrate_v3.py read "$page" --flow seam-04
 "$py" -B tools/annotation_view.py "$page" --position seam
-"$py" -B tools/annotation_view.py "$out/pages/子集/kwyd-00362.json" --require circled --require combination
-"$py" -B tools/migrate_v3.py restore "$page" "$side" "$TMPDIR/restored.json"
-cmp "$TMPDIR/restored.json" data/子集/labels/annotations/kwyd-00195.json
 ~~~
 
-`restore` 只创建新文件。`verify` 对照实际落盘的文件集合、逐页索引和摘要，重读源稿与正式 2.0 文件，再读回每页 3.0 主文件和附件。先核查主文件自身的读序、结构、引用、几何和查询结果，再检查附件能否恢复原文件的全部字节。不能用恢复成功替代主文档核对。
+完整克隆可以直接用 `git show "a97194a:$page"` 读取 2.0 原文。以下恢复与全量附件核验命令仅适用于保存本地附件的工作树。
+
+~~~sh
+side=migrations/2.0-to-3.0/attachments/子集/kwyd-00195.migration.json.gz
+"$py" -B tools/migrate_v3.py restore "$page" "$side" "$TMPDIR/restored.json"
+"$py" -B tools/check_migration.py --jobs 4
+~~~
+
+`check_migration.py` 校验切换快照的索引、报告、分集清单、正式文件与附件集合，逐页还原 2.0，重新检查两个版本的文字、几何和引用。可用 `--pages 195 200 284 293` 限定逐页比对范围。加 `--original-root "$old"` 可直接对照含有旧清单与旧标注的 2.0 工作树。后续校改应使用 `check_collections.py` 检查当前版本。复核首次迁移时，请检出切换时的主文件、Schema 与索引，并使用同批本地附件，避免将后来修订的页面与原附件混配。
+
+### 从旧快照重新生成候选
+
+准备包含原图的旧数据集工作树 `old` 和对应的 `KXZD_GUJI_ROOT`。原始分集数据可从 `a97194a` 取得。下列命令从支持两版的工具目录运行。输出必须位于外置卷的新目录。
+
+~~~sh
+export KXZD_GUJI_ROOT="${KXZD_GUJI_ROOT:?请先设置 guji-ocr 仓库绝对路径}"
+KXZD_AUDIT_ALL=1 "$py" -B -m unittest discover -s tools
+out=var/annotation-v3/candidate
+"$py" -B tools/migrate_v3.py export "$out" --root "$old" --guji "$KXZD_GUJI_ROOT"
+"$py" -B tools/migrate_v3.py verify "$out" --root "$old" --guji "$KXZD_GUJI_ROOT"
+git show "a97194a:$page" | cmp - "$old/$page"
+~~~
+
+调试可在导出与复核两条命令同时追加 `--pages 5 195 200 202 284 293 362`。仅在已经对同一批原图完成全量摘要检查时使用 `--skip-image-hash`。此时路径、尺寸和清单摘要仍逐项核对。
+
+`restore` 只创建新文件。`verify` 对照实际落盘的文件集合、逐页索引和摘要，重读源稿与冻结的 2.0 文件，再读回每页 3.0 主文件和附件。先核查主文件自身的读序、结构、引用、几何和查询结果，再检查附件能否恢复原文件的全部字节。不能用恢复成功替代主文档核对。
 
 [固定样本清单](../../tools/annotation-v3-cases.json)锁定第六节的代表页及额外的原刻字形和人工边线页，保存输入摘要与完整 3.0 预期输出摘要。导出后的完整样本直接位于候选目录。修订数据后若摘要改变，应检查差异再重新固定。新增的[失败用例](../../tools/test_annotation_v3.py)涵盖冲突 ID、空位遗漏、列缝错栏、范围越界、错误分组、缺框却声明已核验、主文档几何被改动和附件错配。
 
-缺失源稿、输入冲突或未知顶层扩展须复核。出现差异时命令返回非零状态。输入清单或源稿解析失败也可能在建立报告前终止。只有报告状态为 `passed`、差异文件为空且落盘复核完成的目录才可用于后续试读。切换正式版本还须完成跨端回归和发布流程。
+缺失源稿、输入冲突或未知顶层扩展须复核。出现差异时命令返回非零状态。输入清单或源稿解析失败也可能在建立报告前终止。只有报告状态为 `passed`、差异文件为空且落盘复核完成的目录才可用于后续试读。正式切换和对外发布分别验收。
 
 ## 首批全书核验结果
 
-本次以数据集仓库 `2937cba` 和 guji-ocr 仓库 `bb54daa04` 的源稿为基线。原图由 `check_collections.py` 单独全量计算摘要，导出和复核时复用同一批清单。候选存放在工作卷的 `var/annotation-v3/2937cba/`，批量文件和日志不随源码提交。该目录的 `verification.json` 记录原图核验、落盘复核、样本比对与测试日志的摘要。该文件是本次验证记录，常规导出只产生本文开头列出的文件。
+本次以数据集仓库 `2937cba` 和 guji-ocr 仓库 `bb54daa04` 的源稿为基线。原图由 `check_collections.py` 单独全量计算摘要，导出和复核时复用同一批清单。完整工作副本与运行日志保留在外置卷，随仓库保存的文件见本文首节。该目录的 `verification.json` 记录原图核验、落盘复核、样本比对与测试日志的摘要。该文件是本次验证记录，常规导出只产生本文开头列出的文件。
 
 | 核对项 | 结果 |
 | --- | --- |
@@ -116,4 +129,4 @@ cmp "$TMPDIR/restored.json" data/子集/labels/annotations/kwyd-00195.json
 
 原 2.0 单页文件共 2,756,431,543 字节。3.0 主文件共 926,017,750 字节，迁移附件共 207,164,401 字节，合计 1,133,182,151 字节，减少约 58.9%。不含原图、索引与日志。旧文件有缩进，新文件采用紧凑 JSON，附件另用 gzip 压缩，因此这一差额同时反映结构、排版和压缩的变化。
 
-以上检查验证的是现有证据在两版文件间的对应关系。原图自动候选的人工抽检、各端实际渲染与交互、OCR 训练样本和性能回归仍属于正式切换前的验收工作。
+本次核验检查两代文件间的对应关系。未重新判定原图上的机器候选，也未据此提高定位质量等级或推断下游模型精度。切换后的复核记录见[工作版本说明](../changelog/v1.0.0.md)。

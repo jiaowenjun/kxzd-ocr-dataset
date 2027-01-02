@@ -31,7 +31,7 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ## 数据集概况
 
-以下为 v0.1.0 统计。13 个分集的扫描图均已逐页标注，详见[卷首核查记录](data/子集/README.md)与[页面内容规范](docs/specs/kangxi-ocr-dataset-format.md)。全书 7,658 份单页标注中，7,040 页有正文，618 页记录非正文页面内容。
+以下为工作版本 `v1.0.0` 的页面统计。13 个分集的扫描图均已逐页标注，详见[卷首核查记录](data/子集/README.md)与[页面内容规范](docs/specs/kangxi-ocr-dataset-format.md)。全书 7,658 份单页标注中，7,040 页有正文，618 页记录非正文页面内容。
 
 | 项目 | 数量 |
 | --- | ---: |
@@ -69,7 +69,7 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ## 标注内容
 
-单页标注文件位于 data/<集名>/labels/annotations/kwyd-NNNNN.json。其中 NNNNN 是原书页码。
+单页标注文件位于 `data/<集名>/labels/annotations/kwyd-NNNNN.json`，按原书页码补零至五位。正式格式为 [`kangxi-page-annotation/3.0`](docs/specs/kangxi-ocr-dataset-format.md)。
 
 ### 原始扫描图
 
@@ -77,56 +77,36 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ### OCR 转写
 
-`transcription` 保存按古籍阅读顺序整理的正文。数据保留原有异体字、私用区字符、空格和换行。标点、鱼尾栏等内容按当前转写规则处理。
+`flows` 给出取文顺序，`units` 保存文字，`gaps` 记录显式空位。读取 `body` 流可重建原有正文，保留异体字、私用区字符、空格和换行。正文有 2,280,657 个文字单元。24 组列缝流另有 37 个文字单元，不计入正文。
 
-这部分适合以下任务。
+从仓库根目录运行以下示例，环境准备见[校验指南](docs/guides/release-process.md)。
 
-- 训练或评估古籍 OCR
-- 研究异体字、罕见字和 Unicode 扩展字
-- 构建全文检索和数字校勘工具
-- 生成可复制、可检索的古籍文本
+~~~sh
+py=var/venvs/annotation-v3/bin/python
+page=data/子集/labels/annotations/kwyd-00195.json
+"$py" tools/migrate_v3.py read "$page"
+"$py" tools/annotation_view.py "$page" --position seam
+~~~
 
 ### 无正文页
 
 在 618 份无正文页标注中，396 页为空白叶，138 页有版框或界栏，40 页为前书衣，40 页为后书衣，1 页为扉页，2 页有藏印，1 页有其他残迹。区分纸面类别时读取 `page_content.kind`。封面题签、扉页题字和印记保存在 `page_content.elements`。
 
-训练正文 OCR 时筛选有原图且 `transcription.strip()` 非空的页。抽取空白叶时只选 `blank_leaf`。第 293 页等空栏可保留空格和换行。仅凭 `first`、有无 JSON 或是否有正文，无法判断纸面是否空白。
+训练正文 OCR 时筛选有原图且 `read_flow(page)[0].strip()` 非空的页。抽取空白叶时只选 `blank_leaf`。第 293 页等空栏可保留空格和换行。仅凭 `first`、有无 JSON 或是否有正文，无法判断纸面是否空白。
 
-### 字形和字格
+### 文字、字格和版面
 
-glyphs 保存页面中的字形记录。每条记录包含字符、字形类别、字格 ID、来源行和语义关联。
-
-- large 表示整格大字位，《等韻》部分整格字采用小字刻体
-- small 表示正文小字位
-- circled 表示带圈大字
-- ligature 表示合字或需要作为整体处理的字形
-- cells 保存字形对应的页面位置和网格位置
-
-字形记录适合训练字符检测、字格检测、阅读顺序恢复和字符级 OCR 模型。
-
-### 版面结构
-
-页面标注还包含以下结构。
-
-| 标注类别 | 作用 |
+| 对象 | 如何读取 |
 | --- | --- |
-| frame_annotation | 书页版框和版心范围 |
-| columns | 竖排正文大列 |
-| regions | 大字区和小字区 |
-| cells | 字格和字形位置 |
-| marks | 书名框、圈注等特殊标记 |
-| seams | 两列接缝中的独立文字、相邻列、起始行和逐字位置 |
-| reading_order | 古籍从右向左、列内从上向下的阅读顺序 |
+| 字格和字面 | `anchor` 给出占格，按所在栏宽区分整栏与半栏。`style.face` 指定字面，`composition` 记录同格组合 |
+| 列缝文字 | [第 195 页](data/子集/labels/annotations/kwyd-00195.json)的「開」「口」按各自 `seam` 流连接相邻栏 |
+| 圈记和书名框 | `marks.targets` 指向文字，圈线与字格有独立位置。带圈的组合字只计一个文字单元 |
+| 版面和图饰 | `layout` 记录栏、小字行段、版心、并排关系和混排分区，`figures` 记录掌图等图饰 |
+| 版框和界栏 | `frame` 记录版框。卷首及各卷部首目录共 400 页有 `rules`，其中 2,720 段内部界栏分别保存原图折线和复刻直线 |
 
-[3.0 候选文件与迁移附件](docs/specs/annotation-v3-migration.md)可在独立目录生成和核验。候选文件不随当前分集包发布。
+`scan` 对应原图像素，`replica` 对应复刻位置和路径。按图层取用时应区分格位、笔画墨迹、文字样式及标记目标。参见[第 200 页混排](data/子集/labels/annotations/kwyd-00200.json)和[第 284 页列缝与校准](data/子集/labels/annotations/kwyd-00284.json)。
 
-单页基础格式保持 `kangxi-page-annotation/2.0`。卷首使用 [版面扩展 1.0](docs/specs/kangxi-ocr-dataset-format.md) 补充可变网格、同格排法和列缝文字。参见[第 195 页 JSON](data/子集/labels/annotations/kwyd-00195.json) 与 [JSON Schema](docs/specs/kangxi-page-layout-1.0.schema.json)。统计正文时按 `reading_order` 读取，另有 37 个列缝字独立保存在 `seams`。
-
-卷首和各卷部首目录共 400 页具有[单页版式标注](docs/specs/kangxi-page-design-1.0.schema.json)。分区、校准、掌图、云纹和原刻字形由单页文档提供。
-
-卷首和各卷部首目录共 400 页提供[内容框内部界栏线 1.0](docs/specs/kangxi-ocr-dataset-format.md#内容框内部界栏线-10)。`inner_rules` 同时记录原图墨迹和复刻位置，支持空栏、局部横竖线和分段留空。参见[第 254 页 JSON](data/子集/labels/annotations/kwyd-00254.json) 和[界栏线 Schema](docs/specs/kangxi-inner-rules-1.0.schema.json)。
-
-可以直接打开[第 312 页在线查看器](https://weimo.ink/kxzd-dataset/?page=312)进行交互查看。
+[迁移记录](migrations/2.0-to-3.0/README.md)提供逐页摘要与核验报告。含旧文件原文和 ID 对照的附件只在本地保留。需要 [2.0 文件](docs/specs/kangxi-page-annotation-2.0.md)时，可从 Git 提交 `a97194a` 按原路径读取。常规 OCR、检索和渲染只读 3.0 主文件。
 
 ### 标注状态
 
@@ -154,7 +134,7 @@ pending 和 unannotated 不表示扫描页为空白。训练或评估时请根�
 
 ### 版面分析
 
-frame_annotation、columns、regions、cells 和 marks 提供从版框到字格的多层次几何信息，适合训练古籍版面检测和阅读顺序模型。
+`frame`、`layout`、`units`、`gaps` 和 `marks` 提供从版框到字格的多层次几何信息，适合训练古籍版面检测和阅读顺序模型。
 
 ### 数字阅读和检索
 
@@ -166,7 +146,7 @@ frame_annotation、columns、regions、cells 和 marks 提供从版框到字格�
 
 ## 下载和读取
 
-在线平台提供原始 JPG、JSON、元数据和字体。平台预览行以有扫描图的页为基础，缺图页仍保留在分集 manifest.json 中。
+当前在线平台仍为已发布版本。读取下载文件前请检查 `schema_version`。平台提供原始 JPG、JSON、元数据和字体。平台预览行以有扫描图的页为基础，缺图页仍保留在分集 manifest.json 中。
 
 ### Hugging Face CLI
 
@@ -223,7 +203,7 @@ ModelScope 的自动预览可能需要一段时间生成。直接下载的原始
 
 ### GitHub 源仓库
 
-GitHub 仓库保存完整源数据和版本历史。当前版本使用 Git 标签固定。
+GitHub 仓库保存完整源数据和版本历史。下例检出上一次已发布的 2.0 数据。读取 3.0 请使用包含此次切换的工作树。
 
 ~~~sh
 git clone --filter=blob:none --no-checkout \
@@ -266,7 +246,7 @@ data/子集/
 
 ## 版本和使用条件
 
-最近发布版本是 [v0.1.0](VERSION)。该版补齐卷首及全书非正文页，增加特殊版式和页面内容标注，更新武英殿大字和小字。详见[更新记录](docs/changelog/v0.1.0.md)。
+当前[工作版本](VERSION)为 [v1.0.0](docs/changelog/v1.0.0.md)，单页格式已切换至 3.0，尚未发布。最近发布版本是 [v0.1.0](docs/changelog/v0.1.0.md)。该版补齐卷首及全书非正文页，增加特殊版式和页面内容标注，更新武英殿大字和小字。详见[更新记录](docs/changelog/v0.1.0.md)。
 
 扫描图、转写标注和字体的公开再分发条件尚未完成核验，仓库记录为 unverified。使用前请核对来源和许可条件。该状态不构成内容可以自由再分发的声明。
 

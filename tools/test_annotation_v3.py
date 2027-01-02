@@ -4,9 +4,14 @@ import gzip
 import importlib.util
 import os
 from pathlib import Path
+import subprocess
 import unittest
+from tempfile import TemporaryDirectory
 
-from annotation_v3 import loads, read_flow, validate
+from check_collections import check_annotation
+from gj_updates import check_revision, stage
+from hub_dataset import metadata
+from annotation_v3 import VERSION, loads, read_flow, validate
 from audit_v3 import attach, audit, digest, encode, restore
 from convert_v3 import convert
 from migrate_v3 import ROOT, check_report, source_pages
@@ -15,8 +20,27 @@ SCHEMA_AVAILABLE = importlib.util.find_spec("jsonschema_rs") is not None
 GUJI = os.environ.get("KXZD_GUJI_ROOT")
 
 
-def raw_page(n):
+def current_page(n):
     return (ROOT / f"data/子集/labels/annotations/kwyd-{n:05}.json").read_bytes()
+
+
+def raw_page(n):
+    archive = ROOT / "migrations/2.0-to-3.0"
+    if (archive / "attachments").is_dir():
+        path = archive / f"attachments/子集/kwyd-{n:05}.migration.json.gz"
+        return restore(path.read_bytes(), current_page(n))
+
+    # A public checkout has the ledger and Git history, but no private sidecars.
+    revision = loads((archive / "cutover.json").read_bytes())["previous_commit"]
+    source = f"{revision}:data/子集/labels/annotations/kwyd-{n:05}.json"
+    try:
+        raw = subprocess.check_output(["git", "cat-file", "blob", source], cwd=ROOT,
+                                      env=dict(os.environ, GIT_NO_LAZY_FETCH="1"), stderr=subprocess.PIPE)
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        raise unittest.SkipTest("requires the frozen 2.0 Git history or local attachments") from exc
+    if digest(raw) != loads(current_page(n))["provenance"]["conversion"]["input_sha256"]:
+        raise ValueError(f"page {n}: incorrect 2.0 fixture")
+    return raw
 
 
 def title(raw):
@@ -24,6 +48,61 @@ def title(raw):
     gj = dict(page=5, sha256=doc["provenance"]["source_text_sha256"], columns=[], groups=[], seams=[],
               transcription="")
     return convert(doc, gj, digest(raw))
+
+
+class CutoverTests(unittest.TestCase):
+    def test_preview_matches_legacy_body_and_classification(self):
+        folder = ROOT / "data/子集"
+        records = loads((folder / "manifest.json").read_bytes())["pages"]
+        pages = [r for r in records if r["page"] in (1, 5, 195, 293, 362)]
+        preview = list(metadata(folder, {"pages": pages}))
+        self.assertEqual([r["page"] for r in preview], [5, 195, 293, 362])
+        for row in preview:
+            source = loads(raw_page(row["page"]))
+            self.assertEqual(row["text"], source["transcription"])
+            self.assertEqual(row["page_kind"], source.get("page_content", {}).get("kind", "body"))
+
+    @unittest.skipUnless(SCHEMA_AVAILABLE, "requires the 3.0 schema validator")
+    def test_reject_mixed_versions_and_dangling_references(self):
+        path = ROOT / "data/子集/labels/annotations/kwyd-00195.json"
+        page = check_annotation(path, VERSION)
+        with self.assertRaisesRegex(ValueError, "标注版本"):
+            check_annotation(path, "kangxi-page-annotation/2.0")
+        with self.assertRaisesRegex(ValueError, "界栏线标注缺失"):
+            check_revision(page, {k: v for k, v in page.items() if k != "rules"}, path)
+        with TemporaryDirectory() as tmp:
+            file = Path(tmp) / path.name
+            file.write_bytes(raw_page(195))
+            with self.assertRaisesRegex(ValueError, "标注版本"):
+                check_annotation(file, VERSION)
+            page["flows"][0]["items"][0] = "missing-unit"
+            file.write_bytes(encode(page))
+            with self.assertRaises(ValueError):
+                check_annotation(file, VERSION)
+
+    @unittest.skipUnless(SCHEMA_AVAILABLE and GUJI, "requires source layouts and schema validator")
+    def test_stage_keeps_3_0_and_separate_supplements(self):
+        folder = ROOT / "data/子集"
+        pages = loads((folder / "manifest.json").read_bytes())["pages"]
+        with TemporaryDirectory() as tmp:
+            generated, output = Path(tmp) / "generated", Path(tmp) / "output"
+            generated.mkdir()
+            changes = {}
+            for row in pages:
+                n = row["page"]
+                if n not in (195, 200, 202, 284, 293, 316, 362):
+                    continue
+                label = folder / "labels/annotations" / (row["page_id"] + ".json")
+                gj = Path(GUJI) / f"datasets/kangxi-gold/annotations/{n:04}.gj"
+                (generated / label.name).write_bytes(raw_page(n))
+                changes[n] = row, label, gj
+            stage(ROOT, changes, generated, output, Path(GUJI))
+            for n, (_, label, _) in changes.items():
+                current = (output / label.relative_to(ROOT)).read_bytes()
+                attachment = output / f"attachments/子集/kwyd-{n:05}.migration.json.gz"
+                self.assertEqual(loads(current)["schema_version"], VERSION)
+                restored = restore(attachment.read_bytes(), current)
+                self.assertEqual(loads(restored), loads(raw_page(n)))
 
 
 class AttachmentTests(unittest.TestCase):
@@ -88,6 +167,7 @@ class MigrationTests(unittest.TestCase):
         for n, raw in self.raw.items():
             with self.subTest(page=n):
                 doc, data = loads(raw), encode(self.pages[n])
+                self.assertEqual(current_page(n), data)
                 golden = self.expected[str(n)]
                 self.assertEqual(digest(raw), golden["input_sha256"])
                 self.assertEqual(digest(data), golden["expected_sha256"])

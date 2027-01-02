@@ -4,11 +4,17 @@
 
 ## 校验
 
-在外置工作卷准备临时目录后，在仓库根目录运行：
+先按[磁盘规范](../standards/data-storage.md)在外置工作卷准备临时目录和缓存。在仓库根目录运行。Python 3.10 及以上版本需安装[固定版本的 Schema 校验器](../../tools/requirements-v3.txt)。涉及平台客户端的环境也需安装同一依赖。
 
 ```sh
-python3 -m unittest discover -s tools
-python3 tools/check_collections.py
+df -h . var tmp "$TMPDIR"
+python3 -m venv var/venvs/annotation-v3
+. var/venvs/annotation-v3/bin/activate
+python3 -m pip install -r tools/requirements-v3.txt
+# 指定对应源稿仓库，启用真实页面的转换与暂存测试
+export KXZD_GUJI_ROOT="${GUJI:?请设置 guji-ocr 仓库绝对路径}"
+python3 -B -m unittest discover -s tools
+python3 -B tools/check_collections.py
 (cd fonts && shasum -a 256 -c SHA256SUMS)
 ```
 
@@ -17,6 +23,8 @@ python3 tools/check_collections.py
 ```sh
 python3 tools/check_collections.py --skip-image-hash --pages 348 349 1136 1355 3809 6385
 ```
+
+回归测试从本地附件或切换前的 Git 提交 `a97194a` 读取 2.0 样本。缺少两者时将跳过这些测试。迁移附件仅在本地保留，使用附件核验首次切换时，在切换快照额外运行 `python3 -B tools/check_migration.py`，按[归档说明](../../migrations/2.0-to-3.0/README.md)复核主文件和迁移附件。如须检查全部查询视图，给测试命令设置 `KXZD_AUDIT_ALL=1`。后续单页校改不会更新首次迁移的摘要。
 
 ## 在线原始数据发布
 

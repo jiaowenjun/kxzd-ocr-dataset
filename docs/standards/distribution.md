@@ -16,6 +16,8 @@
 
 查看器仓库的 GitHub Releases 和未来启用的 Gitee Releases 用于发布 Web 与桌面应用产物。应用发布不受数据仓库停发 ZIP 的影响。
 
+单页 3.0 的逐页对照索引和核验报告保存在源仓库 `migrations/2.0-to-3.0/`。迁移附件只在本地外置卷保留，不上传 GitHub、数据平台或查看器服务器。分集和平台预览只读取 `data/` 内的正式文件。旧快照可从 Git 历史读取。
+
 ## 在线数据集
 
 [Hugging Face](https://huggingface.co/datasets/jiaowenjun/kxzd-ocr) 的默认分支为 `main`，[ModelScope](https://modelscope.cn/datasets/jiaowenjun/kxzd-ocr) 的默认分支为 `master`。两边都从仓库根目录提供以下文件，目录名沿用源仓库。

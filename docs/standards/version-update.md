@@ -16,7 +16,7 @@
 
 ## 2. 准备工作卷和基线
 
-在数据仓库根目录使用 Bash。先按[存储规范](data-storage.md)设置外置工作目录 `KXZD_WORK` 和各客户端缓存，设置 `GUJI` 指向上游工作树、`PY` 指向其已安装依赖的 Python。确认 Node 可用，原图归档盘和构建目录均已挂载。空间不足或链接失效时停止相关写入。
+在数据仓库根目录使用 Bash。先按[存储规范](data-storage.md)设置外置工作目录 `KXZD_WORK` 和各客户端缓存，设置 `GUJI` 指向上游工作树、`PY` 指向其已安装依赖的 Python。按[校验指南](../guides/release-process.md)准备仓库校验环境。确认 Node 可直接加载 TypeScript，原图归档盘和构建目录均已挂载。空间不足或链接失效时停止相关写入。
 
 ```bash
 set -euo pipefail
@@ -24,6 +24,8 @@ df -h . "$KXZD_WORK/tmp" "$GUJI/var/experiments"
 run=$(mktemp -d "$KXZD_WORK/tmp/revision.XXXXXXXX")
 export TMPDIR="$run" TMP="$run" TEMP="$run" PYTHONDONTWRITEBYTECODE=1
 gold="$GUJI/datasets/kangxi-gold"
+validator=var/venvs/annotation-v3/bin/python
+"$validator" -B -c "import jsonschema_rs"
 git status --short --branch
 git -C "$GUJI" status --short
 git ls-remote origin refs/heads/main 'refs/tags/v*'
@@ -55,7 +57,7 @@ while IFS= read -r page; do
   candidates+=("$page")
 done < "$run/candidates"
 if (( ${#candidates[@]} )); then
-  check=(python3 tools/gj_updates.py --gold "$gold" --pages "${candidates[@]}")
+  check=("$validator" -B tools/gj_updates.py --gold "$gold" --pages "${candidates[@]}")
   "${check[@]}" > "$run/pages"
   if test -s "$run/pages"; then
     xargs -n 32 "$PY" "$GUJI/tools/dataset/generate_page_annotations.py" \
@@ -66,20 +68,30 @@ if (( ${#candidates[@]} )); then
 fi
 ```
 
-3. `review/data/<集名>/labels/annotations/` 保存待复核结果。工具复查稿件摘要、页 ID、图片文件名、宽高、SHA-256 和原审核状态，将 `image.path` 统一到分集根相对路径。若人工框线发生变化、导出页集合不符或源稿再次修改，先核查并在新目录重做。
-4. 对本批每页差异检查正文、字形、字格、标记、读序、几何、鱼尾栏、人工框线和来源摘要。对纯换字，核实正文与对应 `glyphs[].text` 同步，检查位置和关联 ID。`text_span_cp` 按去除空白后的码点定位，写回 `transcription` 时保留其空白和换行。若版面数据完全相同，保留原几何来源，只更新转写稿摘要。变动超出预期时返回源稿和原图核查。确认后逐个替换已复核的目标文件，重跑本批 `"${check[@]}"`，确认输出为空。记录本次上游提交、未提交源稿页码和摘要。勘误按查看器 UTF-16 选区、原文与每个标记字格逐一核对。仅部分字格修订时保留待处理状态。
+3. `review/data/<集名>/labels/annotations/` 保存 3.0 待复核结果。上游生成的 2.0 中间文件经源稿投影、双版本对照和附件还原后才能进入该目录。`review/attachments/` 保留本批中间文件的附件，随修订记录另存外置卷，切勿覆盖 `migrations/2.0-to-3.0/`。工具复查稿件摘要、页 ID、图片文件名、宽高、SHA-256 和原审核状态，将 `image.path` 统一到分集根相对路径。若人工框线发生变化、导出页集合不符或源稿再次修改，先核查并在新目录重做。
+4. 对本批每页差异检查正文、字形、字格、标记、读序、几何、鱼尾栏、人工框线和来源摘要。对纯换字，核实对应 `units[id].text`、位置和关联 ID。用 `read_flow` 比对保留空格和换行的正文，并核对去除空白后的码点区间。若版面数据完全相同，保留原几何来源，只更新转写稿摘要。变动超出预期时返回源稿和原图核查。确认后逐个替换已复核的目标文件，重跑本批 `"${check[@]}"`，确认输出为空。记录本次上游提交、未提交源稿页码和摘要。勘误按查看器 UTF-16 选区、原文与每个标记字格逐一核对。仅部分字格修订时保留待处理状态。
 5. 新增或取消正式标注时，单独处理 `labels/coverage.json`。每页必须在正式 JSON 和覆盖记录之间二选一。保留待核页的原因，不能用缺少标注推断纸面空白。完成人工核验后可将覆盖状态更新为 `blank`，但不得把 `pending` 或尚未核实的 `unannotated` 自动转成 `blank`。工具不会把覆盖状态自动转成正式标注。不得擅自把初次转写或机器几何提升为人工终审。
 
 ### 卷首、等韻与新增页
 
-单页依照[标注规范](../specs/kangxi-ocr-dataset-format.md)。基础格式保持 2.0。对新版面还要校验 [1.0 扩展](../specs/kangxi-page-layout-1.0.schema.json)，检查逻辑网格、同格排法、列缝位置和原图几何。以第 195 页为例，正文读序不含行缝中的「開」「口」。两个列缝对象应分别连接右起第 4、5 列及第 10、11 列。
+单页依照[标注规范](../specs/kangxi-ocr-dataset-format.md)。正式标注按 [3.0 Schema](../specs/kangxi-page-annotation-3.0.schema.json) 及语义约束校验，检查逻辑网格、同格排法、列缝位置和原图几何。以第 195 页为例，正文读序不含列缝中的「開」「口」。两个列缝对象应分别连接右起第 4、5 列及第 10、11 列。
 
 - `gj_updates.py --pages` 只输出已有单页 JSON 且源稿摘要变化的页码。对首次补标和格式迁移，按原始页码明确列出候选页，不能只靠摘要筛选。只有页头或全列均为 `*$` 的空格稿，必须核对本面内容后才可导入[页面内容标注](../specs/kangxi-ocr-dataset-format.md)。不得由空稿直接生成占位文档。无独立原图的页码在清单中保留 `image: null`，跳过 .gj 校对和 JSON 标注。已有页面内容标注的页新增正文时，应单独复核类别和转写范围。
 - 在外置暂存目录用上游生成器的 `--pretty --output-dir` 重导候选页。对每份新文档调用 `gj_updates.normalize(doc, page, gj)`，其中 `page` 为对应分集清单的页记录，`gj` 为原稿路径。该函数核对原稿字节、原图身份、列缝计数和 UTF-16 位置，返回分集相对路径的文档。普通同步的 `stage` 只接受已有标注且审核状态未变化的页。
-- 含 `page_layout.design` 的页面须验证[单页版式扩展](../specs/kangxi-page-design-1.0.schema.json)，并核对字格引用和图饰画幅。
-- 含 `inner_rules` 的页面还要校验[界栏线扩展](../specs/kangxi-inner-rules-1.0.schema.json)。`stage` 接收上游从 `.gj` 导出的界栏，缺失已标注的层时停止。明确无线须在源稿中保留 `//%rules` 声明，导出空数组。仅修改界栏时，可给上游生成器加 `--rules-only`，将 `KXZD_OCR_DATASET_ROOT` 指向本仓库。工具按历史摘要核对界栏以外的内容，保留已有版框、空栏页分类、字形及读序。涉及版面变化时，重新核对线段起止、分段和原图折线。
+- `normalize` 的返回值是 2.0 中间文档。已有标注通过 `stage` 生成 3.0。首次新增需显式执行源稿比对、转换和复核，不可直接复制中间文件。核对 `layout` 的分区、`replica` 的局部校准和轮廓、`figures` 的图饰画幅以及 `rules` 的原图折线和复刻位置。明确无线的页面须在源稿中保留 `//%rules` 声明。
+- 上游的 `--rules-only`、`--design-only` 及无正文空栏导出需要旧格式的已核对底稿。迁移附件只保存在本地。按下例将与当前页配对的附件还原到外置目录，给上游命令单独设置 `KXZD_OCR_DATASET_ROOT="$run/base"`。后续已修订的页用最近一批的附件。配对失败时重新核查，禁止用首次迁移附件覆盖后续修订。
+
+~~~sh
+rel=data/子集/labels/annotations/kwyd-00293.json
+side=migrations/2.0-to-3.0/attachments/子集/kwyd-00293.migration.json.gz
+mkdir -p "$run/base/$(dirname "$rel")"
+"$validator" -B tools/migrate_v3.py restore "$rel" "$side" "$run/base/$rel"
+KXZD_OCR_DATASET_ROOT="$run/base" "$PY" "$GUJI/tools/dataset/generate_page_annotations.py" \
+  --pretty --rules-only --output-dir "$run/generated" 293
+~~~
+
 - 人工核验状态单独复核。仅当原图、栏位、轮廓及其引用一致时保留原鱼尾栏核验结论。版心转写的核验状态仍单独处理。新增页保持导出时的机器候选状态。
-- 同批修改 `coverage.json` 和 `collection_version`。检查目标页的 `transcription`、`glyphs`、`cells` 和 `reading_order`，再逐条比对 `seams`。运行 `python3 tools/check_collections.py --skip-image-hash --pages "${candidates[@]}"` 核对关联，另行复核候选页原图摘要。保留未改页的字节和版本记录。参见[子集 1.1.0 记录](../../data/子集/README.md)。
+- 递增 `collection_version`。覆盖范围变化时同步更新 `coverage.json`。检查目标页的 `units`、`gaps` 和 `flows`，分别比对正文及各列缝流。运行 `"$validator" -B tools/check_collections.py --skip-image-hash --pages "${candidates[@]}"` 核对关联，另行复核候选页原图摘要。保留未改页的字节和版本记录。参见[子集 1.1.0 记录](../../data/子集/README.md)。
 
 ## 4. 按人工 SVG 评选更新小字
 

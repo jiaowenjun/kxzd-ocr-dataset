@@ -1,8 +1,8 @@
-# 单页标注 2.0 只读查询视图
+# 单页标注 2.0 与 3.0 统一查询视图
 
-这是 [3.0 改进提案](kangxi-page-annotation-3.0-proposal.md)的第一阶段。正式存储仍使用[现行 2.0 规范](kangxi-ocr-dataset-format.md)。本阶段不生成 3.0 文件，不改动分集、清单、原图、源稿或核验状态。
+正式存储使用[单页 3.0 规范](kangxi-ocr-dataset-format.md)。查询入口也可读[历史 2.0 文件](kangxi-page-annotation-2.0.md)。以下保留第一阶段的评估与对象映射。
 
-同一查询入口也可读[独立的 3.0 候选文件](annotation-v3-migration.md)。两种输入使用相同的位置和属性条件。读取 3.0 时先执行专用校验，返回的位置记录是含 `anchor` 和 `scan` 的单元对象。
+两种输入使用相同的位置和属性条件。读取 3.0 时先执行专用校验，返回的位置记录是含 `anchor` 和 `scan` 的单元对象。
 
 ## 实施前的信息保留评估
 
@@ -17,19 +17,19 @@
 | 行段、几何、版心、图饰、附属区域 | 用外接框替换独立行框、用复刻路径推算墨迹或将区域均分成字，都会改变证据含义 | 原样引用各层，未标和明确无线分开。题签等区域不计入逐字单元 |
 | 来源、质量与未知扩展 | 只把 UI 识别的字段重新序列化，可能静默丢掉其他字段 | 查询没有写回通道，原始 JSON 为唯一数据源。界面使用的结构不得作为完整文档导出 |
 
-若要将 3.0 作为唯一存储，仍需独立验证旧 ID 映射、全文与原稿位置、全部几何和人工修订、扩展及来源字段的往返一致性。查询结果本身无法恢复完整文件。
+查询结果本身无法恢复完整文件。正式迁移已将原始字节和 ID 对照保存在[本地独立附件](annotation-v3-migration.md)中，恢复时核对同页摘要。
 
 ## 查询约定
 
 [Python 查询入口](../../tools/annotation_view.py)以单页 JSON 为输入，默认将正文和列缝分流输出。每行是一个单元的 JSON，包含页、单元 ID、文本、流、位置类别、属性和原位置记录。下面的命令在数据集仓库根目录运行。
 
 ```sh
-python3 -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00195.json --position seam
-python3 -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00362.json --position full --require circled --require combination
-python3 -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00284.json --flow body --require calibrated
+var/venvs/annotation-v3/bin/python -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00195.json --position seam
+var/venvs/annotation-v3/bin/python -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00362.json --position full --require circled --require combination
+var/venvs/annotation-v3/bin/python -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00284.json --flow body --require calibrated
 ```
 
-- `--position` 可重复，取整栏宽 `full`、半栏宽 `half`、列缝 `seam` 的并集。省略时查所有位置。宽度依据此版数据中宽为 2 的正文栏。整栏宽与实际刻体、墨迹尺寸和语义角色分别处理。
+- `--position` 可重复，取整栏宽 `full`、半栏宽 `half`、列缝 `seam` 的并集。省略时查所有位置。3.0 从所在栏矩形计算相对宽度。整栏宽与实际刻体、墨迹尺寸和语义角色分别处理。
 - `--require` 可重复，每个条件都要满足。支持带圈 `circled`、同格组合 `combination`、独立符号 `symbol`、抬头 `raised` 和局部校准 `calibrated`。组合按原有排法或组合标志判定。符号限于《等韻》版式中的七个独立符号。局部校准按 `placements` 或 `calibrated` 对应的格位判定。
 - `--flow` 选择 `body` 或某个原始列缝组 ID，如 `seam-04`。列缝单元的临时 ID 由该组 ID 与原组码点索引组成，只在当前快照内使用。
 - Python 调用者可访问 `AnnotationView(document)` 的 `units`、`flows`、`gaps`、`marks`、`targets`、`runs`、`rules`、`figures`、`accessories` 及完整 `document`。仅建立索引，不深复制字典。调用者应将这些引用视作只读。输出顺序不能替代原始保空白转写。
@@ -47,4 +47,4 @@ python3 -B tools/annotation_view.py data/子集/labels/annotations/kwyd-00284.js
 
 带圈 6,023 个、组合 2,061 个、符号 5,801 个、抬头 553 个、局部校准 520 个。这些条件可以重叠。校准计数只含文字，另有 79 个校准空位。该检查验证了视图未改变原内容，未评定原图定位精度或模型效果。
 
-运行 `python3 -B tools/test_annotation_view.py` 可复核典型查询、独立圈框、显式空位、未知字段、缺失图层与引用错误。运行 `KXZD_AUDIT_ALL=1 python3 -B tools/test_annotation_view.py` 可对本地已安装的全部分集重做逐页检查并输出计数。
+运行 `var/venvs/annotation-v3/bin/python -B tools/test_annotation_view.py` 可复核典型查询、独立圈框、显式空位、未知字段、缺失图层与引用错误。运行 `KXZD_AUDIT_ALL=1 var/venvs/annotation-v3/bin/python -B tools/test_annotation_view.py` 可对本地已安装的全部分集重做逐页检查并输出计数。

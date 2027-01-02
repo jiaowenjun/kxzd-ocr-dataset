@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "format": "kangxi-page-annotation/3.0",
+  "input_revisions": {
+    "kxzd-ocr-dataset": "2937cba",
+    "guji-ocr": "bb54daa04"
+  },
+  "report_sha256": "2c6f1edf7bd2b35b10bb4a79ddd3ad3cdf80030ba2a49611c71d68870277fd14",
+  "manifest_sha256": "fb6b4f676ff251e2d19d10c31d4b3aed43676e3182c8251b8838bd3d394544bf",
+  "image_sha256_verification": {
+    "method": "tools/check_collections.py",
+    "collections": 13,
+    "pages": 7658
+  },
+  "excluded_no_image": 80,
+  "readback": {
+    "pages": 7658,
+    "differences": 0,
+    "query_comparison": "passed",
+    "restored_exact_bytes": 2756431543,
+    "golden_pages": 20
+  },
+  "unittest": {
+    "passed": 51,
+    "skipped": 0
+  },
+  "logs": {
+    "original-check.log": "0e794acac824c4024c4a9b2bfed02cafefe9074129020299db748bbfd0733ad0",
+    "export.log": "beaa2da19afd94f16f45c9b0ac5721c070218c69829cf0b9913978ac204dc79e",
+    "readback.log": "beaa2da19afd94f16f45c9b0ac5721c070218c69829cf0b9913978ac204dc79e",
+    "tests.log": "5d7746792fe6291368201b532b04cdb2b9dba5a08e75e34d3a6b29232f3d205b"
+  },
+  "implementation_sha256": {
+    "docs/specs/kangxi-page-annotation-3.0.schema.json": "dd38a7f834aa195b3ac9bbe97d86582349ed231d990a66aeebc2e8c9f783918c",
+    "tools/annotation-v3-cases.json": "f58f9c2ee321328e236a993db2fc85a98a44788675d81c7322449bf1dcbfd401",
+    "tools/annotation_v3.py": "73bd7e1e0d639359ff16452d9ff0558bff3ba96abf36bb368fdbb09bf5491c68",
+    "tools/annotation_view.py": "6fa1796eb3a21e5baa652472379dcd2702e9e10fb221351da417d963c5115809",
+    "tools/audit_v3.py": "828fb1b9f0c61e1ea5cbf8f953471c13e97936aefdc2f052cc6826cfa65bd823",
+    "tools/convert_v3.py": "3c2133c296b7a1a07bc560d2d43efa39f8ebcac1152fe9c7bce92ba3959c8124",
+    "tools/gj_layout_v3.mjs": "16071b1d3df46c6e43007ea2abc7fdff81f60c04651846cb8127f5de227bfb01",
+    "tools/migrate_v3.py": "661ccfea9be09ba72afb3384e4d8c372baa288f973a82b921da00839dcba7208",
+    "tools/requirements-v3.txt": "e8cf50ed6e3a5a9bb44bb63bba2900aa6487429343df2e39980647c74a27d146",
+    "tools/test_annotation_v3.py": "5648f2c8ee97ab250060db0820361a23694ed58e8ddcee2fb1a4142e1a27b6ca"
+  }
+}
