@@ -1,5 +1,7 @@
 # 康熙字典 OCR 单页标注格式
 
+> 另见[单页 JSON 标注规范改进提案（3.0 讨论稿）](kangxi-page-annotation-3.0-proposal.md)。提案中的分类与字段尚未启用，现行校验以本文为准。
+
 单页基础格式为 `kangxi-page-annotation/2.0`。卷首和《等韻》使用可选的 `kangxi-page-layout/1.0` 版面扩展。[JSON Schema](kangxi-page-layout-1.0.schema.json) 以完整单页文档为输入，校验扩展及其依赖项。基础格式、版面扩展、分集版本和全书发布版本分别维护。
 
 ## 兼容性
