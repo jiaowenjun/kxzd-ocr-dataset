@@ -43,6 +43,7 @@ def metadata(folder: Path, manifest: dict | None = None):
             "page": row["page"],
             "collection": folder.name,
             "text": doc.get("transcription"),
+            "page_kind": None if missing else doc.get("page_content", {}).get("kind", "body"),
             "has_annotation": not missing,
             "transcription_status": missing or status.get("transcription", "unknown"),
             "layout_status": status.get("layout_geometry"),
@@ -96,11 +97,13 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
     lines.extend([
         "", "## 标注内容", "",
         "`transcription` 保存按古籍阅读顺序整理的正文，保留异体字、扩展字符、空格和换行。",
+        "`page_kind` 为 `body` 的行有正文。其余有标注的行通过 `page_content` 记录页面类别、题字或其他可见内容。"
+        "书衣、扉页、印记及空栏不计入正文，不能仅凭正文为空判断纸面空白。",
         "`glyphs` 和 `cells` 描述大字、小字、带圈字、合字、字格和页面位置。",
         "`large` 表示正文大字，`small` 表示正文小字，`circled` 表示带圈大字，`ligature` 表示合字或需要整体处理的字形。",
         "`frame_annotation`、`columns`、`regions`、`marks` 和 `reading_order` 描述版框、竖排列、大小字区域、书名标记和阅读顺序。",
-        "`first` 表示初次转写，`machine_proposal` 表示机器版面候选，`human_derived` 表示人工整理的几何结果，`human_verified` 表示相应人工核验已经完成。",
-        "`pending` 和 `unannotated` 不表示扫描页为空白，`blank` 表示纸面已人工确认为空白。", "",
+        "`first` 表示已初校，`machine_proposal` 表示机器版面候选，`human_derived` 表示人工整理的几何结果，`human_verified` 表示相应人工核验已经完成。",
+        "`pending` 和 `unannotated` 不表示扫描页为空白，空白叶按 `page_kind` 为 `blank_leaf` 筛选。", "",
         "## 应用场景", "",
         "- **古籍 OCR**：使用原图、转写文本、字格位置和阅读顺序训练字符检测、文字识别和版面恢复模型。",
         "- **异体字研究**：利用传统字形、罕见字和 Unicode 扩展字符进行字形检索、相似度研究和识别评估。",
@@ -108,13 +111,13 @@ def card(counts: list[tuple[str, str, int, int, int]], version: str, notes: tupl
         "- **数字阅读与检索**：用转写正文支持全文搜索、页码导航、可复制文本和数字校勘。", "",
         "## 如何读取", "",
         "选择上表中的配置名，读取该分集的 `train`。这是平台加载用的单一划分，尚未划分独立的训练集和测试集。",
-        "同一原书页始终以 `page_id` 标识。分集清单 `data/<集名>/manifest.json` 保留缺图页，不为它们生成预览行。",
+        "同一原书页始终以 `page_id` 标识。分集清单 `data/<集名>/manifest.json` 保留缺图页，不为它们生成预览行。无独立原图的页码不做校对或标注。",
         "图像目录中的 `metadata.jsonl` 以 `file_name` 关联同目录原图。"
         "`annotation_path` 相对于该图像目录，指向 `../labels/annotations/<page_id>.json`。",
         "标注 JSON 内部的 `image.path` 相对于分集根目录。完整几何、阅读顺序和核验状态以单页 JSON 为准。",
         "", "无标注的图片保留在预览中，`has_annotation` 为 false，`text` 和 `annotation_path` 为空。"
-        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，`blank` 记录已经人工确认为空白的页。"
-        "`first` 表示初次转写，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
+        "`pending` 和 `unannotated` 的原因见 `labels/coverage.json`，旧清单的 `blank` 不宜直接用作空白叶分类。"
+        "`first` 表示已初校，`machine_proposal` 表示机器提出的候选几何，均不代表人工终审。",
         "", "## 下载", "",
         'Hugging Face 可以使用 `hf download jiaowenjun/kxzd-ocr --repo-type dataset --include "data/子集/**" "fonts/**" --local-dir ./kxzd-ocr`。',
         'ModelScope 可以使用 `modelscope download --dataset jiaowenjun/kxzd-ocr --include "data/子集/**" "fonts/**" --local_dir ./kxzd-ocr`。',
@@ -190,7 +193,8 @@ def prepare(root: Path, output: Path, entries: list[dict], platform: str = "hf",
             for record in metadata(folder, manifest):
                 if platform == "ms":
                     example = examples.setdefault(name, record)
-                    if record["has_annotation"] and not example["has_annotation"]:
+                    if ((record["has_annotation"] and not example["has_annotation"])
+                            or (record["page_kind"] == "body" and example["page_kind"] != "body")):
                         examples[name] = record
                 print(json.dumps(record, ensure_ascii=False, separators=(",", ":")), file=f)
     paths["README.md"] = output / "README.md"
@@ -202,6 +206,7 @@ def support_files(root: Path) -> dict[str, Path]:
     """Include the data index, public schemas and checksummed TTF files."""
     items = ("data/README.md", "docs/specs/collection-manifest.md",
              "docs/specs/page-identity.md", "docs/specs/kangxi-ocr-dataset-format.md",
+             "docs/specs/kangxi-page-layout-1.0.schema.json", "docs/specs/kangxi-page-content-1.0.schema.json",
              "fonts/README.md")
     paths = {item: root / item for item in items}
     fonts = root / "fonts"

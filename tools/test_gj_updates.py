@@ -62,6 +62,40 @@ class RevisionTests(unittest.TestCase):
         self.assertFalse(gj_updates.empty_draft(empty.replace("*", "字", 1), 293))
         self.assertFalse(gj_updates.empty_draft(empty.replace("*$", "*$\n|4:口$", 1), 293))
 
+    def test_missing_original_has_neither_source_nor_annotation(self):
+        self.gj.unlink()
+        self.label.unlink()
+        self.page["image"] = None
+        self.write(self.folder / "manifest.json", {"pages": [self.page]})
+        self.write(self.folder / "labels/coverage.json", {"pages": [dict(page=2051, status="unannotated")]})
+        self.assertEqual(gj_updates.stale_pages(self.repo, self.gold), {})
+        with self.assertRaisesRegex(ValueError, "无独立原图"):
+            gj_updates.normalize(dict(self.doc, image=None), self.page, self.gj)
+
+    def test_non_body_must_match_the_original_and_stay_out_of_reading_order(self):
+        self.gj.write_text("@2051\n")
+        self.doc.update(
+            view_id="original-scan", transcription="", glyphs=[], reading_order=[], regions=[], cells=[], marks=[],
+            provenance={"source_text_sha256": hashlib.sha256(self.gj.read_bytes()).hexdigest()},
+            page_content={
+                "schema_version": "kangxi-page-content/1.0", "kind": "title_page", "note": "御製扉页",
+                "evidence": dict(type="original-scan"),
+                "elements": [dict(role=role, text=text, bbox_xyxy=None, geometry_status="unannotated")
+                             for role, text in (("heading", "御製"), ("title", "康熙字典"))],
+            },
+        )
+        self.assertEqual(gj_updates.normalize(self.doc, self.page, self.gj), self.doc)
+        for change in (dict(transcription="康熙字典"), dict(view_id="page-record"), dict(reading_order=["title"])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                gj_updates.normalize(dict(self.doc, **change), self.page, self.gj)
+        self.doc["page_content"]["elements"][0].update(bbox_xyxy=[1, 1, 11, 8], geometry_status="machine_proposal")
+        with self.assertRaisesRegex(ValueError, "坐标"):
+            gj_updates.normalize(self.doc, self.page, self.gj)
+
+    def test_empty_transcription_alone_is_not_a_page_annotation(self):
+        with self.assertRaisesRegex(ValueError, "缺少页面内容"):
+            gj_updates.check_page_content(dict(page_id="kwyd-02051", transcription=" \n"))
+
     def test_seams_require_neighbours_and_exact_utf16_source(self):
         prefix = "@2051\r\n𦣛$\r\n"
         self.gj.write_bytes((prefix + "|4:開$\r\n端$\r\n").encode())

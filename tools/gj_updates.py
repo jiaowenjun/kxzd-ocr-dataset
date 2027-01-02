@@ -9,7 +9,7 @@ import re
 import sys
 import tempfile
 
-from check_collections import SHA256, check_layout, checked_path, read_json, sha256
+from check_collections import SHA256, check_layout, check_page_content, checked_path, read_json, sha256
 
 
 def empty_draft(text: str, page: int) -> bool:
@@ -48,7 +48,7 @@ def stale_pages(root: Path, gold: Path, pages: set[int] | None = None) -> dict[i
             if number in coverage:
                 if label.exists():
                     raise ValueError(f"{number} 同时有标注和覆盖记录")
-                if coverage[number] == "unannotated" and not empty_draft(gj.read_text(encoding="utf8"), number):
+                if page["image"] is not None and coverage[number] == "unannotated" and not empty_draft(gj.read_text(encoding="utf8"), number):
                     print(f"{number} 未标注页已有转写，需单独核对覆盖状态", file=sys.stderr)
                 continue
             if source_hash(read_json(label), page) != sha256(gj):
@@ -61,14 +61,20 @@ def stale_pages(root: Path, gold: Path, pages: set[int] | None = None) -> dict[i
 def normalize(doc: dict, page: dict, gj: Path) -> dict:
     """Verify identity before mapping the exporter’s volume path to the collection."""
     scan, image = page["image"], doc["image"]
+    if not scan or not image:
+        raise ValueError(f"{page['page_id']} 无独立原图，不导入标注")
     data = gj.read_bytes()
     if source_hash(doc, page) != hashlib.sha256(data).hexdigest():
         raise ValueError(f"{gj.name} 已变更，请重新导出")
-    if (not scan or any(scan[k] != image[k] for k in ("width", "height", "sha256"))
+    source = data.decode("utf8")
+    if "page_content" in doc:
+        check_page_content(doc)
+        if not empty_draft(source, page["page"]):
+            raise ValueError(f"{gj.name} 源稿已有内容，须重核页面分类")
+    if (any(scan[k] != image[k] for k in ("width", "height", "sha256"))
             or checked_path(image["path"]).name != checked_path(scan["path"]).name):
         raise ValueError(f"{page['page_id']} 原图不符")
     check_layout(doc)
-    source = data.decode("utf8")
     records = re.findall(r"(?m)^\|(?:[1-9]\d{0,2}:)?(?:[^\W_]|\*)+\$(?=[ \t]*\r?$)", source)
     if len(records) != len(doc.get("seams", [])):
         raise ValueError(f"{gj.name} 列缝标注数量不符")
@@ -94,6 +100,8 @@ def stage(root: Path, changes: dict, generated: Path, output: Path):
         for page, label, gj in changes.values():
             doc = normalize(read_json(generated / label.name), page, gj)
             old = read_json(label)
+            if old.get("page_content") != doc.get("page_content"):
+                raise ValueError(f"{label.name} 的页面内容标注变化，需单独复核")
             for key in ("schema_version", "view_id", "source", "image", "annotation_status"):
                 if old[key] != doc[key]:
                     raise ValueError(f"{label.name} 的 {key} 变化，需单独复核")

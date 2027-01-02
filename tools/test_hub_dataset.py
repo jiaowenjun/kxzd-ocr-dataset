@@ -47,6 +47,8 @@ class HubDatasetTests(unittest.TestCase):
         self.assertEqual([r["file_name"] for r in rows], ["13_002_L.jpg", "13_002_R.jpg"])
         self.assertEqual(rows[0]["transcription_status"], "pending")
         self.assertFalse(rows[0]["has_annotation"])
+        self.assertIsNone(rows[0]["page_kind"])
+        self.assertEqual(rows[1]["page_kind"], "body")
         self.assertIsNone(rows[0]["annotation_path"])
         self.assertEqual(rows[1]["annotation_path"], "../labels/annotations/kwyd-00003.json")
         self.assertEqual(rows[1]["text"], "  古文\n𡥐")
@@ -65,6 +67,25 @@ class HubDatasetTests(unittest.TestCase):
         self.assertEqual(len(paths["data/補遺/images/metadata.jsonl"].read_text().splitlines()), 2)
         self.assertIn("data/補遺/images/*", paths["README.md"].read_text())
         self.assertFalse((self.folder / "images/metadata.jsonl").exists())
+
+    def test_cover_has_annotation_but_body_page_is_preferred_for_preview(self):
+        self.write("data/補遺/labels/coverage.json", {"pages": [{"page": 1, "status": "unannotated"}]})
+        cover = {
+            "page_id": "kwyd-00002", "view_id": "original-scan", "source": {"source_page": 2},
+            "image": self.pages[1]["image"], "transcription": "", "glyphs": [], "reading_order": [],
+            "regions": [], "marks": [], "cells": [], "annotation_status": {"transcription": "first"},
+            "page_content": {
+                "schema_version": "kangxi-page-content/1.0", "kind": "front_cover",
+                "evidence": {"type": "original-scan"}, "note": "书衣题签",
+                "elements": [dict(role=role, text=text, bbox_xyxy=None, geometry_status="unannotated")
+                             for role, text in (("title", "康熙字典"), ("volume", "補遺"))],
+            },
+        }
+        self.write("data/補遺/labels/annotations/kwyd-00002.json", cover)
+        row = next(hub.metadata(self.folder))
+        self.assertEqual((row["page_kind"], row["text"], row["has_annotation"]), ("front_cover", "", True))
+        paths = hub.prepare(self.root, self.root / "ms", [self.entry], "ms")
+        self.assertIn("kwyd-00003.json", paths["README.md"].read_text())
 
     def test_incremental_export_skips_unchanged_image_files(self):
         paths = hub.prepare(self.root, self.root / "build", [self.entry], hash_images=False)
@@ -164,6 +185,8 @@ class HubDatasetTests(unittest.TestCase):
         self.assertEqual(set(files), {"fonts/README.md", "fonts/SHA256SUMS", "fonts/a.ttf",
                                       "data/README.md", "docs/specs/page-identity.md",
                                       "docs/specs/collection-manifest.md",
+                                      "docs/specs/kangxi-page-layout-1.0.schema.json",
+                                      "docs/specs/kangxi-page-content-1.0.schema.json",
                                       "docs/specs/kangxi-ocr-dataset-format.md"})
 
     def test_split_small_fonts_are_excluded_even_if_a_legacy_manifest_exists(self):

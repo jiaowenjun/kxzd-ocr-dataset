@@ -74,7 +74,7 @@ fi
 
 单页依照[标注规范](../specs/kangxi-ocr-dataset-format.md)。基础格式保持 2.0。对新版面还要校验 [1.0 扩展](../specs/kangxi-page-layout-1.0.schema.json)，检查逻辑网格、同格排法、列缝位置和原图几何。以第 195 页为例，正文读序不含行缝中的「開」「口」。两个列缝对象应分别连接右起第 4、5 列及第 10、11 列。
 
-- `gj_updates.py --pages` 只输出已有单页 JSON 且源稿摘要变化的页码。对首次补标和格式迁移，按原始页码明确列出候选页，不能只靠摘要筛选。只有页头或全列均为 `*$` 的空格稿不生成正式 JSON。
+- `gj_updates.py --pages` 只输出已有单页 JSON 且源稿摘要变化的页码。对首次补标和格式迁移，按原始页码明确列出候选页，不能只靠摘要筛选。只有页头或全列均为 `*$` 的空格稿，必须核对本面内容后才可导入[页面内容标注](../specs/kangxi-ocr-dataset-format.md)。不得由空稿直接生成占位文档。无独立原图的页码在清单中保留 `image: null`，跳过 .gj 校对和 JSON 标注。已有页面内容标注的页新增正文时，应单独复核类别和转写范围。
 - 在外置暂存目录用上游生成器的 `--pretty --output-dir` 重导候选页。对每份新文档调用 `gj_updates.normalize(doc, page, gj)`，其中 `page` 为对应分集清单的页记录，`gj` 为原稿路径。该函数核对原稿字节、原图身份、列缝计数和 UTF-16 位置，返回分集相对路径的文档。普通同步的 `stage` 只接受已有标注且审核状态未变化的页。
 - 人工核验状态单独复核。仅当原图、栏位、轮廓及其引用一致时保留原鱼尾栏核验结论。版心转写的核验状态仍单独处理。新增页保持导出时的机器候选状态。
 - 同批修改 `coverage.json` 和 `collection_version`。检查目标页的 `transcription`、`glyphs`、`cells` 和 `reading_order`，再逐条比对 `seams`。运行 `python3 tools/check_collections.py --skip-image-hash --pages "${candidates[@]}"` 核对关联，另行复核候选页原图摘要。保留未改页的字节和版本记录。参见[子集 1.1.0 记录](../../data/子集/README.md)。

@@ -31,21 +31,23 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 
 ## 数据集概况
 
-以下为当前工作树统计。子集 1.1.0 已补入[卷首及《等韻》标注](data/子集/README.md)。最近发布的 v0.0.8 包含 6,824 份单页标注。
+以下为当前工作树统计。13 个分集的扫描图均已逐页标注，详见[卷首核查记录](data/子集/README.md)与[页面内容规范](docs/specs/kangxi-ocr-dataset-format.md)。最近发布的 v0.0.8 包含 6,824 份单页标注。
 
 | 项目 | 数量 |
 | --- | ---: |
 | 页目 | 7,738 |
 | 原始扫描 JPG | 7,658 |
-| 单页 JSON 标注 | 7,040 |
-| 未标注页 | 43 |
-| 人工确认空白页 | 655 |
+| 单页 JSON 标注 | 7,658 |
+| 有正文的页 | 7,040 |
+| 无正文的页面内容标注 | 618 |
+| 有原图待标注页 | 0 |
+| 无独立原图，跳过 | 80 |
 | 有数据分集 | 13 |
 | 字体 | 大字与合并版小字各 1 份 TTF，共 2 份 |
 
 数据按子集、丑集、寅集、卯集、辰集、巳集、午集、未集、申集、酉集、戌集、亥集和補遺分集。備考目录已预留，当前没有纳入数据索引。
 
-每个分集都是一个独立的数据单元。分集清单保留完整页目，因此缺少扫描图或正式标注的页也能被准确识别。
+每个分集都是一个独立的数据单元。80 个页码没有独立原图，只保留目录和覆盖记录，不做 .gj 校对或 JSON 标注。
 
 ### 页面与文字统计
 
@@ -55,7 +57,7 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 | --- | ---: | --- |
 | 全部分集目录页目 | 7,738 | 13 个分集的完整目录记录 |
 | 有原始扫描图的页 | 7,658 | JPG 文件数 |
-| 有单页 JSON 标注的页 | 7,040 | 转写均为初校，几何核验状态单独记录 |
+| 有单页 JSON 标注的页 | 7,658 | 页状态均为初校，几何核验状态单独记录 |
 | 正文占用字格 | 2,246,624 | v0.0.3 审计，大字格与小字格，不含显式空位 |
 | 正文 Unicode 标量总数 | 2,248,370 | v0.0.3 审计，按读序展开后的字符码位数 |
 | 正文不同 Unicode 标量 | 48,961 | v0.0.3 审计，去重后的码位数 |
@@ -83,6 +85,12 @@ Jiao, Wenjun (2026). *KXZD v7: A Page-Linked Dataset for Hierarchical Reconstruc
 - 研究异体字、罕见字和 Unicode 扩展字
 - 构建全文检索和数字校勘工具
 - 生成可复制、可检索的古籍文本
+
+### 无正文页
+
+在 618 份无正文页标注中，396 页为空白叶，138 页有版框或界栏，40 页为前书衣，40 页为后书衣，1 页为扉页，2 页有藏印，1 页有其他残迹。区分纸面类别时读取 `page_content.kind`。封面题签、扉页题字和印记保存在 `page_content.elements`。
+
+训练正文 OCR 时筛选有原图且 `transcription.strip()` 非空的页。抽取空白叶时只选 `blank_leaf`。第 293 页等空栏可保留空格和换行。仅凭 `first`、有无 JSON 或是否有正文，无法判断纸面是否空白。
 
 ### 字形和字格
 
@@ -116,15 +124,15 @@ glyphs 保存页面中的字形记录。每条记录包含字符、字形类别�
 
 ### 标注状态
 
-v0.0.5 将 6,824 份单页标注的鱼尾栏状态（`annotation_status.fish_tail_column`）从 `unreviewed` 更新为 `human_verified`。本批新增 216 页的鱼尾栏为 `unreviewed`。转写、版面和框线各有独立的核验状态。
+v0.0.5 将 6,824 份单页标注的鱼尾栏状态（`annotation_status.fish_tail_column`）从 `unreviewed` 更新为 `human_verified`。后续新增的 216 页正文和 138 页空栏的鱼尾栏为 `unreviewed`。转写、版面和框线各有独立的核验状态。
 
-- first 表示转写已初校
+- first 表示页转写状态已初校，无正文页按页面内容记录
 - machine_proposal 表示机器生成的版面候选
 - human_derived 表示来自人工整理的几何结果
 - human_verified 表示对应的人工核验已经完成
 - pending 表示该页等待处理
-- unannotated 表示该页尚无正式单页标注
-- blank 表示该页尚无正式单页标注，且纸面已经人工确认为空白
+- coverage 中的 unannotated 表示该页尚无正式单页标注，几何对象的同名状态表示尚未定位
+- blank 是旧覆盖清单状态，曾包含书衣和缺图页。当前空白叶按 `page_content.kind = "blank_leaf"` 识别
 
 pending 和 unannotated 不表示扫描页为空白。训练或评估时请根据自己的质量要求筛选状态。
 
@@ -179,7 +187,7 @@ print(dataset[0].keys())
 print(dataset[0]["page_id"], dataset[0]["text"])
 ~~~
 
-每行通常包含 image、page_id、page、collection、text、has_annotation、transcription_status、layout_status 和 annotation_path。
+当前导出工具在 image、page_id、page、collection、text、has_annotation、transcription_status、layout_status 和 annotation_path 之外提供 page_kind。正文页为 body，其余类别按页面内容标注读取。已发布的旧版本可能没有此字段。
 
 ### ModelScope CLI
 

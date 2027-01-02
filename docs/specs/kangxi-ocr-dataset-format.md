@@ -24,9 +24,9 @@ data/<集名>/
     └── annotations/kwyd-NNNNN.json
 ```
 
-原书页码对应 `source.source_page`、清单 `pages[].page` 和五位数 `page_id`。页 ID 必须与文件名一致。每页只能有单页 JSON 或一条覆盖记录。未录入正文的页保留在 `coverage.json`，不能由缺标注推断纸面空白。
+原书页码对应 `source.source_page`、清单 `pages[].page` 和五位数 `page_id`。页 ID 必须与文件名一致。每页只能有单页 JSON 或一条覆盖记录。已确认无正文的页用 `page_content` 记录纸面内容。未核查或无独立原图的页保留在 `coverage.json`，不能由缺标注推断纸面空白。
 
-`view_id` 为 `original-scan`。有原图时，`image.path`、`width`、`height`、`sha256` 与所属分集清单逐项相同。图片相对于分集根解析，例如 `images/00_0098_R.jpg`。迁移只调整相对路径，保留原图字节、文件名、摘要和页 ID。不得写入本机绝对路径、工作目录、部署 URL 或旧站点分桶路径。另见[页面 ID](page-identity.md)和[分集清单](collection-manifest.md)。
+有原图时 `view_id` 为 `original-scan`。此时 `image.path`、`width`、`height`、`sha256` 与所属分集清单逐项相同。图片相对于分集根解析，例如 `images/00_0098_R.jpg`。迁移只调整相对路径，保留原图字节、文件名、摘要和页 ID。不得写入本机绝对路径、工作目录、部署 URL 或旧站点分桶路径。另见[页面 ID](page-identity.md)和[分集清单](collection-manifest.md)。
 
 ## 基础字段与计数
 
@@ -42,7 +42,7 @@ data/<集名>/
 | `frame_annotation`、`frame_edges` | 版框及人工边线，保留实际来源和核验状态。 |
 | `layout_detection.fish_tail_column` | 鱼尾栏定位及版心原稿 `source_register`，独立于正文和列缝。 |
 | `annotation_status` | 转写、版面几何、版框、边线及鱼尾栏分别记录状态。`first` 仅表示转写已初校。 |
-| `provenance` | `source_text_sha256` 对原始 .gj 全部字节计算，包含空白、换行和列缝行。另记版面导出器、配置和识别算法摘要。 |
+| `provenance` | `source_text_sha256` 对原始 .gj 全部字节计算，包含空白、换行和列缝行。使用版面导出器或识别算法时，另记相应工具及配置摘要。 |
 
 `glyphs[].text_span_cp` 是去空白正文中的 Unicode 码点区间，零起算，左闭右开。保留异体字、扩展区字符和私用码位。字形数、占用字格数与码点数须分别统计。接缝文字不进入这些正文偏移。
 
@@ -66,7 +66,7 @@ data/<集名>/
 | `chapter` | 十九列章图 | 203–226 |
 | `guide` | 等韻切音指南 | 244 |
 | `table` | 十三列韵表，含版框上方的清浊符号 | 245–292 |
-| `end` | 卷末界栏 | 第 293 页只有空位，本批未生成单页 JSON |
+| `end` | 卷末界栏 | 第 293 页有 13 列空位，另有页面内容标注 |
 
 `glyphs[].composition` 细分 `ligature: true` 的同格排法。`diagonal-rl` 先右上、后左下，`horizontal-rl` 先右后左，两者均有两个码点。`two-columns` 共三或四个码点，右列由上到下排前两个，余字排左列。旧页可省略排法。图表类型与文字位置可用于版面分析，掌图轮廓、云纹和界线的绘图路径不在文字标注范围内。
 
@@ -111,9 +111,29 @@ data/<集名>/
 
 [第 191 页](../../data/子集/labels/annotations/kwyd-00191.json) 的 `|開合$` 分上下两段。[第 283 页](../../data/子集/labels/annotations/kwyd-00283.json) 的 `|13:開口呼$` 从第 13 行起连排三个小字。第 284 页右起第三列的「合口呼」本身占正文格，另两组独立列缝字才进入 `seams`。应按原稿结构识别，不能按字面去重。
 
+## 无正文页的页面内容扩展 1.0
+
+通过原图确认本面无正文后，使用 `page_content.schema_version = "kangxi-page-content/1.0"`。该对象与版面扩展可同时出现。顶层版本及正文偏移规则不变。按[页面内容 Schema](kangxi-page-content-1.0.schema.json)校验完整文档，再检查页码、来源和坐标关联。
+
+| `page_content.kind` | 页数 | 识别依据 |
+| --- | ---: | --- |
+| `blank_leaf` | 396 | 未见本面独立印文或实印版框。允许纸斑、装订痕和透印。 |
+| `ruled_blank` | 138 | 有版框或界栏，正文栏为空。鱼尾、版心、透印不作为正文。 |
+| `front_cover` | 40 | 前书衣题签，分别记录书名与分册题名。 |
+| `back_cover` | 40 | 后书衣，可见装订线，无书名题签。 |
+| `title_page` | 1 | 第 5 页御製扉页。 |
+| `seal_leaf` | 2 | 第 6、7534 页有藏印或残印。 |
+| `marked_leaf` | 1 | 第 1027 页有红黑残迹，无可辨连续文字。 |
+
+- `page_content.note` 记录判断依据。`elements` 按阅读或观察顺序列出附属内容，`role` 取 `heading`、`title`、`volume`、`seal`、`stamp` 或 `print_fragment`。题字写入 `text`，未释读的印记为 `null`。候选区域的 `bbox_xyxy` 使用原图像素，`geometry_status` 为 `machine_proposal`。没有可靠定位时框为 `null`，状态为 `unannotated`。
+- 有图页以分集原图为依据，`evidence.type` 为 `original-scan`。例见[第 2 页题签](../../data/子集/labels/annotations/kwyd-00002.json)、[第 5 页扉页](../../data/子集/labels/annotations/kwyd-00005.json)、[第 6 页藏印](../../data/子集/labels/annotations/kwyd-00006.json)。
+- 无独立原图的 80 个页码只保留清单和覆盖记录，不做 .gj 校对和单页 JSON 标注，不以站点图或相邻书衣代替原图。
+- 无正文页的 `glyphs`、`regions`、`marks`、`reading_order` 为空数组。`transcription` 去空白后为空。已有空列和显式空位可保留，例如[第 293 页](../../data/子集/labels/annotations/kwyd-00293.json)。没有正文网格时 `page_layout.grid_profile` 为 `none`。无正文页的附属内容不参与正文读序。
+- 有独立原图的页在上游均为 `first`（已初校）。空叶分类和附属区域来自图像核查，不赋予人工终审或几何核验状态。读取原图先检查 `image` 是否非空。仅统计正文时按 `transcription.strip()` 非空筛选。
+
 ## 验证与迁移
 
-1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。
+1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。含 `page_content` 的文档还须通过[页面内容 Schema](kangxi-page-content-1.0.schema.json)。
 2. 在数据仓库运行 `python3 tools/check_collections.py --skip-image-hash --pages 191 195 199 200 283 284`，核对清单、覆盖、列引用、网格与像素范围。选页参数可替换为整批页码。
 3. 对新导出的页再用 `tools/gj_updates.py` 中的 `normalize` 对照原稿摘要、列缝数量、UTF-16 位置和扫描图身份。仅比较摘要无法发现旧导出器曾遗漏的列缝。
 4. 升级原有页须从对应 .gj 和原图重导，不能从正文反推列缝。保留未变化的人工核验结果。新增页从覆盖清单中逐一移除。详见[版本更新流程](../standards/version-update.md)和[子集本批记录](../../data/子集/README.md)。

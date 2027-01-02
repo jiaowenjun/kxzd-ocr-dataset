@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "康熙字典无正文页的页面内容标注 1.0",
+  "description": "输入为含 page_content 的整份单页 JSON。无独立原图的页码不生成单页标注。",
+  "type": "object",
+  "required": ["schema_version", "page_id", "view_id", "image", "page_content", "source", "annotation_status", "provenance", "transcription", "glyphs", "reading_order", "cells", "columns", "regions", "marks", "frame_annotation", "frame_edges"],
+  "properties": {
+    "schema_version": {"const": "kangxi-page-annotation/2.0"},
+    "page_id": {"type": "string", "pattern": "^kwyd-[0-9]{5}$"},
+    "view_id": {"const": "original-scan"},
+    "image": {"type": "object", "required": ["path", "width", "height", "sha256"]},
+    "source": {"type": "object", "required": ["source_page"]},
+    "annotation_status": {"type": "object", "required": ["transcription"]},
+    "provenance": {
+      "type": "object",
+      "required": ["source_text_sha256"],
+      "properties": {"source_text_sha256": {"$ref": "#/$defs/hash"}}
+    },
+    "transcription": {"type": "string", "pattern": "^\\s*$"},
+    "glyphs": {"const": []},
+    "reading_order": {"const": []},
+    "regions": {"const": []},
+    "marks": {"const": []},
+    "seams": {"const": []},
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["empty", "glyph_id"],
+        "properties": {"empty": {"const": true}, "glyph_id": {"type": "null"}}
+      }
+    },
+    "page_content": {
+      "type": "object",
+      "required": ["schema_version", "kind", "evidence", "note", "elements"],
+      "properties": {
+        "schema_version": {"const": "kangxi-page-content/1.0"},
+        "kind": {"enum": ["blank_leaf", "ruled_blank", "front_cover", "back_cover", "title_page", "seal_leaf", "marked_leaf"]},
+        "note": {"type": "string", "minLength": 1},
+        "evidence": {"type": "object", "required": ["type"], "properties": {"type": {"const": "original-scan"}}},
+        "elements": {"type": "array", "items": {"$ref": "#/$defs/element"}}
+      }
+    }
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "element": {
+      "type": "object",
+      "required": ["role", "text", "bbox_xyxy", "geometry_status"],
+      "properties": {
+        "role": {"enum": ["heading", "title", "volume", "stamp", "seal", "print_fragment"]},
+        "text": {"type": ["string", "null"], "minLength": 1},
+        "bbox_xyxy": {"type": ["array", "null"], "items": {"type": "number", "minimum": 0}, "minItems": 4, "maxItems": 4}
+      },
+      "if": {"properties": {"bbox_xyxy": {"type": "null"}}},
+      "then": {"properties": {"geometry_status": {"const": "unannotated"}}},
+      "else": {"properties": {"geometry_status": {"enum": ["machine_proposal", "human_verified", "human_derived"]}}}
+    }
+  }
+}

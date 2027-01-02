@@ -96,6 +96,49 @@ def check_layout(doc: dict):
             last_y = gy
 
 
+def check_page_content(doc: dict):
+    """A page with no body needs an observation, not an empty OCR placeholder."""
+    page = doc["page_id"]
+    content = doc.get("page_content")
+    text = doc.get("transcription")
+    if not isinstance(text, str):
+        raise ValueError(f"{page} 正文转写必须为字符串")
+    if content is None:
+        if not text.strip():
+            raise ValueError(f"{page} 无正文且缺少页面内容标注")
+        return
+    if (content["schema_version"] != "kangxi-page-content/1.0" or not content["note"].strip()
+            or text.strip() or doc["glyphs"] or doc["reading_order"]
+            or doc["regions"] or doc["marks"] or doc.get("seams")
+            or any(not c["empty"] or c["glyph_id"] is not None for c in doc["cells"])):
+        raise ValueError(f"{page} 无正文页的类型、说明或读序不符")
+    kind, evidence, elements = content["kind"], content["evidence"], content["elements"]
+    roles = {
+        "blank_leaf": set(), "front_cover": {"title", "volume", "seal"},
+        "back_cover": {"stamp"}, "title_page": {"heading", "title"},
+        "seal_leaf": {"seal"}, "ruled_blank": {"print_fragment"}, "marked_leaf": {"print_fragment"},
+    }
+    required = {"front_cover": {"title", "volume"}, "title_page": {"heading", "title"},
+                "seal_leaf": {"seal"}, "marked_leaf": {"print_fragment"}}
+    found = {e["role"] for e in elements}
+    if kind not in roles or not required.get(kind, set()) <= found <= roles[kind]:
+        raise ValueError(f"{page} 页面分类和附属内容不符")
+    image = doc["image"]
+    if not image or doc["view_id"] != "original-scan" or evidence["type"] != "original-scan":
+        raise ValueError(f"{page} 原图来源不符")
+    for element in elements:
+        if element["role"] in ("heading", "title", "volume") and not (element["text"] or "").strip():
+            raise ValueError(f"{page} 题字内容缺失")
+        box = element["bbox_xyxy"]
+        if box is None:
+            if element["geometry_status"] != "unannotated":
+                raise ValueError(f"{page} 附属内容无坐标时须标记未定位")
+        elif (len(box) != 4
+              or element["geometry_status"] not in ("machine_proposal", "human_derived", "human_verified")
+              or not 0 <= box[0] < box[2] <= image["width"] or not 0 <= box[1] < box[3] <= image["height"]):
+            raise ValueError(f"{page} 附属内容坐标与原图不符")
+
+
 def check_collection(root: Path, entry: dict, hash_images: bool,
                      validate_pages: set[int] | None = None) -> tuple[int, int, int]:
     name = entry["name"]
@@ -177,6 +220,8 @@ def check_collection(root: Path, entry: dict, hash_images: bool,
             raise ValueError(f"{name} 页 {page}: image_status 无效")
         label_path = annotation_dir / f"{page_id}.json"
         if page not in coverage_set:
+            if image is None:
+                raise ValueError(f"{name} 页 {page}: 无独立原图不得生成单页标注")
             if not label_path.is_file():
                 raise FileNotFoundError(label_path)
             if validate_pages is None or page in validate_pages:
@@ -186,13 +231,13 @@ def check_collection(root: Path, entry: dict, hash_images: bool,
                 if document.get("source", {}).get("source_page") != page:
                     raise ValueError(f"{name} 页 {page}: 标注 source_page 不符")
                 check_layout(document)
-                if status == "available":
-                    document_image = document.get("image", {})
-                    if document_image.get("path") != image["path"]:
-                        raise ValueError(f"{name} 页 {page}: 标注图片路径不符")
-                    for key in ("width", "height", "sha256"):
-                        if document_image.get(key) != image[key]:
-                            raise ValueError(f"{name} 页 {page}: 标注图片 {key} 不符")
+                check_page_content(document)
+                document_image = document.get("image")
+                if not document_image or document_image.get("path") != image["path"]:
+                    raise ValueError(f"{name} 页 {page}: 标注图片路径不符")
+                for key in ("width", "height", "sha256"):
+                    if document_image.get(key) != image[key]:
+                        raise ValueError(f"{name} 页 {page}: 标注图片 {key} 不符")
             expected_labels.add(label_path.name)
             label_count += 1
     if actual_labels != expected_labels:

@@ -69,7 +69,7 @@ pages[] 每项至少包含正整数 page、全局稳定的 page_id、image_statu
 | image | available 时含路径、尺寸和 SHA-256；not_available 时为 null。 |
 | image_note | 仅 not_available 时必填，写明缺图原因或核验状态。 |
 
-图像存在时，image 对象至少包含 path、width、height 和 sha256。path 是从分集根目录解析的 UTF-8 相对路径，使用正斜线。width、height 为正整数。sha256 是按实际 JPG 字节计算的 64 位小写十六进制摘要。无图时 image 为 null，并用 image_status 和 image_note 说明原因。图像状态与标注覆盖状态相互独立，一页可以有正式标注但没有扫描图。
+图像存在时，image 对象至少包含 path、width、height 和 sha256。path 是从分集根目录解析的 UTF-8 相对路径，使用正斜线。width、height 为正整数。sha256 是按实际 JPG 字节计算的 64 位小写十六进制摘要。无图时 image 为 null，并用 image_status 和 image_note 说明原因。无独立原图的页码保留目录和覆盖记录，不进入校对或单页标注范围。
 
 示例：
 
@@ -110,15 +110,16 @@ pages[] 每项至少包含正整数 page、全局稳定的 page_id、image_statu
 
 1. page_id 与文件名一致。
 2. source.source_page 等于清单中的整数 page。
-3. image.path、宽、高及 SHA-256 与同一 page_id 的清单图像字段完全一致。
+3. 有原图时，image.path、宽、高及 SHA-256 与同一 page_id 的清单图像字段完全一致。
 4. 图像对象从分集根目录解析，不解释为仓库根目录相对路径或查看器服务器路径。
-5. 清单的 image 为 null 时，单页 JSON 不得另行引用未登记原图。
+5. 原始扫描集无独立原图的页码不生成单页 JSON，不复用站点图或相邻扫描图。
+6. 已核查无正文的页面以[页面内容标注](kangxi-ocr-dataset-format.md)保存类别和观察依据。只有页头或空字符串不能替代核查结果。
 
 图像内容变更时更新清单摘要，并复核所有依赖图像坐标的字段。不得只更新清单摘要来掩盖重新压缩、裁切或像素修改。
 
 ## 覆盖文件
 
-labels/coverage.json 说明没有对应单页 JSON 的页目状态和原因，不复制已标注页内容。格式如下：
+当前 7,658 个有图页均有 JSON，各分集 `labels/coverage.json` 只登记无独立原图的 80 个页码，使用 `unannotated`，在 `reason` 说明排除原因。覆盖文件只说明没有对应单页 JSON 的页目状态和原因，不复制已标注页内容。格式如下：
 
 ~~~json
 {
