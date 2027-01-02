@@ -76,6 +76,7 @@ fi
 
 - `gj_updates.py --pages` 只输出已有单页 JSON 且源稿摘要变化的页码。对首次补标和格式迁移，按原始页码明确列出候选页，不能只靠摘要筛选。只有页头或全列均为 `*$` 的空格稿，必须核对本面内容后才可导入[页面内容标注](../specs/kangxi-ocr-dataset-format.md)。不得由空稿直接生成占位文档。无独立原图的页码在清单中保留 `image: null`，跳过 .gj 校对和 JSON 标注。已有页面内容标注的页新增正文时，应单独复核类别和转写范围。
 - 在外置暂存目录用上游生成器的 `--pretty --output-dir` 重导候选页。对每份新文档调用 `gj_updates.normalize(doc, page, gj)`，其中 `page` 为对应分集清单的页记录，`gj` 为原稿路径。该函数核对原稿字节、原图身份、列缝计数和 UTF-16 位置，返回分集相对路径的文档。普通同步的 `stage` 只接受已有标注且审核状态未变化的页。
+- 含 `page_layout.design` 的页面须验证[单页版式扩展](../specs/kangxi-page-design-1.0.schema.json)，并核对字格引用和图饰画幅。
 - 含 `inner_rules` 的页面还要校验[界栏线扩展](../specs/kangxi-inner-rules-1.0.schema.json)。`stage` 接收上游从 `.gj` 导出的界栏，缺失已标注的层时停止。明确无线须在源稿中保留 `//%rules` 声明，导出空数组。仅修改界栏时，可给上游生成器加 `--rules-only`，将 `KXZD_OCR_DATASET_ROOT` 指向本仓库。工具按历史摘要核对界栏以外的内容，保留已有版框、空栏页分类、字形及读序。涉及版面变化时，重新核对线段起止、分段和原图折线。
 - 人工核验状态单独复核。仅当原图、栏位、轮廓及其引用一致时保留原鱼尾栏核验结论。版心转写的核验状态仍单独处理。新增页保持导出时的机器候选状态。
 - 同批修改 `coverage.json` 和 `collection_version`。检查目标页的 `transcription`、`glyphs`、`cells` 和 `reading_order`，再逐条比对 `seams`。运行 `python3 tools/check_collections.py --skip-image-hash --pages "${candidates[@]}"` 核对关联，另行复核候选页原图摘要。保留未改页的字节和版本记录。参见[子集 1.1.0 记录](../../data/子集/README.md)。

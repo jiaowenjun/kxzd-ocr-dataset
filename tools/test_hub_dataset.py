@@ -187,6 +187,7 @@ class HubDatasetTests(unittest.TestCase):
                                       "docs/specs/collection-manifest.md",
                                       "docs/specs/kangxi-page-layout-1.0.schema.json",
                                       "docs/specs/kangxi-page-content-1.0.schema.json",
+                                      "docs/specs/kangxi-page-design-1.0.schema.json",
                                       "docs/specs/kangxi-inner-rules-1.0.schema.json",
                                       "docs/specs/kangxi-ocr-dataset-format.md"})
 

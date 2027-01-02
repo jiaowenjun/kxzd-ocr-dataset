@@ -88,9 +88,89 @@ def check_inner_rules(doc: dict):
             previous = point[dim]
 
 
+def check_design(doc: dict):
+    """Check references in the optional, independently versioned drawing layer."""
+    layout = doc.get("page_layout", {})
+    if "design" not in layout:
+        return
+    d, page = layout["design"], doc["page_id"]
+    grid = layout.get("grid", {"width": 16, "height": 24, "large_cell_height": 2})
+    bands, rows = grid["width"] // 2, grid["height"]
+
+    def require(ok, detail):
+        if not ok:
+            raise ValueError(f"{page} 版式标注无效，{detail}")
+
+    def positive(v):
+        return type(v) in (float, int) and math.isfinite(v) and v > 0
+
+    def records(key):
+        items = d.get(key, [])
+        require(isinstance(items, list) and all(isinstance(i, dict) for i in items), key)
+        return items
+
+    require(isinstance(d, dict) and d.get("schema_version") == "kangxi-page-design/1.0", "版本")
+    require(d.get("spine_side") in ("left", "right"), "书脑方向")
+    profile = d.get("profile")
+    require(isinstance(profile, str) and re.fullmatch("[a-z][a-z0-9-]*", profile)
+            and layout["grid_profile"] == ("none" if profile == "none" else profile + "-v1"), "网格名称")
+    heights = []
+    for zone in records("zones"):
+        n, h = zone.get("bands"), zone.get("rows")
+        require(type(n) is int and 0 < n <= bands and type(h) is int and 0 < h <= rows
+                and positive(zone.get("share")) and positive(zone.get("size")), "分区尺寸")
+        heights.extend([h] * n)
+    if "zones" in d:
+        require(len(heights) == bands and grid["large_cell_height"] == 1, "分区与页头不符")
+    else:
+        heights = [rows] * bands
+    for key in ("signature", "roster"):
+        if key in d:
+            require(isinstance(d[key], dict) and d[key] and all(k.isdigit() and 1 <= int(k) <= bands
+                    and isinstance(v, dict) for k, v in d[key].items()), "校准列号")
+    for note in records("notes"):
+        require(isinstance(note.get("text"), str) and len(note["text"]) == 3
+                and note.get("side") in ("left", "right"), "夹注")
+    cells = {c["glyph_id"]: c["grid_bbox"] for c in doc["cells"] if c.get("glyph_id")}
+    slots = {}
+    for glyph in doc["glyphs"]:
+        x, y, r, b = cells[glyph["id"]]
+        band = bands - math.floor(x / 2)
+        require(1 <= band <= bands and b <= heights[band - 1], "字格超出分区")
+        slots[band, y + 1, glyph["size_class"]] = glyph
+    for key in ("placements", "calibrated", "forms"):
+        seen = set()
+        for item in records(key):
+            n, row = item.get("band"), item.get("row")
+            require(type(n) is int and type(row) is int and 0 < n <= bands and 0 < row <= heights[n - 1]
+                    and (n, row) not in seen, f"{key} 格位重复或越界")
+            seen.add((n, row))
+            glyph = slots.get((n, row, "small" if key == "calibrated" else "large"))
+            require(glyph, f"{key} 未对应文字")
+            if key == "forms":
+                path = item.get("path")
+                require(item.get("text") == glyph["text"] and not glyph.get("ligature") and not glyph.get("circled")
+                        and isinstance(path, str) and re.fullmatch(r"(?:M\d+ \d+(?: \d+ \d+)+Z\s*)+", path)
+                        and all(int(x) <= 128 for x in re.findall(r"\d+", path)), "原刻字形")
+            else:
+                box = item.get("box")
+                require(positive(item.get("size")) and isinstance(box, list) and len(box) == 4
+                        and all(type(x) in (int, float) and math.isfinite(x) for x in box)
+                        and 0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= heights[n - 1], key)
+    ids = set()
+    for art in records("illustrations"):
+        name, view, path = art.get("id"), art.get("view_box"), art.get("path")
+        require(isinstance(name, str) and name and name not in ids and isinstance(view, list) and len(view) == 2
+                and all(positive(v) for v in view) and isinstance(path, str) and path.startswith("M ")
+                and re.fullmatch(r"(?:(?:[ML](?: -?\d+(?:\.\d+)?){2}|Q(?: -?\d+(?:\.\d+)?){4})(?: |$))+", path)
+                and all(math.isfinite(float(v)) for v in path.split() if v not in ("M", "L", "Q")), "图饰")
+        ids.add(name)
+
+
 def check_layout(doc: dict):
     """Check optional layout data and its references into the base document."""
     layout = doc.get("page_layout", {})
+    check_design(doc)
     if ("seams" not in doc and not layout.keys() & {"schema_version", "grid", "rhyme"}
             and not any("composition" in g for g in doc.get("glyphs", []))):
         return

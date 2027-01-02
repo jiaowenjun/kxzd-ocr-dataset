@@ -112,6 +112,24 @@ data/<集名>/
 
 [第 191 页](../../data/子集/labels/annotations/kwyd-00191.json) 的 `|開合$` 分上下两段。[第 283 页](../../data/子集/labels/annotations/kwyd-00283.json) 的 `|13:開口呼$` 从第 13 行起连排三个小字。第 284 页右起第三列的「合口呼」本身占正文格，另两组独立列缝字才进入 `seams`。应按原稿结构识别，不能按字面去重。
 
+## 单页版式、图饰和原刻字形 1.0
+
+可选对象 `page_layout.design` 使用独立版本 `kangxi-page-design/1.0`。[JSON Schema](kangxi-page-design-1.0.schema.json) 的输入为完整单页文档。普通网格、扩展网格和空栏均可携带此对象。无该对象时按基础网格读取文字，省略图饰、轮廓和局部调整。书脑方向可取 `layout_detection.fish_tail_column.side` 或扫描图的半叶标识。页码只标识文档。
+
+| 字段 | 含义 |
+| --- | --- |
+| `spine_side`、`profile` | 书脑在左或右，竖粗线在对侧。版式名称与 `grid_profile` 去掉版本后缀后相同。 |
+| `zones[]` | 自右至左的全大字分区。每区宽度比例为 `share / Σshare`，再由 `bands` 列均分。各列高度按 `rows` 等分，`size` 为相对行高的字号。无分区时使用整页等宽网格。 |
+| `placements[]` | 大字格的实际字位。每条包含 `band`、`row`、`box`、`size`。投影、选区、命中测试、裁片使用同一位置。 |
+| `signature`、`roster`、`calibrated[]` | 署款行界和职名字心的原始测量参数。导出器将小字定位展开至 `calibrated`，字段同 `placements`。阅读器直接使用展开值，无需二次拟合。 |
+| `notes[]` | `text`、`side` 指明小注中叠排的部分。导出的半行位置已计入 `grid_bbox`。 |
+| `illustrations[]` | 每个图饰含页内唯一 `id`、独立的 `view_box: [宽, 高]` 和绝对坐标路径 `path`。原点位于内容框左上角，向右、下递增。支持移动 `M x y`、直线 `L x y`、二次曲线 `Q cx cy x y`，仅描边。与界栏分层，不占读序。 |
+| `forms[]` | `band`、`row`、`text` 同时匹配才在原字上绘制 `path`。坐标为 0～128 的整数。每条闭合轮廓以 M 紧接首个横坐标起笔，后续坐标对隐含直线，以 Z 闭合。多轮廓奇偶填充。选择、复制和检索使用原字。 |
+
+`band` 从右起、`row` 从上起，均从 1 计。逻辑坐标 `grid_bbox = [x, y, r, b]` 对应 `band = grid.width / 2 - floor(x / 2)`、`row = y + 1`。局部 `box = [左, 上, 右, 下]` 横向为从本列左缘起的宽度比例，纵向为从内容框顶边起的分区行数。尺寸与位置独立于字格的逻辑占位。框线 `inner_rules` 与图饰都使用自己的画幅，不能再经过分区变换。
+
+例如[混排页](../../data/子集/labels/annotations/kwyd-00200.json)使用等权的七列十八行、四列十六行两区。[云头下的三字](../../data/子集/labels/annotations/kwyd-00284.json)在第三列的两个行高内居中排入。图表字面使用已有的 `page_layout.rhyme`，同格排法使用 `glyphs[].composition`，接缝使用 `seams`。这些字段均与页号无关。
+
 ## 无正文页的页面内容扩展 1.0
 
 通过原图确认本面无正文后，使用 `page_content.schema_version = "kangxi-page-content/1.0"`。该对象与版面扩展可同时出现。顶层版本及正文偏移规则不变。按[页面内容 Schema](kangxi-page-content-1.0.schema.json)校验完整文档，再检查页码、来源和坐标关联。
@@ -174,7 +192,7 @@ data/<集名>/
 
 ## 验证与迁移
 
-1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。含 `inner_rules` 的文档还须通过[界栏线 Schema](kangxi-inner-rules-1.0.schema.json)。含 `page_content` 的文档还须通过[页面内容 Schema](kangxi-page-content-1.0.schema.json)。
+1. 对单页 JSON 运行 [Draft 2020-12 扩展校验](kangxi-page-layout-1.0.schema.json)。它检查字段类型、必填项、版本依赖、排法及码点数量。含 `page_layout.design` 的文档需通过[单页版式 Schema](kangxi-page-design-1.0.schema.json)。含 `inner_rules` 的文档还须通过[界栏线 Schema](kangxi-inner-rules-1.0.schema.json)。含 `page_content` 的文档还须通过[页面内容 Schema](kangxi-page-content-1.0.schema.json)。
 2. 在数据仓库运行 `python3 tools/check_collections.py --skip-image-hash --pages 191 195 199 200 283 284`，核对清单、覆盖、列引用、网格与像素范围。选页参数可替换为整批页码。
 3. 对新导出的页再用 `tools/gj_updates.py` 中的 `normalize` 对照原稿摘要、列缝数量、UTF-16 位置和扫描图身份。仅比较摘要无法发现旧导出器曾遗漏的列缝。
 4. 升级原有页须从对应 .gj 和原图重导，不能从正文反推列缝。保留未变化的人工核验结果。新增页从覆盖清单中逐一移除。详见[版本更新流程](../standards/version-update.md)和[子集本批记录](../../data/子集/README.md)。

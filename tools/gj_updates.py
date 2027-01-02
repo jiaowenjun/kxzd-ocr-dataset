@@ -67,7 +67,10 @@ def normalize(doc: dict, page: dict, gj: Path) -> dict:
     if source_hash(doc, page) != hashlib.sha256(data).hexdigest():
         raise ValueError(f"{gj.name} 已变更，请重新导出")
     source = data.decode("utf8")
-    has_rules = bool(re.search(r"(?m)^[ \t]*//%", source))
+    has_design = bool(re.search(r"(?m)^[ \t]*//%layout\b", source))
+    if has_design != ("design" in doc.get("page_layout", {})):
+        raise ValueError(f"{gj.name} 的版式声明与导出结果不符")
+    has_rules = bool(re.search(r"(?m)^[ \t]*//%(?:rules|V|H)\b", source))
     if has_rules != ("inner_rules" in doc):
         raise ValueError(f"{gj.name} 的界栏线声明与导出结果不符")
     check_inner_rules(doc)
@@ -114,10 +117,14 @@ def stage(root: Path, changes: dict, generated: Path, output: Path):
                 if any(old[k] != doc[k] for k in ("frame_edges", "frame_annotation")):
                     raise ValueError(f"{label.name} 的人工框线变化，需单独复核")
             # 同页校改由源稿提供。禁止因旧导出器或误删声明而清空已核对的界栏。
+            if "design" in old.get("page_layout", {}) and "design" not in doc.get("page_layout", {}):
+                raise ValueError(f"{label.name} 的版式标注缺失")
             if "inner_rules" in old:
                 if "inner_rules" not in doc:
                     raise ValueError(f"{label.name} 的界栏线标注缺失，无界栏请保留空清单")
-                if any(old.get(k) != doc.get(k) for k in ("frame_annotation", "page_layout")):
+                def frame_layout(page):
+                    return {k: v for k, v in page.get("page_layout", {}).items() if k not in ("design", "rhyme")}
+                if old.get("frame_annotation") != doc.get("frame_annotation") or frame_layout(old) != frame_layout(doc):
                     raise ValueError(f"{label.name} 的界栏线所依附的版框或版面变化，需单独复核")
             target = staged / label.relative_to(root)
             target.parent.mkdir(parents=True, exist_ok=True)
